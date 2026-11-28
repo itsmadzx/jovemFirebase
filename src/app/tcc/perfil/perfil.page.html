@@ -58,51 +58,84 @@
 
     <div class="quick-actions">
 
-      <!-- curriculo -->
-      <ion-card class="quick-card" routerLink="/curriculo">
-
+      <ion-card class="quick-card" button routerLink="/dados-pessoais">
         <div class="quick-card-inner">
-
           <div class="quick-icon">
-            <ion-icon name="document-text-outline"></ion-icon>
+            <app-icone nome="pessoa"></app-icone>
           </div>
+          <div class="quick-content">
+            <h3>Editar perfil</h3>
+            <p>Nome, telefone, cidade e outros dados</p>
+          </div>
+          <app-icone nome="seta" class="arrow"></app-icone>
+        </div>
+      </ion-card>
 
+      <ion-card class="quick-card" button routerLink="/editar-avatar">
+        <div class="quick-card-inner">
+          <div class="quick-icon">
+            <app-icone nome="sorrir"></app-icone>
+          </div>
+          <div class="quick-content">
+            <h3>Meu avatar</h3>
+            <p>Escolha ou crie a sua foto</p>
+          </div>
+          <app-icone nome="seta" class="arrow"></app-icone>
+        </div>
+      </ion-card>
+
+      <ion-card class="quick-card" button routerLink="/curriculo">
+        <div class="quick-card-inner">
+          <div class="quick-icon">
+            <app-icone nome="documento"></app-icone>
+          </div>
           <div class="quick-content">
             <h3>Currículo</h3>
             <p>Gerencie seu currículo</p>
           </div>
-
-          <ion-icon
-            name="chevron-forward-outline"
-            class="arrow">
-          </ion-icon>
-
+          <app-icone nome="seta" class="arrow"></app-icone>
         </div>
-
       </ion-card>
 
-
-      <!-- certificados -->
       <ion-card class="quick-card">
-
         <div class="quick-card-inner">
-
           <div class="quick-icon">
-            <ion-icon name="ribbon-outline"></ion-icon>
+            <app-icone nome="certificado"></app-icone>
           </div>
-
           <div class="quick-content">
             <h3>Certificados</h3>
             <p>Veja seus certificados</p>
           </div>
-
-          <ion-icon
-            name="chevron-forward-outline"
-            class="arrow">
-          </ion-icon>
-
+          <app-icone nome="seta" class="arrow"></app-icone>
         </div>
       </ion-card>
+
+      <ion-card class="quick-card" button routerLink="/config">
+        <div class="quick-card-inner">
+          <div class="quick-icon">
+            <app-icone nome="ajustes"></app-icone>
+          </div>
+          <div class="quick-content">
+            <h3>Configurações</h3>
+            <p>Senha, notificações e preferências</p>
+          </div>
+          <app-icone nome="seta" class="arrow"></app-icone>
+        </div>
+      </ion-card>
+
+      <ion-card class="quick-card sair" button (click)="sair()">
+        <div class="quick-card-inner">
+          <div class="quick-icon">
+            <app-icone nome="sair"></app-icone>
+          </div>
+          <div class="quick-content">
+            <h3>Sair da conta</h3>
+            <p>Encerrar o acesso neste aparelho</p>
+          </div>
+          <app-icone nome="seta" class="arrow"></app-icone>
+        </div>
+      </ion-card>
+
     </div>
   </section>
 

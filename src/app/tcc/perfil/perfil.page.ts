@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { NavController, ToastController } from '@ionic/angular/lazy';
 
 import { FavoritosService, NOMES_STATUS, StatusFavorito } from '../../services/favoritos.service';
 import { ItemCatalogo, TipoItem } from '../../services/item';
@@ -15,6 +16,8 @@ export class PerfilPage {
 
   private usuarioService = inject(UsuarioService);
   private cdr = inject(ChangeDetectorRef);
+  private nav = inject(NavController);
+  private toasts = inject(ToastController);
 
   favoritos = inject(FavoritosService);
 
@@ -26,7 +29,22 @@ export class PerfilPage {
   aberto: ItemCatalogo | null = null;
   nome = '';
   email = '';
-  avatar: AvatarConfig | null = null;
+  get avatar(): AvatarConfig | null {
+    return this.usuarioService.avatar();
+  }
+
+  async sair() {
+    try {
+      await this.usuarioService.sair();
+      await this.nav.navigateRoot('/login');
+    } catch (erro) {
+      console.error('Erro ao sair:', erro);
+      const toast = await this.toasts.create({
+        message: 'Não foi possível sair. Tente novamente.', color: 'danger', duration: 2500
+      });
+      await toast.present();
+    }
+  }
 
   tipo(): TipoItem {
     return this.selectedTab === 'vagas' ? 'vaga' : 'curso';
@@ -61,7 +79,6 @@ export class PerfilPage {
   private mostrar(dados: { nome: string; email: string }) {
     this.nome = dados.nome;
     this.email = dados.email;
-    this.avatar = this.usuarioService.avatarAtual();
     this.cdr.detectChanges();
   }
 

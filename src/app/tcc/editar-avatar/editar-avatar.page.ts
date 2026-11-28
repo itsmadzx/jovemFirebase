@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
-import { NavController, ToastController } from '@ionic/angular/lazy';
+import { NavController } from '@ionic/angular/lazy';
 
 import { UsuarioService } from '../../services/usuario.service';
 import {
@@ -27,8 +27,7 @@ import {
 })
 export class EditarAvatarPage {
 
-  private usuarioService = inject(UsuarioService);
-  private toastController = inject(ToastController);
+  usuarioService = inject(UsuarioService);
   private navController = inject(NavController);
   private cdr = inject(ChangeDetectorRef);
 
@@ -43,32 +42,15 @@ export class EditarAvatarPage {
   readonly acessorios = ACESSORIOS;
 
   aba: 'prontos' | 'criar' = 'prontos';
-  avatar: AvatarConfig = { ...AVATAR_PADRAO };
-  salvando = false;
 
-  // Se a pessoa já mexeu no avatar, o que chegar do Firestore não pode sobrescrever
-  private editado = false;
+  get avatar(): AvatarConfig {
+    return this.usuarioService.avatar() ?? AVATAR_PADRAO;
+  }
 
-  async ionViewWillEnter() {
-    this.editado = false;
-
-    const atual = this.usuarioService.avatarAtual();
-    if (atual) {
-      this.avatar = { ...atual };
-      this.escolherAba(true);
-    }
+  ionViewWillEnter() {
+    this.usuarioService.avisoAvatar.set('');
+    this.escolherAba(!!this.usuarioService.avatar());
     this.cdr.detectChanges();
-
-    try {
-      const salvo = await this.usuarioService.carregarAvatar();
-      if (salvo && !this.editado) {
-        this.avatar = { ...salvo };
-        this.escolherAba(true);
-        this.cdr.detectChanges();
-      }
-    } catch (erro) {
-      console.error('Erro ao carregar avatar:', erro);
-    }
   }
 
   // Quem já tem um avatar personalizado abre direto em "Criar o meu"
@@ -82,19 +64,17 @@ export class EditarAvatarPage {
   }
 
   escolherPronto(pronto: AvatarPronto) {
-    this.avatar = { ...pronto.config };
-    this.editado = true;
+    this.usuarioService.definirAvatar(pronto.config);
   }
 
   definir(campo: keyof AvatarConfig, id: string) {
-    this.avatar = { ...this.avatar, [campo]: id };
-    this.editado = true;
+    this.usuarioService.definirAvatar({ ...this.avatar, [campo]: id });
   }
 
   sortear() {
     const sorteia = (lista: Opcao[]) => lista[Math.floor(Math.random() * lista.length)].id;
 
-    this.avatar = {
+    this.usuarioService.definirAvatar({
       pele: sorteia(PELES),
       cabelo: sorteia(CABELOS),
       corCabelo: sorteia(CORES_CABELO),
@@ -103,33 +83,14 @@ export class EditarAvatarPage {
       roupa: sorteia(ROUPAS),
       corRoupa: sorteia(CORES_ROUPA),
       acessorio: sorteia(ACESSORIOS),
-    };
-    this.editado = true;
+    });
   }
 
-  async salvar() {
-    if (this.salvando) {
-      return;
+  concluir() {
+    // Garante que a opção exibida vire a foto, mesmo sem nenhum toque
+    if (!this.usuarioService.avatar()) {
+      this.usuarioService.definirAvatar(this.avatar);
     }
-
-    this.salvando = true;
-
-    try {
-      await this.usuarioService.salvarAvatar(this.avatar);
-      await this.avisar('Avatar salvo!', 'success');
-      this.navController.navigateBack('/perfil');
-    } catch (erro) {
-      console.error('Erro ao salvar avatar:', erro);
-      await this.avisar('Não foi possível salvar o avatar. Tente novamente.', 'danger');
-    } finally {
-      this.salvando = false;
-      this.cdr.detectChanges();
-    }
+    this.navController.navigateBack('/perfil');
   }
-
-  private async avisar(message: string, color: string) {
-    const toast = await this.toastController.create({ message, color, duration: 2500 });
-    await toast.present();
-  }
-
 }

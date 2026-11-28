@@ -177,8 +177,11 @@
 
 <ion-footer class="ion-no-border">
   <ion-toolbar>
-    <ion-button expand="block" class="salvar" [disabled]="salvando" (click)="salvar()">
-      {{ salvando ? 'Salvando...' : 'Salvar avatar' }}
+    <p class="estado" aria-live="polite">
+      {{ usuarioService.avisoAvatar() || 'Cada escolha já vira a sua foto.' }}
+    </p>
+    <ion-button expand="block" class="salvar" (click)="concluir()">
+      Concluir
     </ion-button>
   </ion-toolbar>
 </ion-footer>

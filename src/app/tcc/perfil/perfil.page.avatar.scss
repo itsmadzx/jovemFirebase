@@ -60,3 +60,29 @@
   justify-content: center;
   gap: 8px;
 }
+
+/* Ícones do "Meu espaço" */
+
+.quick-icon app-icone {
+  font-size: 23px;
+  color: var(--t-fg-040094, #040094);
+}
+
+.quick-card app-icone.arrow {
+  flex-shrink: 0;
+}
+
+.quick-card.sair :is(h3, .quick-icon app-icone) {
+  color: #dc2626;
+}
+
+.avatar-wrap {
+  width: 124px;
+  height: 124px;
+}
+
+.avatar-wrap .avatar {
+  width: 124px;
+  height: 124px;
+  box-sizing: border-box;
+}

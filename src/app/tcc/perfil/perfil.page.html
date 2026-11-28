@@ -22,16 +22,32 @@
   <!-- CABEÇALHO DO PERFIL -->
   <div class="profile-header">
 
-    <div class="avatar">
-      <app-icone nome="pessoa"></app-icone>
+    <div class="avatar-wrap">
+      <div class="avatar">
+        @if (avatar) {
+          <app-avatar [config]="avatar"></app-avatar>
+        } @else {
+          <app-icone nome="pessoa"></app-icone>
+        }
+      </div>
+
+      <button type="button" class="avatar-edit" routerLink="/editar-avatar" aria-label="Editar avatar">
+        <app-icone nome="lapis"></app-icone>
+      </button>
     </div>
 
     <h1>{{ nome || 'Seu nome' }}</h1>
     <p>{{ email }}</p>
 
-    <ion-button fill="outline" size="small" class="edit-button" routerLink="/dados-pessoais">
-      Editar perfil
-    </ion-button>
+    <div class="profile-actions">
+      <ion-button fill="outline" size="small" class="edit-button" routerLink="/editar-avatar">
+        Editar avatar
+      </ion-button>
+
+      <ion-button fill="outline" size="small" class="edit-button" routerLink="/dados-pessoais">
+        Editar perfil
+      </ion-button>
+    </div>
 
   </div>
 

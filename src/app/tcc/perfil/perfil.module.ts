@@ -8,6 +8,7 @@ import { PerfilPageRoutingModule } from './perfil-routing.module';
 
 import { PerfilPage } from './perfil.page';
 import { CompartilhadoModule } from '../../compartilhado/compartilhado.module';
+import { AvatarViewModule } from '../../shared/avatar/avatar-view.module';
 
 @NgModule({
   imports: [
@@ -15,6 +16,7 @@ import { CompartilhadoModule } from '../../compartilhado/compartilhado.module';
     FormsModule,
     IonicModule,
     CompartilhadoModule,
+    AvatarViewModule,
     PerfilPageRoutingModule
   ],
   declarations: [PerfilPage]

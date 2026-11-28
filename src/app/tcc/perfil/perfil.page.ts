@@ -3,11 +3,12 @@ import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FavoritosService, NOMES_STATUS, StatusFavorito } from '../../services/favoritos.service';
 import { ItemCatalogo, TipoItem } from '../../services/item';
 import { UsuarioService } from '../../services/usuario.service';
+import { AvatarConfig } from '../../shared/avatar/avatar-config';
 
 @Component({
   selector: 'app-perfil',
   templateUrl: './perfil.page.html',
-  styleUrls: ['./perfil.page.scss'],
+  styleUrls: ['./perfil.page.scss', './perfil.page.avatar.scss'],
   standalone: false,
 })
 export class PerfilPage {
@@ -25,6 +26,7 @@ export class PerfilPage {
   aberto: ItemCatalogo | null = null;
   nome = '';
   email = '';
+  avatar: AvatarConfig | null = null;
 
   tipo(): TipoItem {
     return this.selectedTab === 'vagas' ? 'vaga' : 'curso';
@@ -59,6 +61,7 @@ export class PerfilPage {
   private mostrar(dados: { nome: string; email: string }) {
     this.nome = dados.nome;
     this.email = dados.email;
+    this.avatar = this.usuarioService.avatarAtual();
     this.cdr.detectChanges();
   }
 

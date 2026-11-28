@@ -1,6 +1,8 @@
 <svg viewBox="0 0 24 24" [attr.fill]="cheio ? 'currentColor' : 'none'" stroke="currentColor"
   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 @switch (nome) {
+  @case ('lapis') { <svg:g><svg:path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg:g> }
+  @case ('sortear') { <svg:g><svg:path d="M3 7h4c5 0 5 10 10 10h4M3 17h4c5 0 5-10 10-10h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg:g> }
   @case ('voltar') { <svg:g><svg:path d="M19 12H5M11 6l-6 6 6 6"/></svg:g> }
   @case ('coracao') { <svg:g><svg:path d="M12 20s-8-4.8-8-11a4.500 4.500 0 0 1 8-2.800A4.500 4.500 0 0 1 20 9c0 6.200-8 11-8 11z"/></svg:g> }
   @case ('busca') { <svg:g><svg:circle cx="11" cy="11" r="7"/><svg:path d="M20 20l-4-4"/></svg:g> }

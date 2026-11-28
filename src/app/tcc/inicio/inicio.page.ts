@@ -3,11 +3,12 @@ import { Router } from '@angular/router';
 import { Atividade, AtividadeService } from '../../services/atividade.service';
 import { PreferenciasService } from '../../services/preferencias.service';
 import { UsuarioService } from '../../services/usuario.service';
+import { AvatarConfig } from '../../shared/avatar/avatar-config';
 
 @Component({
   selector: 'app-inicio',
   templateUrl: './inicio.page.html',
-  styleUrls: ['./inicio.page.scss'],
+  styleUrls: ['./inicio.page.scss', './inicio.page.avatar.scss'],
   standalone: false,
 })
 export class InicioPage implements OnInit, OnDestroy {
@@ -42,6 +43,7 @@ export class InicioPage implements OnInit, OnDestroy {
   private usuarioService = inject(UsuarioService);
 
   nomeUsuario = '';
+  avatar: AvatarConfig | null = null;
 
   atividades = inject(AtividadeService);
   private preferencias = inject(PreferenciasService);
@@ -78,7 +80,15 @@ export class InicioPage implements OnInit, OnDestroy {
 
   ionViewWillEnter() {
     this.nomeUsuario = this.usuarioService.dadosBasicos().nome.split(' ')[0];
+    this.avatar = this.usuarioService.avatarAtual();
     this.cdr.detectChanges();
+
+    this.usuarioService.carregarAvatar()
+      .then(avatar => {
+        this.avatar = avatar;
+        this.cdr.detectChanges();
+      })
+      .catch(erro => console.error('Erro ao carregar avatar:', erro));
   }
 
   ngOnInit() {

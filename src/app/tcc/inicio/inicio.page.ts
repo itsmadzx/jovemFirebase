@@ -43,7 +43,9 @@ export class InicioPage implements OnInit, OnDestroy {
   private usuarioService = inject(UsuarioService);
 
   nomeUsuario = '';
-  avatar: AvatarConfig | null = null;
+  get avatar(): AvatarConfig | null {
+    return this.usuarioService.avatar();
+  }
 
   atividades = inject(AtividadeService);
   private preferencias = inject(PreferenciasService);
@@ -80,15 +82,7 @@ export class InicioPage implements OnInit, OnDestroy {
 
   ionViewWillEnter() {
     this.nomeUsuario = this.usuarioService.dadosBasicos().nome.split(' ')[0];
-    this.avatar = this.usuarioService.avatarAtual();
     this.cdr.detectChanges();
-
-    this.usuarioService.carregarAvatar()
-      .then(avatar => {
-        this.avatar = avatar;
-        this.cdr.detectChanges();
-      })
-      .catch(erro => console.error('Erro ao carregar avatar:', erro));
   }
 
   ngOnInit() {

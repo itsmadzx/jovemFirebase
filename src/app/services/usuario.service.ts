@@ -1,6 +1,7 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import {
   Auth,
+  authState,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
@@ -42,10 +43,24 @@ export class UsuarioService {
   private firestore = inject(Firestore);
   private atividades = inject(AtividadeService);
 
-  // Avatar já carregado nesta sessão, para a bolinha da home e do perfil não piscarem.
-  // Guardamos de quem ele é para nunca mostrar o avatar de outra conta.
-  private avatarEmCache: AvatarConfig | null = null;
-  private avatarDoUid: string | null = null;
+  // Avatar da pessoa conectada: home, perfil e editor leem daqui e mudam juntos
+  readonly avatar = signal<AvatarConfig | null>(null);
+  readonly avisoAvatar = signal('');
+
+  private versaoAvatar = 0;
+  private esperaAvatar?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    authState(this.auth).subscribe(user => {
+      this.versaoAvatar++;
+      this.avisoAvatar.set('');
+      this.avatar.set(user ? this.lerAvatarDoAparelho(user.uid) : null);
+
+      if (user) {
+        this.carregarAvatar().catch(erro => console.error('Erro ao carregar avatar:', erro));
+      }
+    });
+  }
 
   // Devolve null se tudo deu certo, ou o código do erro se a conta
   // foi criada mas o perfil não foi salvo no Firestore.
@@ -97,8 +112,6 @@ export class UsuarioService {
   }
 
   sair(): Promise<void> {
-    this.avatarEmCache = null;
-    this.avatarDoUid = null;
     return signOut(this.auth);
   }
 
@@ -127,8 +140,6 @@ export class UsuarioService {
 
     const registro = await comTempoLimite(getDoc(doc(this.firestore, `usuarios/${user.uid}`)));
     const basicos = this.dadosBasicos();
-
-    this.guardarAvatar(user.uid, registro.data());
 
     return {
       ...basicos,
@@ -170,55 +181,80 @@ export class UsuarioService {
 
   // ---------- Avatar ----------
 
-  // Avatar desta pessoa que já foi carregado (ou null se ainda não carregou / não escolheu um)
-  avatarAtual(): AvatarConfig | null {
-    return this.avatarDoUid && this.avatarDoUid === this.auth.currentUser?.uid
-      ? this.avatarEmCache
-      : null;
-  }
-
-  async carregarAvatar(): Promise<AvatarConfig | null> {
+  async carregarAvatar(): Promise<void> {
     await this.auth.authStateReady();
 
     const user = this.auth.currentUser;
     if (!user) {
-      throw new Error('sem-login');
+      return;
     }
 
+    const versao = this.versaoAvatar;
     const registro = await comTempoLimite(getDoc(doc(this.firestore, `usuarios/${user.uid}`)));
-    this.guardarAvatar(user.uid, registro.data());
+    const salvo = registro.data()?.['avatar'];
 
-    return this.avatarAtual();
+    // Não desfaz uma escolha feita enquanto a leitura acontecia
+    if (salvo && versao === this.versaoAvatar) {
+      this.avatar.set(sanitizarAvatar(salvo));
+      this.guardarNoAparelho(user.uid, this.avatar()!);
+    }
   }
 
-  // O merge mantém os outros dados do perfil como estão
-  async salvarAvatar(avatar: AvatarConfig): Promise<void> {
+  // Aplica na hora em todas as telas e grava na conta logo depois
+  definirAvatar(avatar: AvatarConfig): void {
     const user = this.auth.currentUser;
     if (!user) {
-      throw new Error('sem-login');
+      return;
     }
 
     const limpo = sanitizarAvatar(avatar);
+    const versao = ++this.versaoAvatar;
 
-    await comTempoLimite(setDoc(
-      doc(this.firestore, `usuarios/${user.uid}`),
-      { avatar: limpo, atualizadoEm: serverTimestamp() },
-      { merge: true }
-    ));
+    this.avatar.set(limpo);
+    this.guardarNoAparelho(user.uid, limpo);
+    this.avisoAvatar.set('Salvando...');
 
-    this.avatarEmCache = limpo;
-    this.avatarDoUid = user.uid;
-
-    this.atividades.registrar({
-      titulo: 'Avatar atualizado',
-      texto: 'Você mudou o seu avatar.',
-      icone: 'pessoa',
-      rota: '/perfil'
-    });
+    clearTimeout(this.esperaAvatar);
+    this.esperaAvatar = setTimeout(async () => {
+      try {
+        // O merge mantém os outros dados do perfil como estão
+        await comTempoLimite(setDoc(
+          doc(this.firestore, `usuarios/${user.uid}`),
+          { avatar: limpo, atualizadoEm: serverTimestamp() },
+          { merge: true }
+        ));
+        this.atividades.registrar({
+          titulo: 'Avatar atualizado',
+          texto: 'Você mudou o seu avatar.',
+          icone: 'pessoa',
+          rota: '/editar-avatar'
+        }, 'avatar');
+        if (versao === this.versaoAvatar) {
+          this.avisoAvatar.set('Salvo na sua conta');
+        }
+      } catch (erro) {
+        console.error('Erro ao salvar avatar:', erro);
+        if (versao === this.versaoAvatar) {
+          this.avisoAvatar.set('Salvo só neste aparelho. Confira a conexão e as regras do banco.');
+        }
+      }
+    }, 600);
   }
 
-  private guardarAvatar(uid: string, dados: any) {
-    this.avatarEmCache = dados?.avatar ? sanitizarAvatar(dados.avatar) : null;
-    this.avatarDoUid = uid;
+  private guardarNoAparelho(uid: string, avatar: AvatarConfig): void {
+    try {
+      localStorage.setItem(`impulso-avatar-${uid}`, JSON.stringify(avatar));
+    } catch {
+      // armazenamento indisponível: segue só com a conta
+    }
+  }
+
+  private lerAvatarDoAparelho(uid: string): AvatarConfig | null {
+    try {
+      const texto = localStorage.getItem(`impulso-avatar-${uid}`);
+      return texto ? sanitizarAvatar(JSON.parse(texto)) : null;
+    } catch {
+      return null;
+    }
   }
 }

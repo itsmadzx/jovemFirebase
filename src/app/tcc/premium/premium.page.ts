@@ -1,0 +1,105 @@
+import { Component, inject, signal } from '@angular/core';
+import { NavController } from '@ionic/angular/lazy';
+
+import { PRECOS, Plano, PremiumService } from '../../services/premium.service';
+
+@Component({
+  selector: 'app-premium',
+  templateUrl: './premium.page.html',
+  styleUrls: ['./premium.page.scss'],
+  standalone: false,
+})
+export class PremiumPage {
+
+  premium = inject(PremiumService);
+  private nav = inject(NavController);
+
+  readonly precos = PRECOS;
+  readonly beneficios = [
+    { icone: 'chat', texto: 'Chat com IA com maior limite de utilização.' },
+    { icone: 'documento', texto: 'Análise de currículo com sugestões personalizadas.' },
+    { icone: 'video', texto: 'Simulação de entrevistas com IA.' },
+    { icone: 'bussola', texto: 'Orientação profissional mais detalhada, com mais 2 testes vocacionais longos.' },
+    { icone: 'sorrir', texto: 'Avatar personalizado: cabelo, roupas e estilo.' }
+  ];
+
+  readonly escolhido = signal<Plano>('mensal');
+  readonly pagando = signal(false);
+  readonly ocupado = signal(false);
+  readonly aviso = signal('');
+  readonly sucesso = signal(false);
+
+  // Dados apenas para a demonstração: ficam na tela e não são salvos nem enviados
+  nome = '';
+  cartao = '';
+  validade = '';
+  cvv = '';
+
+  ionViewWillEnter(): void {
+    this.fechar();
+    this.escolhido.set(this.premium.ativo() ? this.premium.plano() : 'mensal');
+  }
+
+  ionViewWillLeave(): void {
+    this.fechar();
+  }
+
+  preencher(): void {
+    this.nome = 'Pessoa de Demonstração';
+    this.cartao = '0000 0000 0000 0000';
+    this.validade = '12/30';
+    this.cvv = '123';
+    this.aviso.set('');
+  }
+
+  fechar(): void {
+    this.pagando.set(false);
+    this.sucesso.set(false);
+    this.aviso.set('');
+    this.nome = this.cartao = this.validade = this.cvv = '';
+  }
+
+  async assinar(): Promise<void> {
+    if (!this.nome.trim() || !this.cartao.trim() || !this.validade.trim() || !this.cvv.trim()) {
+      this.aviso.set('Preencha os campos com dados fictícios para continuar.');
+      return;
+    }
+    await this.gravar(true, () => {
+      this.nome = this.cartao = this.validade = this.cvv = '';
+      this.sucesso.set(true);
+    });
+  }
+
+  cancelar(): void {
+    if (confirm('Deseja voltar ao plano gratuito?')) {
+      this.gravar(false, () => this.aviso.set(''));
+    }
+  }
+
+  voltar(): void {
+    this.nav.navigateBack('/inicio');
+  }
+
+  ir(rota: string): void {
+    this.fechar();
+    this.nav.navigateForward(rota);
+  }
+
+  private async gravar(ativo: boolean, depois: () => void): Promise<void> {
+    if (this.ocupado()) {
+      return;
+    }
+    this.ocupado.set(true);
+    this.aviso.set('');
+
+    try {
+      await this.premium.definir(ativo, this.escolhido());
+      depois();
+    } catch (erro) {
+      console.error('Erro ao salvar o plano:', erro);
+      this.aviso.set('Não foi possível salvar. Confira a conexão e as regras do banco.');
+    } finally {
+      this.ocupado.set(false);
+    }
+  }
+}

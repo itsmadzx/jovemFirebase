@@ -1,13 +1,6 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <app-voltar></app-voltar>
-    </ion-buttons>
-    <ion-title>Cursos</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content>
+  <app-topo [voltar]="true" titulo="Cursos"></app-topo>
+
   <div class="pagina">
 
     <section class="capa">
@@ -109,6 +102,8 @@
     </section>
 
   </div>
+
+  <app-rodape></app-rodape>
 </ion-content>
 
 <app-detalhe [item]="aberto()" (fechar)="fechar()"></app-detalhe>

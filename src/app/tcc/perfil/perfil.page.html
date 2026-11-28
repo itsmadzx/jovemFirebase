@@ -2,14 +2,14 @@
   <ion-toolbar>
 
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/inicio"></ion-back-button>
+      <app-voltar></app-voltar>
     </ion-buttons>
 
     <ion-title>Meu Perfil</ion-title>
 
     <ion-buttons slot="end">
       <ion-button routerLink="/config" aria-label="Abrir configurações">
-        <ion-icon name="settings-outline"></ion-icon>
+        <app-icone nome="ajustes" slot="icon-only"></app-icone>
       </ion-button>
     </ion-buttons>
 
@@ -23,7 +23,7 @@
   <div class="profile-header">
 
     <div class="avatar">
-      <ion-icon name="person-outline"></ion-icon>
+      <app-icone nome="pessoa"></app-icone>
     </div>
 
     <h1>{{ nome || 'Seu nome' }}</h1>
@@ -98,18 +98,19 @@
 
     <ion-segment
       [(ngModel)]="selectedTab"
+      (ionChange)="status = ''"
       mode="md">
 
       <ion-segment-button value="cursos">
         <ion-label>
-          <ion-icon name="book-outline"></ion-icon>
+          <app-icone nome="curso"></app-icone>
           Cursos
         </ion-label>
       </ion-segment-button>
 
       <ion-segment-button value="vagas">
         <ion-label>
-          <ion-icon name="briefcase-outline"></ion-icon>
+          <app-icone nome="maleta"></app-icone>
           Vagas
         </ion-label>
       </ion-segment-button>
@@ -117,38 +118,46 @@
     </ion-segment>
 
 
-    <!-- cursos -->
-    <div *ngIf="selectedTab === 'cursos'" class="empty-state">
-
-      <div class="empty-icon">
-        <ion-icon name="book-outline"></ion-icon>
-      </div>
-
-      <h3>Nenhum curso salvo</h3>
-
-      <p>Os cursos que você marcar como interesse aparecerão aqui.</p>
-
-      <ion-button routerLink="/cursos" fill="solid">
-        Explorar cursos
-      </ion-button>
+    <div class="resumo-favoritos">
+      <button type="button" [class.ativo]="!status" (click)="status = ''">
+        Todos <b>{{ doTipo().length }}</b>
+      </button>
+      @for (opcao of situacoes; track opcao) {
+        <button type="button" [class.ativo]="status === opcao" (click)="status = opcao">
+          {{ nomes[tipo()][opcao] }} <b>{{ contar(opcao) }}</b>
+        </button>
+      }
     </div>
 
-    <!-- vagas -->
-    <div *ngIf="selectedTab === 'vagas'" class="empty-state">
+    @if (favoritos.erro()) {
+      <p class="erro-favoritos" role="alert">{{ favoritos.erro() }}</p>
+    }
 
-      <div class="empty-icon">
-        <ion-icon name="briefcase-outline"></ion-icon>
-      </div>
-
-      <h3>Nenhuma vaga salva</h3>
-
-      <p>As vagas que você marcar como interesse aparecerão aqui.</p>
-
-      <ion-button routerLink="/vagas" fill="solid">
-        Explorar vagas
-      </ion-button>
-
+    <div class="grade-favoritos">
+      @for (favorito of visiveis(); track favorito.item.id) {
+        <app-cartao [item]="favorito.item" [ordem]="$index" (abrir)="aberto = $event"></app-cartao>
+      }
     </div>
+
+    @if (!visiveis().length) {
+      <div class="empty-state">
+
+        <div class="empty-icon">
+          <app-icone nome="coracao"></app-icone>
+        </div>
+
+        <h3>{{ doTipo().length ? 'Nada nesta situação' : 'Nenhum favorito em ' + selectedTab }}</h3>
+
+        <p>Toque no coração de um curso ou de uma vaga para salvar aqui.</p>
+
+        <ion-button [routerLink]="'/' + selectedTab" fill="solid">
+          Explorar {{ selectedTab }}
+        </ion-button>
+
+      </div>
+    }
   </section>
 
 </ion-content>
+
+<app-detalhe [item]="aberto" (fechar)="aberto = null"></app-detalhe>

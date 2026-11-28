@@ -1,0 +1,27 @@
+button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  margin: 0 8px;
+  padding: 9px 14px;
+
+  border: 1px solid var(--app-borda);
+  border-radius: 30px;
+
+  background: var(--app-card);
+  color: var(--app-marca);
+
+  box-shadow: var(--sombra-suave);
+
+  font-family: inherit;
+  font-size: calc(15px * var(--escala-fonte, 1));
+  font-weight: 700;
+  cursor: pointer;
+
+  transition: transform 0.2s ease;
+}
+
+button:hover {
+  transform: translateX(-3px);
+}

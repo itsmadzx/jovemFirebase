@@ -1,66 +1,88 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 
-interface Instituicao {
-  nome: string;
-  descricao: string;
-  link: string;
+import { AREAS, CURSOS } from '../../services/cursos';
+import { FavoritosService } from '../../services/favoritos.service';
+import { ItemCatalogo } from '../../services/item';
+
+type Duracao = '' | 'curta' | 'media' | 'longa' | 'catalogo';
+
+function semAcento(valor: string): string {
+  return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
 @Component({
   selector: 'app-cursos',
   templateUrl: './cursos.page.html',
-  styleUrls: ['./cursos.page.scss'],
+  styleUrls: ['../../compartilhado/paginas.scss'],
   standalone: false,
 })
-export class CursosPage implements OnInit {
+export class CursosPage {
 
-  instituicoes: Instituicao[] = [
+  favoritos = inject(FavoritosService);
+  private router = inject(Router);
 
-    {
-      nome: 'Fundação Bradesco',
-      descricao: 'Cursos gratuitos online com certificado em áreas como administração, tecnologia e desenvolvimento profissional.',
-      link: 'https://www.ev.org.br/cursos'
-    },
+  readonly areas = Object.entries(AREAS);
+  readonly destaque = CURSOS.find(curso => curso.id === 'curso-emprego')!;
 
-    {
-      nome: 'SENAI',
-      descricao: 'Cursos gratuitos e profissionalizantes para aprender novas habilidades e se preparar para o mercado de trabalho.',
-      link: 'https://www.sp.senai.br/noticia/conheca-os-cursos-livres-gratuitos-do-senai-sp'
-    },
+  readonly pesquisa = signal('');
+  readonly area = signal('');
+  readonly duracao = signal<Duracao>('');
+  readonly ordem = signal('destaque');
+  readonly soFavoritos = signal(false);
+  readonly aberto = signal<ItemCatalogo | null>(null);
+  readonly naoAchou = signal(false);
 
-    {
-      nome: 'Sebrae',
-      descricao: 'Cursos sobre empreendedorismo, carreira, marketing, finanças e desenvolvimento profissional.',
-      link: 'https://loja.sebrae.com.br/cursos/cursos-online'
-    },
+  readonly salvos = computed(() => this.favoritos.lista().filter(f => f.item.tipo === 'curso'));
+  readonly concluidos = computed(() => this.salvos().filter(f => f.status === 'concluido').length);
 
-    {
-      nome: 'Senac',
-      descricao: 'Cursos livres, técnicos e outras oportunidades de formação em diferentes áreas profissionais.',
-      link: 'https://www.ead.senac.br/cursos-por-area/'
+  readonly filtrados = computed(() => {
+    const texto = semAcento(this.pesquisa().trim());
+    const ids = new Set(this.salvos().map(f => f.item.id));
+
+    const lista = CURSOS.filter(curso => {
+      const horas = curso.horas ?? 0;
+      const duracao: Duracao = !horas ? 'catalogo' : horas <= 4 ? 'curta' : horas <= 12 ? 'media' : 'longa';
+
+      return (!texto || semAcento(`${curso.titulo} ${curso.organizacao} ${curso.descricao}`).includes(texto))
+        && (!this.area() || curso.area === this.area())
+        && (!this.duracao() || duracao === this.duracao())
+        && (!this.soFavoritos() || ids.has(curso.id));
+    });
+
+    if (this.ordem() === 'nome') {
+      lista.sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR'));
+    } else if (this.ordem() === 'horas') {
+      lista.sort((a, b) => (a.horas || 999) - (b.horas || 999));
     }
+    return lista;
+  });
 
-  ];
-
-  instituicoesFiltradas: Instituicao[] = [];
-
-  pesquisa = '';
-
-  constructor() {}
-
-  ngOnInit() {
-    this.instituicoesFiltradas = [...this.instituicoes];
+  // Abre o pop-up quando a pessoa chega por uma notificação
+  ionViewWillEnter(): void {
+    const id = this.router.parseUrl(this.router.url).queryParamMap.get('item');
+    const item = CURSOS.find(curso => curso.id === id) ?? null;
+    this.aberto.set(item);
+    this.naoAchou.set(!!id && !item);
   }
 
-  pesquisar() {
+  ionViewWillLeave(): void {
+    this.aberto.set(null);
+  }
 
-    const texto = this.pesquisa.toLowerCase().trim();
+  fechar(): void {
+    this.aberto.set(null);
+    if (this.router.url.includes('?')) {
+      this.router.navigate(['/cursos'], { replaceUrl: true });
+    }
+  }
 
-    this.instituicoesFiltradas = this.instituicoes.filter(instituicao =>
-      instituicao.nome.toLowerCase().includes(texto) ||
-      instituicao.descricao.toLowerCase().includes(texto)
-    );
-
+  limpar(): void {
+    this.pesquisa.set('');
+    this.area.set('');
+    this.duracao.set('');
+    this.ordem.set('destaque');
+    this.soFavoritos.set(false);
   }
 
 }

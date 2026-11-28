@@ -36,6 +36,42 @@
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import "@ionic/angular/css/palettes/dark.class.css";
 
+/* Cores usadas pelas telas novas, uma versão para cada tema */
+:root {
+  --app-fundo: #f6f6ff;
+  --app-card: #ffffff;
+  --app-texto: #17204d;
+  --app-texto2: #56608a;
+  --app-marca: #2f22c4;
+  --app-borda: #e0e0f5;
+  --app-realce: #eeedff;
+}
+
+html.tema-penumbra {
+  --app-fundo: #15202b;
+  --app-card: #1e2732;
+  --app-texto: #f2f4f7;
+  --app-texto2: #b0bccb;
+  --app-marca: #b9b6ff;
+  --app-borda: #38444d;
+  --app-realce: #2a2c4a;
+}
+
+html.tema-escuro {
+  --app-fundo: #000000;
+  --app-card: #16181c;
+  --app-texto: #e7e9ea;
+  --app-texto2: #a9b4be;
+  --app-marca: #b9b6ff;
+  --app-borda: #30374b;
+  --app-realce: #202038;
+}
+
+/* O botão de acessibilidade não cobre o pop-up */
+body:has(app-detalhe .janela) app-acessibilidade {
+  display: none;
+}
+
 /* COMPUTADOR: deixa as telas um pouco menores.
    No celular (até 768px) nada muda. */
 @media (min-width: 769px) {

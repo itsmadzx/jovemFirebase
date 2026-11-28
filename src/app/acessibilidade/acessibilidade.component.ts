@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
 
 import {
   ESCALA_MAXIMA,
@@ -16,7 +16,7 @@ import {
 export class AcessibilidadeComponent {
 
   preferencias = inject(PreferenciasService);
-  aberto = signal(false);
+  aberto = this.preferencias.painelAberto;
 
   readonly minima = ESCALA_MINIMA;
   readonly maxima = ESCALA_MAXIMA;

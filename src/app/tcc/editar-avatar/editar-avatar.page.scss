@@ -67,27 +67,16 @@ button:focus-visible {
 /* ABAS */
 
 .abas {
-  padding: 0 20px;
+  display: flex; gap: 6px; margin: 0 20px 18px; padding: 5px; border-radius: 30px; background: var(--app-realce);
+  button {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+    border: none; border-radius: 30px; background: transparent; color: var(--app-texto2);
+    font-family: inherit; font-size: calc(14px * var(--escala-fonte, 1)); font-weight: 700; cursor: pointer;
+  }
+  .ativa { background: var(--app-card); color: var(--app-marca); box-shadow: var(--sombra-suave); }
 }
 
-ion-segment {
-  --background: var(--t-bg-f1f5f9, #F1F5F9);
-
-  margin-bottom: 18px;
-  padding: 3px;
-
-  border-radius: 10px;
-}
-
-ion-segment-button {
-  --color: var(--t-fg-64748b, #64748B);
-  --color-checked: #040094;
-  --indicator-color: #ffffff;
-
-  min-height: 44px;
-
-  font-weight: 600;
-}
+.bloqueio { margin: 0 20px 24px; text-align: center; img { width: 120px; } }
 
 
 /* AVATARES PRONTOS */
@@ -214,15 +203,9 @@ ion-footer ion-toolbar {
   --color: #ffffff;
 }
 
-.salvar {
-  --background: #040094;
-  --color: #ffffff;
+ion-content { --padding-bottom: 8px !important; }
 
-  margin: 0;
-
-  font-weight: 600;
-  text-transform: none;
-}
+.salvar { margin-top: 0; }
 
 
 /* COMPUTADOR */

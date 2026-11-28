@@ -60,7 +60,13 @@ export class CursosPage {
 
   // Abre o pop-up quando a pessoa chega por uma notificação
   ionViewWillEnter(): void {
-    const id = this.router.parseUrl(this.router.url).queryParamMap.get('item');
+    const parametros = this.router.parseUrl(this.router.url).queryParamMap;
+    const id = parametros.get('item');
+    const busca = parametros.get('busca');
+    if (busca !== null) {
+      this.limpar();
+      this.pesquisa.set(busca);
+    }
     const item = CURSOS.find(curso => curso.id === id) ?? null;
     this.aberto.set(item);
     this.naoAchou.set(!!id && !item);

@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { NavController } from '@ionic/angular/lazy';
 
+import { PremiumService } from '../../services/premium.service';
 import { UsuarioService } from '../../services/usuario.service';
 import {
   ACESSORIOS,
@@ -30,6 +31,7 @@ export class EditarAvatarPage {
   usuarioService = inject(UsuarioService);
   private navController = inject(NavController);
   private cdr = inject(ChangeDetectorRef);
+  premium = inject(PremiumService);
 
   readonly prontos = AVATARES_PRONTOS;
   readonly peles = PELES;
@@ -67,12 +69,26 @@ export class EditarAvatarPage {
     this.usuarioService.definirAvatar(pronto.config);
   }
 
+  abrirPremium() {
+    this.navController.navigateForward('/premium');
+  }
+
   definir(campo: keyof AvatarConfig, id: string) {
+    if (!this.premium.ativo()) {
+      return;
+    }
     this.usuarioService.definirAvatar({ ...this.avatar, [campo]: id });
   }
 
   sortear() {
     const sorteia = (lista: Opcao[]) => lista[Math.floor(Math.random() * lista.length)].id;
+
+    // No plano gratuito o sorteio fica entre os avatares prontos
+    if (!this.premium.ativo()) {
+      const opcoes = this.prontos.filter(p => !this.selecionado(p));
+      this.escolherPronto(opcoes[Math.floor(Math.random() * opcoes.length)]);
+      return;
+    }
 
     this.usuarioService.definirAvatar({
       pele: sorteia(PELES),

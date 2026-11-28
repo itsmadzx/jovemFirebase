@@ -3,77 +3,94 @@
     <ion-buttons slot="start">
       <app-voltar></app-voltar>
     </ion-buttons>
-    <ion-title>Assistente de IA </ion-title>
+    <div class="titulo">
+      <img [src]="'assets/lume/' + (lume.pensando() ? 'trabalhando' : 'feliz') + '.png'" alt="">
+      <span>
+        <strong>Lume</strong>
+        <small>{{ lume.pensando() ? 'escrevendo...' : 'assistente de carreira com IA' }}</small>
+      </span>
+    </div>
+    @if (lume.mensagens().length) {
+      <button slot="end" type="button" class="apagar" (click)="limpar()" aria-label="Apagar conversa">
+        <app-icone nome="lixeira"></app-icone>
+      </button>
+    }
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <main class="chatbot-page">
-    <section class="chat-header">
-      <div class="chat-icon"> 
-        <img src="assets/icon/foguete-impulso.jpeg" style="border-radius: 50px;" alt="Ícone do Estagiário"/>
-        <!--<ion-icon name="sparkles-outline"></ion-icon>-->
-      </div>
+  <div class="conversa" aria-live="polite">
 
-      <div class="chat-header-text">
-        <!--<span>IMPULSO JOVEM</span>-->
-        <h1>Estagiário</h1>
-        <p>
-          O Estagiário é a assistente de IA do Impulso Jovem dedicada a ajudar você a
-          entrar no mercado de trabalho.
-        </p>
-      </div>
-    </section>
-
-    <!-- ÁREA DO CHAT -->
-    <section class="chat-container">
-
-      <!-- MENSAGENS -->
-      <div class="messages">
-        <div *ngFor="let mensagem of mensagens" class="message"
-          [class.message-user]="mensagem.tipo === 'usuario'"
-          [class.message-ai]="mensagem.tipo === 'ia'">
-
-      <div class="typing-indicator" *ngIf="iaDigitando">
-        <div class="message-icon">
-          <ion-icon name="sparkles-outline"></ion-icon>
+    @if (!lume.mensagens().length) {
+      <section class="ola">
+        <img src="assets/lume/piscando.png" alt="Lume, o mascote do Impulso Jovem">
+        <h1>Olá! Eu sou o Lume.</h1>
+        <p>Posso ajudar você com currículo, entrevistas, vagas, cursos e escolhas de carreira. Por onde deseja começar?</p>
+        <div class="ij-grade">
+          @for (acao of acoes; track acao.nome) {
+            <button type="button" class="ij-item" (click)="usar(acao)">
+              <app-icone [nome]="acao.icone"></app-icone>
+              <span>
+                <strong>{{ acao.nome }}</strong>
+                @if (acao.premium) { <small>{{ premium.ativo() ? 'Premium' : 'Disponível no Premium' }}</small> }
+              </span>
+              <app-icone [nome]="acao.premium && !premium.ativo() ? 'cadeado' : 'seta'"></app-icone>
+            </button>
+          }
         </div>
-        <div class="typing-bubble">
-          <span></span> <span></span> <span></span>
+      </section>
+    }
+
+    @for (m of lume.mensagens(); track $index) {
+      <div class="linha" [class.minha]="m.de === 'pessoa'">
+        @if (m.de === 'lume') {
+          <img src="assets/lume/feliz.png" alt="Lume">
+        }
+        <div class="balao">
+          <p>{{ m.texto }}</p>
+          <small>{{ hora(m) }}{{ m.offline ? ' · resposta pronta (sem IA)' : '' }}</small>
         </div>
       </div>
+    }
 
-          <div class="message-icon" *ngIf="mensagem.tipo === 'ia'">
-            <ion-icon name="sparkles-outline"></ion-icon>
-          </div>
-
-          <div class="message-content">
-            <div class="message-bubble">
-              {{ mensagem.texto }}
-            </div>
-            <span class="message-time">{{ mensagem.horario }}</span>
-          </div>
-        </div>
+    @if (lume.pensando()) {
+      <div class="linha">
+        <img src="assets/lume/trabalhando.png" alt="">
+        <div class="balao pontos" aria-label="Lume está escrevendo"><i></i><i></i><i></i></div>
       </div>
+    }
 
-      <!-- CAMPO DE MENSAGEM -->
-      <div class="message-input-area">
-        <ion-input
-          fill="outline"
-          placeholder="Digite sua mensagem..."
-          [(ngModel)]="mensagemAtual"
-          (keyup.enter)="enviarMensagem()">
-        </ion-input>
-
-        <ion-button
-          class="send-button"
-          type="button"
-          (click)="enviarMensagem()"
-          [disabled]="!mensagemAtual.trim()">
-          <ion-icon name="send-outline"></ion-icon>
-        </ion-button>
-      </div>
-    </section>
-  </main>
-
+    @if (lume.aviso()) {
+      <p class="ij-alerta" role="alert">{{ lume.aviso() }}</p>
+    }
+    <div #fim></div>
+  </div>
 </ion-content>
+
+<ion-footer class="ion-no-border">
+  <div class="escrever">
+    @if (lume.mensagens().length) {
+      <div class="rapidas">
+        @for (acao of acoes; track acao.nome) {
+          <button type="button" [disabled]="lume.pensando()" (click)="usar(acao)">
+            @if (acao.premium && !premium.ativo()) { <app-icone nome="cadeado"></app-icone> }
+            {{ acao.nome }}
+          </button>
+        }
+      </div>
+    }
+    <form (submit)="$event.preventDefault(); enviar()">
+      <textarea name="mensagem" rows="1" maxlength="1500" aria-label="Mensagem para o Lume"
+        placeholder="Escreva sua pergunta..." [value]="texto()"
+        (input)="texto.set($any($event.target).value)" (keydown.enter)="tecla($event)"></textarea>
+      <button type="submit" aria-label="Enviar" [disabled]="!texto().trim() || lume.pensando() || !lume.restantes()">
+        <app-icone nome="enviar"></app-icone>
+      </button>
+    </form>
+    <p class="uso">
+      {{ lume.restantes() }} de {{ lume.limite() }} mensagens hoje.
+      @if (!premium.ativo()) { <button type="button" (click)="abrirPremium()">Aumentar com o Premium</button> }
+      <br>O Lume pode errar. Não envie CPF, senhas ou dados bancários.
+    </p>
+  </div>
+</ion-footer>

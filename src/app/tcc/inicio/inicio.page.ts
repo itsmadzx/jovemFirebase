@@ -1,145 +1,82 @@
-import { Component, OnDestroy, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Atividade, AtividadeService } from '../../services/atividade.service';
-import { PreferenciasService } from '../../services/preferencias.service';
-import { UsuarioService } from '../../services/usuario.service';
-import { AvatarConfig } from '../../shared/avatar/avatar-config';
+
+import { CURSOS } from '../../services/cursos';
+import { ItemCatalogo } from '../../services/item';
+import { VagasService } from '../../services/vagas.service';
+
+function semAcento(valor: string): string {
+  return valor.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
 
 @Component({
   selector: 'app-inicio',
   templateUrl: './inicio.page.html',
-  styleUrls: ['./inicio.page.scss', './inicio.page.avatar.scss'],
+  styleUrls: ['./inicio.page.scss'],
   standalone: false,
 })
-export class InicioPage implements OnInit, OnDestroy {
+export class InicioPage {
 
-  slideAtual = 0;
-
-  slides = [
-    {
-      titulo: 'Dê um impulso<br>no seu futuro',
-      descricao: 'Aqui você encontra o apoio certo para construir a carreira que deseja.',
-      botao: 'Começar agora'
-    },
-    {
-      titulo: 'Aprenda algo<br>novo',
-      descricao: 'Encontre cursos gratuitos e desenvolva novas habilidades.',
-      botao: 'Ver cursos'
-    },
-    {
-      titulo: 'Encontre seu<br>primeiro emprego',
-      descricao: 'Descubra oportunidades de estágio e jovem aprendiz.',
-      botao: 'Ver vagas'
-    },
-    {
-      titulo: 'Descubra seu<br>potencial',
-      descricao: 'Conheça suas habilidades e encontre caminhos para o seu futuro.',
-      botao: 'Fazer teste'
-    }
-  ];
-
-  private intervalo: any;
-
-  private usuarioService = inject(UsuarioService);
-
-  nomeUsuario = '';
-  get avatar(): AvatarConfig | null {
-    return this.usuarioService.avatar();
-  }
-
-  atividades = inject(AtividadeService);
-  private preferencias = inject(PreferenciasService);
+  vagas = inject(VagasService);
   private router = inject(Router);
 
-  constructor(private cdr: ChangeDetectorRef) {}
+  readonly slides = [
+    { titulo: 'Dê um impulso no seu futuro', descricao: 'Aqui você encontra o apoio certo para construir a carreira que deseja.', botao: 'Começar agora', rota: '/curriculo', imagem: 'feliz' },
+    { titulo: 'Aprenda algo novo', descricao: 'Encontre cursos gratuitos e desenvolva novas habilidades.', botao: 'Ver cursos', rota: '/cursos', imagem: 'trabalhando' },
+    { titulo: 'Encontre seu primeiro emprego', descricao: 'Descubra oportunidades de estágio e jovem aprendiz.', botao: 'Ver vagas', rota: '/vagas', imagem: 'piscando' },
+    { titulo: 'Descubra seu potencial', descricao: 'Conheça suas habilidades e encontre caminhos para o seu futuro.', botao: 'Fazer teste', rota: '/vocacional', imagem: 'confuso' }
+  ];
 
-  ionViewWillLeave() {
-    this.notificacoesAberta = false;
+  readonly atalhos = [
+    { nome: 'Cursos', icone: 'curso', rota: '/cursos' },
+    { nome: 'Currículo', icone: 'documento', rota: '/curriculo' },
+    { nome: 'Primeiro emprego', icone: 'maleta', rota: '/vagas' },
+    { nome: 'Teste vocacional', icone: 'bussola', rota: '/vocacional' }
+  ];
+
+  readonly cursos = CURSOS.slice(0, 3);
+  readonly recentes = computed(() => this.vagas.vagas().slice(0, 3));
+
+  readonly slide = signal(0);
+  readonly busca = signal('');
+  readonly aberto = signal<ItemCatalogo | null>(null);
+
+  readonly achados = computed(() => {
+    const texto = semAcento(this.busca().trim());
+    return texto
+      ? [...CURSOS, ...this.vagas.vagas()]
+        .filter(item => semAcento(`${item.titulo} ${item.organizacao}`).includes(texto))
+        .slice(0, 6)
+      : [];
+  });
+
+  private intervalo?: ReturnType<typeof setInterval>;
+
+  ionViewWillEnter(): void {
+    this.vagas.carregarSePreciso();
+    this.girar();
   }
 
-  abrirAtividade(atividade: Atividade) {
-    this.atividades.marcarComoLidas([atividade.id]);
-    this.fecharNotificacoes();
-
-    if (atividade.parametros?.['acessibilidade']) {
-      this.preferencias.painelAberto.set(true);
-    } else if (atividade.rota !== '/inicio') {
-      this.router.navigate([atividade.rota], { queryParams: atividade.parametros });
-    }
-  }
-
-  marcarTodas() {
-    this.atividades.marcarComoLidas(
-      this.atividades.lista().filter(item => !item.lida).map(item => item.id)
-    );
-  }
-
-  quando(momento: number): string {
-    return new Date(momento).toLocaleString('pt-BR', {
-      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
-    });
-  }
-
-  ionViewWillEnter() {
-    this.nomeUsuario = this.usuarioService.dadosBasicos().nome.split(' ')[0];
-    this.cdr.detectChanges();
-  }
-
-  ngOnInit() {
-    this.iniciarCarrossel();
-  }
-
-  iniciarCarrossel() {
-    this.intervalo = setInterval(() => {
-
-      this.slideAtual++;
-
-      if (this.slideAtual >= this.slides.length) {
-        this.slideAtual = 0;
-      }
-
-      this.cdr.detectChanges();
-
-    }, 4000);
-  }
-
-  irParaSlide(index: number) {
-
-    this.slideAtual = index;
-
-    this.cdr.detectChanges();
-
+  ionViewWillLeave(): void {
     clearInterval(this.intervalo);
-
-    this.iniciarCarrossel();
+    this.aberto.set(null);
   }
 
-  ngOnDestroy() {
+  irParaSlide(indice: number): void {
+    this.slide.set(indice);
+    this.girar();
+  }
+
+  ir(rota: string): void {
+    this.router.navigate([rota]);
+  }
+
+  procurar(rota: '/cursos' | '/vagas'): void {
+    this.router.navigate([rota], { queryParams: { busca: this.busca().trim() } });
+  }
+
+  private girar(): void {
     clearInterval(this.intervalo);
+    this.intervalo = setInterval(() => this.slide.update(i => (i + 1) % this.slides.length), 5000);
   }
-
-  abrirCurso1() {
-    window.open(
-      'https://www.ev.org.br/cursos/AI900Azure',
-      '_blank'
-    );
-  }
-
-  abrirCIEE() {
-    window.open(
-      'https://portal.ciee.org.br/',
-      '_blank'
-    );
-  }
-
-  notificacoesAberta = false;
-
-    abrirNotificacoes() {
-      this.notificacoesAberta = true;
-    }
-
-    fecharNotificacoes() {
-      this.notificacoesAberta = false;
-    }
-    
 }

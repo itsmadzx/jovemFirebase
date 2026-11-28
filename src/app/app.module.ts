@@ -6,6 +6,7 @@ import { IonicModule, IonicRouteStrategy } from '@ionic/angular/lazy';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { AcessibilidadeComponent } from './acessibilidade/acessibilidade.component';
+import { CompartilhadoModule } from './compartilhado/compartilhado.module';
 
 //importações do SDK Modular do Firebase
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app'; //função para inicializar o app Firebase
@@ -19,7 +20,7 @@ import { provideHttpClient } from '@angular/common/http'; //import pra ia
 
 @NgModule({
   declarations: [AppComponent, AcessibilidadeComponent],
-  imports: [BrowserModule, IonicModule.forRoot(), AppRoutingModule],
+  imports: [BrowserModule, IonicModule.forRoot(), AppRoutingModule, CompartilhadoModule],
 
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },

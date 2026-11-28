@@ -2,15 +2,23 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
+import { AvatarViewModule } from '../shared/avatar/avatar-view.module';
+import { AbasComponent } from './abas.component';
 import { CartaoComponent } from './cartao.component';
+import { ConfiguracoesComponent } from './configuracoes.component';
 import { DetalheComponent } from './detalhe.component';
 import { IconeComponent } from './icone.component';
+import { RodapeComponent } from './rodape.component';
+import { TopoComponent } from './topo.component';
 import { VoltarComponent } from './voltar.component';
 
-const componentes = [CartaoComponent, DetalheComponent, IconeComponent, VoltarComponent];
+const componentes = [
+  AbasComponent, CartaoComponent, ConfiguracoesComponent, DetalheComponent,
+  IconeComponent, RodapeComponent, TopoComponent, VoltarComponent
+];
 
 @NgModule({
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AvatarViewModule],
   declarations: componentes,
   exports: componentes
 })

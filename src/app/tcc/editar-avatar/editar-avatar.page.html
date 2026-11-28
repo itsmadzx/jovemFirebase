@@ -29,17 +29,11 @@
 
   <!-- ABAS -->
   <div class="abas">
-    <ion-segment [(ngModel)]="aba" mode="md">
-
-      <ion-segment-button value="prontos">
-        <ion-label>Prontos</ion-label>
-      </ion-segment-button>
-
-      <ion-segment-button value="criar">
-        <ion-label>Criar o meu</ion-label>
-      </ion-segment-button>
-
-    </ion-segment>
+    <button type="button" [class.ativa]="aba === 'prontos'" (click)="aba = 'prontos'">Prontos</button>
+    <button type="button" [class.ativa]="aba === 'criar'" (click)="aba = 'criar'">
+      @if (!premium.ativo()) { <app-icone nome="cadeado"></app-icone> }
+      Criar o meu
+    </button>
   </div>
 
 
@@ -74,7 +68,18 @@
 
 
   <!-- CRIAR O MEU -->
-  @if (aba === 'criar') {
+  @if (aba === 'criar' && !premium.ativo()) {
+
+    <div class="bloqueio ij-card">
+      <img src="assets/lume/piscando.png" alt="Lume">
+      <h3>Personalização é Premium</h3>
+      <p>Escolha cabelo, roupas, cores e estilo para deixar o avatar do seu jeito.</p>
+      <button type="button" class="ij-botao" (click)="abrirPremium()">Conhecer o Premium</button>
+    </div>
+
+  }
+
+  @if (aba === 'criar' && premium.ativo()) {
 
     <section class="grupo">
       <h2>Tom de pele</h2>
@@ -180,8 +185,6 @@
     <p class="estado" aria-live="polite">
       {{ usuarioService.avisoAvatar() || 'Cada escolha já vira a sua foto.' }}
     </p>
-    <ion-button expand="block" class="salvar" (click)="concluir()">
-      Concluir
-    </ion-button>
+    <button type="button" class="ij-botao largo salvar" (click)="concluir()">Concluir</button>
   </ion-toolbar>
 </ion-footer>

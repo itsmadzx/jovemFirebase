@@ -1,0 +1,75 @@
+<div class="ij-fundo" (click)="fechar.emit()"></div>
+
+<div class="janela ij-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-config">
+  <div class="ij-linha entre">
+    <button class="ij-botao leve" type="button" (click)="fechar.emit()">
+      <app-icone nome="voltar"></app-icone> Voltar
+    </button>
+    <button class="ij-botao leve" type="button" aria-label="Fechar" (click)="fechar.emit()">
+      <app-icone nome="fechar"></app-icone>
+    </button>
+  </div>
+
+  <h2 id="titulo-config">Configurações</h2>
+
+  <h3>Minha conta</h3>
+
+  <button class="ij-item" type="button" (click)="abrir('nome')">
+    <app-icone nome="pessoa"></app-icone><span>Nome de usuário</span><app-icone nome="seta"></app-icone>
+  </button>
+  @if (secao() === 'nome') {
+    <div class="ij-bloco">
+      <label class="ij-campo">Nome de usuário
+        <input maxlength="30" autocomplete="username" [ngModel]="nomeUsuario()" (ngModelChange)="nomeUsuario.set($event)">
+      </label>
+      <button class="ij-botao" type="button" [disabled]="ocupado()" (click)="salvarNome()">Salvar</button>
+    </div>
+  }
+
+  <button class="ij-item" type="button" (click)="abrir('email')">
+    <app-icone nome="email"></app-icone><span>E-mail</span><app-icone nome="seta"></app-icone>
+  </button>
+  @if (secao() === 'email') {
+    <div class="ij-bloco">
+      <p>Atual: {{ emailAtual }}</p>
+      <label class="ij-campo">Novo e-mail <input type="email" [(ngModel)]="novoEmail"></label>
+      <label class="ij-campo">Senha atual <input type="password" autocomplete="current-password" [(ngModel)]="senhaAtual"></label>
+      <button class="ij-botao" type="button" [disabled]="ocupado()" (click)="salvarEmail()">Enviar confirmação</button>
+    </div>
+  }
+
+  <button class="ij-item" type="button" (click)="abrir('senha')">
+    <app-icone nome="cadeado"></app-icone><span>Senha</span><app-icone nome="seta"></app-icone>
+  </button>
+  @if (secao() === 'senha') {
+    <div class="ij-bloco">
+      <label class="ij-campo">Senha atual <input type="password" autocomplete="current-password" [(ngModel)]="senhaAtual"></label>
+      <label class="ij-campo">Nova senha <input type="password" autocomplete="new-password" [(ngModel)]="novaSenha"></label>
+      <label class="ij-campo">Repita a nova senha <input type="password" autocomplete="new-password" [(ngModel)]="repetir"></label>
+      <button class="ij-botao" type="button" [disabled]="ocupado()" (click)="salvarSenha()">Alterar senha</button>
+    </div>
+  }
+
+  @if (aviso()) {
+    <p class="ij-alerta" [class.ok]="!falhou()" role="alert">{{ aviso() }}</p>
+  }
+
+  <h3>Documentos e suporte</h3>
+
+  <a class="ij-item" [href]="termos" target="_blank" rel="noopener noreferrer">
+    <app-icone nome="documento"></app-icone><span>Termos de Uso</span><app-icone nome="externo"></app-icone>
+  </a>
+  <a class="ij-item" [href]="termos" target="_blank" rel="noopener noreferrer">
+    <app-icone nome="cadeado"></app-icone><span>Política de Privacidade</span><app-icone nome="externo"></app-icone>
+  </a>
+  <a class="ij-item" [href]="ajuda" target="_blank" rel="noopener noreferrer">
+    <app-icone nome="email"></app-icone><span>Ajuda e Suporte</span><app-icone nome="externo"></app-icone>
+  </a>
+  <button class="ij-item" type="button" (click)="acessibilidade()">
+    <app-icone nome="ajustes"></app-icone><span>Acessibilidade e tema</span><app-icone nome="seta"></app-icone>
+  </button>
+
+  <button class="ij-botao perigo largo" type="button" (click)="sair()">
+    <app-icone nome="sair"></app-icone> Sair da conta
+  </button>
+</div>

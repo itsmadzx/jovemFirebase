@@ -1,0 +1,110 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <app-voltar></app-voltar>
+    </ion-buttons>
+    <ion-title><span class="marca">IMPULSO <b>JOVEM</b></span></ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="ij-tela premium">
+
+    <section class="heroi">
+      <img src="assets/lume/feliz.png" alt="Lume, o mascote do Impulso Jovem">
+      <div>
+        <h1>Desbloqueie todo o potencial do Impulso Jovem!</h1>
+        <p>Assine o Premium e tenha acesso a ferramentas ainda mais completas para construir o seu futuro.</p>
+      </div>
+    </section>
+
+    @if (premium.ativo()) {
+      <p class="ij-alerta ok" role="status">Seu Premium está ativo no plano {{ premium.plano() }} (demonstração).</p>
+    }
+
+    <h2>O que você ganha com o Premium?</h2>
+    <ul class="ij-card beneficios">
+      @for (item of beneficios; track item.texto) {
+        <li><span><app-icone [nome]="item.icone"></app-icone></span>{{ item.texto }}</li>
+      }
+    </ul>
+
+    <div class="planos" role="radiogroup" aria-label="Plano">
+      <button type="button" role="radio" [attr.aria-checked]="escolhido() === 'mensal'"
+        [class.ativo]="escolhido() === 'mensal'" (click)="escolhido.set('mensal')">
+        <strong>Mensal</strong>
+        <span><b>{{ precos.mensal }}</b> / mês</span>
+        @if (escolhido() === 'mensal') { <i><app-icone nome="check"></app-icone></i> }
+      </button>
+      <button type="button" role="radio" [attr.aria-checked]="escolhido() === 'anual'"
+        [class.ativo]="escolhido() === 'anual'" (click)="escolhido.set('anual')">
+        <strong>Anual</strong>
+        <span><b>{{ precos.anual }}</b> / ano</span>
+        <em>Economize 20%</em>
+        @if (escolhido() === 'anual') { <i><app-icone nome="check"></app-icone></i> }
+      </button>
+    </div>
+
+    @if (aviso() && !pagando()) {
+      <p class="ij-alerta" role="alert">{{ aviso() }}</p>
+    }
+
+    @if (premium.ativo()) {
+      <div class="ij-grade">
+        <button type="button" class="ij-botao" (click)="ir('/vocacional')">Fazer os testes Premium</button>
+        <button type="button" class="ij-botao" (click)="ir('/editar-avatar')">Personalizar avatar</button>
+      </div>
+      <button type="button" class="link" [disabled]="ocupado()" (click)="cancelar()">Cancelar assinatura</button>
+    } @else {
+      <button type="button" class="ij-botao largo assinar" (click)="aviso.set(''); pagando.set(true)">
+        <app-icone nome="estrela"></app-icone> Assinar Premium
+      </button>
+      <button type="button" class="link" (click)="voltar()">Talvez depois</button>
+    }
+
+  </div>
+</ion-content>
+
+@if (pagando()) {
+  <div class="ij-fundo" (click)="fechar()"></div>
+  <div class="ij-modal janela" role="dialog" aria-modal="true" aria-label="Assinatura de demonstração">
+    @if (sucesso()) {
+      <div class="festa">
+        <img src="assets/lume/piscando.png" alt="">
+        <h3>Premium ativado!</h3>
+        <p>Aproveite os testes, o avatar personalizado e o chat com limite maior.</p>
+        <button type="button" class="ij-botao largo" (click)="fechar()">Continuar</button>
+      </div>
+    } @else {
+      <div class="ij-linha entre">
+        <h3>Plano {{ escolhido() }} — {{ precos[escolhido()] }}</h3>
+        <button type="button" class="ij-botao leve" (click)="fechar()" aria-label="Fechar">
+          <app-icone nome="fechar"></app-icone>
+        </button>
+      </div>
+      <p class="ij-alerta">Demonstração para o TCC: nada é cobrado. <b>Não digite um cartão de verdade.</b>
+        Estes campos não são salvos.</p>
+      <button type="button" class="ij-botao leve largo" (click)="preencher()">Preencher com dados fictícios</button>
+      <form (submit)="$event.preventDefault(); assinar()" autocomplete="off">
+        <label class="ij-campo">Nome no cartão
+          <input name="nome" [(ngModel)]="nome" autocomplete="off">
+        </label>
+        <label class="ij-campo">Número fictício
+          <input name="cartao" [(ngModel)]="cartao" inputmode="numeric" maxlength="19" autocomplete="off" placeholder="0000 0000 0000 0000">
+        </label>
+        <div class="ij-form">
+          <label class="ij-campo">Validade
+            <input name="validade" [(ngModel)]="validade" maxlength="5" autocomplete="off" placeholder="MM/AA">
+          </label>
+          <label class="ij-campo">CVV fictício
+            <input name="cvv" [(ngModel)]="cvv" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="123">
+          </label>
+        </div>
+        @if (aviso()) { <p class="ij-alerta" role="alert">{{ aviso() }}</p> }
+        <button type="submit" class="ij-botao largo" [disabled]="ocupado()">
+          {{ ocupado() ? 'Ativando...' : 'Confirmar assinatura de demonstração' }}
+        </button>
+      </form>
+    }
+  </div>
+}

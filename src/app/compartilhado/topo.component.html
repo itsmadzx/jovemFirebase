@@ -1,0 +1,57 @@
+<header class="topo">
+  @if (voltar) {
+    <app-voltar></app-voltar>
+  }
+
+  <div class="linha">
+    <button class="pessoa" type="button" (click)="perfil()" aria-label="Abrir meu perfil">
+      <span class="foto">
+        @if (usuarios.avatar(); as avatar) {
+          <app-avatar [config]="avatar"></app-avatar>
+        } @else {
+          <app-icone nome="pessoa"></app-icone>
+        }
+      </span>
+      <span class="ola">
+        <span>{{ saudacao() }},</span>
+        <strong>{{ nome() }}!</strong>
+        @if (titulo) { <small>{{ titulo }}</small> }
+      </span>
+    </button>
+
+    <button class="sino" type="button" (click)="aberto.set(true)"
+      [attr.aria-label]="'Notificações: ' + atividades.naoLidas() + ' não lidas'">
+      <app-icone nome="sino"></app-icone>
+      @if (atividades.naoLidas()) { <b>{{ atividades.naoLidas() }}</b> }
+    </button>
+  </div>
+</header>
+
+@if (aberto()) {
+  <div class="ij-fundo" (click)="aberto.set(false)"></div>
+  <aside class="janela painel" role="dialog" aria-label="Notificações">
+    <div class="ij-linha entre">
+      <button class="ij-botao leve" type="button" (click)="aberto.set(false)">
+        <app-icone nome="voltar"></app-icone> Voltar
+      </button>
+      @if (atividades.naoLidas()) {
+        <button class="ij-botao leve" type="button" (click)="marcarTodas()">Marcar como lidas</button>
+      }
+    </div>
+    <h2>Notificações</h2>
+    @if (atividades.erro()) { <p class="ij-alerta" role="alert">{{ atividades.erro() }}</p> }
+
+    @for (item of atividades.lista(); track item.id) {
+      <button type="button" class="aviso" [class.nova]="!item.lida" (click)="abrir(item)">
+        <app-icone [nome]="item.icone"></app-icone>
+        <span>
+          <strong>{{ item.titulo }}</strong>
+          <span>{{ item.texto }}</span>
+          <small>{{ quando(item.criadoEm) }}{{ item.lida ? '' : ' · nova' }}</small>
+        </span>
+      </button>
+    } @empty {
+      <p>O que você fizer no app aparecerá aqui.</p>
+    }
+  </aside>
+}

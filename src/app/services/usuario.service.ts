@@ -2,7 +2,11 @@ import { Injectable, inject, signal } from '@angular/core';
 import {
   Auth,
   authState,
+  EmailAuthProvider,
   createUserWithEmailAndPassword,
+  reauthenticateWithCredential,
+  updatePassword,
+  verifyBeforeUpdateEmail,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
@@ -177,6 +181,42 @@ export class UsuarioService {
       icone: 'pessoa',
       rota: '/dados-pessoais'
     });
+  }
+
+  // ---------- Conta ----------
+
+  async alterarNomeUsuario(nomeUsuario: string): Promise<void> {
+    const user = this.auth.currentUser;
+    if (!user) {
+      throw new Error('sem-login');
+    }
+    await comTempoLimite(setDoc(doc(this.firestore, `usuarios/${user.uid}`),
+      { nomeUsuario: nomeUsuario.trim(), atualizadoEm: serverTimestamp() }, { merge: true }));
+    this.registrarConta('Nome de usuário alterado', 'Seu nome de usuário foi atualizado.');
+  }
+
+  // O e-mail só muda depois que a pessoa confirmar o link enviado para o novo endereço
+  async alterarEmail(novo: string, senhaAtual: string): Promise<void> {
+    await verifyBeforeUpdateEmail(await this.confirmarSenha(senhaAtual), novo.trim());
+    this.registrarConta('Troca de e-mail solicitada', 'Confirme o link enviado ao novo endereço.');
+  }
+
+  async alterarSenha(senhaAtual: string, nova: string): Promise<void> {
+    await updatePassword(await this.confirmarSenha(senhaAtual), nova);
+    this.registrarConta('Senha alterada', 'Sua senha foi atualizada.');
+  }
+
+  private async confirmarSenha(senha: string) {
+    const user = this.auth.currentUser;
+    if (!user?.email) {
+      throw new Error('sem-login');
+    }
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, senha));
+    return user;
+  }
+
+  private registrarConta(titulo: string, texto: string): void {
+    this.atividades.registrar({ titulo, texto, icone: 'ajustes', rota: '/perfil' });
   }
 
   // ---------- Avatar ----------

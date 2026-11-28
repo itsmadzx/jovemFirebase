@@ -129,7 +129,7 @@ export class LumeService {
     // O histórico precisa começar por uma mensagem da pessoa
     const inicio = anteriores.findIndex(m => m.de === 'pessoa');
     const historico = (inicio < 0 ? [] : anteriores.slice(inicio)).map(m => ({
-      role: m.de === 'pessoa' ? 'user' : 'model',
+      role: m.de === 'pessoa' ? 'user' as const : 'model' as const,
       parts: [{ text: m.texto }]
     }));
 

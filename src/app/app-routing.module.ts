@@ -64,6 +64,11 @@ const routes: Routes = [
     loadChildren: () => import('./tcc/perfil/perfil.module').then( m => m.PerfilPageModule)
   },
   {
+    path: 'editar-avatar',
+    canActivate: [somenteLogado],
+    loadChildren: () => import('./tcc/editar-avatar/editar-avatar.module').then( m => m.EditarAvatarPageModule)
+  },
+  {
     path: 'config',
     canActivate: [somenteLogado],
     loadChildren: () => import('./tcc/config/config.module').then( m => m.ConfigPageModule)

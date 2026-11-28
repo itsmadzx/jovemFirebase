@@ -7,12 +7,14 @@ import { IonicModule } from '@ionic/angular/lazy';
 import { DadosPessoaisPageRoutingModule } from './dados-pessoais-routing.module';
 
 import { DadosPessoaisPage } from './dados-pessoais.page';
+import { CompartilhadoModule } from '../../compartilhado/compartilhado.module';
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
+    CompartilhadoModule,
     DadosPessoaisPageRoutingModule
   ],
   declarations: [DadosPessoaisPage]

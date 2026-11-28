@@ -1,0 +1,14 @@
+{
+  "/api/vagas": {
+    "target": "https://portal.gupy.io",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api/vagas": "/api/job-search/jobs"
+    },
+    "headers": {
+      "Origin": "https://portal.gupy.io",
+      "Referer": "https://portal.gupy.io/"
+    }
+  }
+}

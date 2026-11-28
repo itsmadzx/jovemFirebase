@@ -1,0 +1,92 @@
+@if (item) {
+
+  <div class="fundo" (click)="fechar.emit()"></div>
+
+  <div class="janela" role="dialog" aria-modal="true" aria-labelledby="titulo-detalhe">
+
+    @let favorito = favoritos.buscar(item.id);
+
+    <header>
+      <button class="voltar" type="button" (click)="fechar.emit()">
+        <app-icone nome="voltar"></app-icone> Voltar
+      </button>
+
+      <button class="fechar" type="button" aria-label="Fechar" (click)="fechar.emit()">
+        <app-icone nome="fechar"></app-icone>
+      </button>
+    </header>
+
+    <div class="corpo">
+
+      <h2 id="titulo-detalhe">{{ item.titulo }}</h2>
+      <p class="empresa">{{ item.organizacao }}</p>
+
+      <ul>
+        @if (item.cidade || item.estado) {
+          <li><app-icone nome="local"></app-icone> {{ item.cidade }} {{ item.estado }}</li>
+        }
+        @if (item.horas) {
+          <li><app-icone nome="relogio"></app-icone> {{ item.horas }} horas</li>
+        }
+        @if (data(item.publicadaEm)) {
+          <li><app-icone nome="relogio"></app-icone> Publicada em {{ data(item.publicadaEm) }}</li>
+        }
+        @if (data(item.prazo)) {
+          <li><app-icone nome="alvo"></app-icone> Inscrições até {{ data(item.prazo) }}</li>
+        }
+        @for (etiqueta of item.etiquetas; track etiqueta) {
+          <li>{{ etiqueta }}</li>
+        }
+      </ul>
+
+      <h3>{{ item.tipo === 'curso' ? 'Sobre o curso' : 'Sobre a vaga' }}</h3>
+      <p class="descricao">{{ item.descricao }}</p>
+
+      <p class="observacao">
+        Confira requisitos, prazos e condições na página oficial.
+      </p>
+
+      @if (favorito) {
+        <h3>Acompanhamento</h3>
+
+        <div class="situacoes">
+          @for (situacao of situacoes; track situacao) {
+            <button type="button"
+              [class.ativa]="favorito.status === situacao"
+              [attr.aria-pressed]="favorito.status === situacao"
+              (click)="favoritos.mudarStatus(item, situacao)">
+              {{ nomes[item.tipo][situacao] }}
+            </button>
+          }
+        </div>
+
+        <label for="nota">Minha anotação</label>
+        @let nota = rascunho ?? favorito.nota;
+        <textarea id="nota" rows="3" maxlength="500" [ngModel]="nota" (ngModelChange)="rascunho = $event"
+          placeholder="Ex.: enviar currículo até sexta"></textarea>
+        <button class="salvar-nota" type="button"
+          [disabled]="nota.trim() === favorito.nota"
+          (click)="salvar(item, nota)">
+          Salvar anotação
+        </button>
+      }
+
+      @if (favoritos.erro()) {
+        <p class="erro" role="alert">{{ favoritos.erro() }}</p>
+      }
+
+    </div>
+
+    <footer>
+      <button class="favoritar" type="button" [class.ativo]="favorito" (click)="favoritos.alternar(item)">
+        <app-icone nome="coracao" [cheio]="!!favorito"></app-icone>
+        {{ favorito ? 'Favoritado' : 'Favoritar' }}
+      </button>
+
+      <a [href]="item.link" target="_blank" rel="noopener noreferrer" (click)="abriuPagina(item)">
+        Saiba mais <app-icone nome="externo"></app-icone>
+      </a>
+    </footer>
+
+  </div>
+}

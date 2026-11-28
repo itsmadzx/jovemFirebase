@@ -7,12 +7,14 @@ import { IonicModule } from '@ionic/angular/lazy';
 import { VocacionalPageRoutingModule } from './vocacional-routing.module';
 
 import { VocacionalPage } from './vocacional.page';
+import { CompartilhadoModule } from '../../compartilhado/compartilhado.module';
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
+    CompartilhadoModule,
     VocacionalPageRoutingModule
   ],
   declarations: [VocacionalPage]

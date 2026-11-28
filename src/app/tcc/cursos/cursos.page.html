@@ -1,70 +1,114 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
+    <ion-buttons slot="start">
+      <app-voltar></app-voltar>
+    </ion-buttons>
     <ion-title>Cursos</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-
   <div class="pagina">
 
-    <div class="cabecalho">
-
-      <h1>
-        Encontre seu próximo curso 🎓
-      </h1>
-
-      <p>
-        Cursos gratuitos e profissionalizantes para ajudar você
-        a desenvolver novas habilidades e entrar no mercado de trabalho.
-      </p>
-
-    </div>
-
-
-    <ion-searchbar [(ngModel)]="pesquisa" (ionInput)="pesquisar()" placeholder="Pesquisar instituições..." 
-    aria-label="Pesquisar instituições">
-    </ion-searchbar>
-
-
-    <div class="lista-instituicoes">
-
-      <div
-        class="instituicao-card"
-        *ngFor="let instituicao of instituicoesFiltradas">
-
-        <div class="instituicao-conteudo">
-
-          <h2>
-            {{ instituicao.nome }}
-          </h2>
-
-          <p>
-            {{ instituicao.descricao }}
-          </p>
-
-          <a class="botao-acessar" [href]="instituicao.link" target="_blank" rel="noopener noreferrer">
-            Acessar
-          </a>
-        </div>
+    <section class="capa">
+      <div>
+        <h1>Aprenda algo novo hoje</h1>
+        <p>Cursos para desenvolver habilidades e chegar mais preparado ao mercado de trabalho.</p>
       </div>
+      <app-icone nome="curso"></app-icone>
+    </section>
+
+    <div class="indicadores">
+      <div><strong>{{ areas.length }}</strong><span>áreas</span></div>
+      <div><strong>{{ salvos().length }}</strong><span>favoritos</span></div>
+      <div><strong>{{ concluidos() }}</strong><span>concluídos</span></div>
     </div>
 
+    <button class="destaque" type="button" (click)="aberto.set(destaque)">
+      <span>Comece por aqui</span>
+      <strong>{{ destaque.titulo }}</strong>
+      <small>{{ destaque.horas }} horas · {{ destaque.organizacao }}</small>
+    </button>
 
-    <div
-      class="sem-resultados"
-      *ngIf="instituicoesFiltradas.length === 0">
+    <section class="filtros" aria-label="Filtros de cursos">
 
-      <ion-icon name="search-outline"></ion-icon>
+      <label class="busca">
+        <app-icone nome="busca"></app-icone>
+        <input type="search" placeholder="Buscar curso ou instituição" aria-label="Buscar curso ou instituição"
+          [ngModel]="pesquisa()" (ngModelChange)="pesquisa.set($event)">
+      </label>
 
-      <h2>Nenhuma instituição encontrada</h2>
+      <div class="chips" role="group" aria-label="Área">
+        <button type="button" [class.ativo]="!area()" (click)="area.set('')">Todas</button>
+        @for (opcao of areas; track opcao[0]) {
+          <button type="button" [class.ativo]="area() === opcao[0]" (click)="area.set(opcao[0])">
+            {{ opcao[1] }}
+          </button>
+        }
+      </div>
 
-      <p>
-        Tente pesquisar outra instituição.
-      </p>
+      <div class="seletores">
+        <label>Duração
+          <select [ngModel]="duracao()" (ngModelChange)="duracao.set($event)">
+            <option value="">Qualquer</option>
+            <option value="curta">Até 4 horas</option>
+            <option value="media">De 5 a 12 horas</option>
+            <option value="longa">Mais de 12 horas</option>
+            <option value="catalogo">Catálogos com vários cursos</option>
+          </select>
+        </label>
 
+        <label>Ordenar
+          <select [ngModel]="ordem()" (ngModelChange)="ordem.set($event)">
+            <option value="destaque">Sugeridos</option>
+            <option value="nome">Nome (A a Z)</option>
+            <option value="horas">Mais curtos primeiro</option>
+          </select>
+        </label>
+
+        <button class="favoritos" type="button" [class.ativo]="soFavoritos()"
+          [attr.aria-pressed]="soFavoritos()" (click)="soFavoritos.set(!soFavoritos())">
+          <app-icone nome="coracao" [cheio]="soFavoritos()"></app-icone> Só favoritos
+        </button>
+
+        <button class="limpar" type="button" (click)="limpar()">Limpar filtros</button>
+      </div>
+
+    </section>
+
+    @if (favoritos.erro()) {
+      <p class="alerta" role="alert">{{ favoritos.erro() }}</p>
+    }
+    @if (naoAchou()) {
+      <p class="alerta" role="status">Esse curso não está mais disponível.</p>
+    }
+
+    <p class="contagem" aria-live="polite">{{ filtrados().length }} resultado(s)</p>
+
+    <div class="grade">
+      @for (curso of filtrados(); track curso.id) {
+        <app-cartao [item]="curso" [ordem]="$index" (abrir)="aberto.set($event)"></app-cartao>
+      }
     </div>
+
+    @if (!filtrados().length) {
+      <div class="vazio">
+        <app-icone nome="busca"></app-icone>
+        <h2>Nenhum curso encontrado</h2>
+        <p>Mude a pesquisa ou limpe os filtros.</p>
+      </div>
+    }
+
+    <section class="dicas">
+      <h2>Para aproveitar melhor</h2>
+      <ol>
+        <li><strong>Favorite</strong> os cursos que chamaram sua atenção.</li>
+        <li><strong>Acompanhe</strong>: marque quando começar e quando concluir.</li>
+        <li><strong>Mostre</strong> os cursos concluídos no seu currículo.</li>
+      </ol>
+    </section>
 
   </div>
-
 </ion-content>
+
+<app-detalhe [item]="aberto()" (fechar)="fechar()"></app-detalhe>

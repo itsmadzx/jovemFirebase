@@ -1,5 +1,8 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
+    <ion-buttons slot="start">
+      <app-voltar></app-voltar>
+    </ion-buttons>
     <ion-title>Vagas</ion-title>
   </ion-toolbar>
 </ion-header>
@@ -7,65 +10,142 @@
 <ion-content>
   <div class="pagina">
 
-    <div class="cabecalho">
-      <h1>Encontre sua próxima oportunidade 💼</h1>
+    <section class="capa vagas">
+      <div>
+        <h1>Sua próxima oportunidade</h1>
+        <p>Vagas buscadas no portal Gupy e atalhos para outras plataformas.</p>
+      </div>
+      <app-icone nome="maleta"></app-icone>
+    </section>
 
-      <p>
-        Confira plataformas com vagas de estágio, jovem aprendiz
-        e primeiro emprego para começar sua carreira.
-      </p>
+    <div class="indicadores">
+      <div><strong>{{ servico.vagas().length }}</strong><span>vagas carregadas</span></div>
+      <div><strong>{{ salvas().length }}</strong><span>favoritas</span></div>
+      <div><strong>{{ candidaturas() }}</strong><span>candidaturas</span></div>
     </div>
 
-    <ion-searchbar
-      [(ngModel)]="pesquisa"
-      (ionInput)="pesquisar()"
-      placeholder="Pesquisar plataformas..."
-      aria-label="Pesquisar plataformas">
-    </ion-searchbar>
+    <section class="filtros" aria-label="Filtros de vagas">
 
+      <form class="linha-busca" (submit)="$event.preventDefault(); buscarNoPortal()">
+        <label class="busca">
+          <app-icone nome="busca"></app-icone>
+          <input type="search" name="busca" placeholder="Cargo, empresa ou cidade" aria-label="Cargo, empresa ou cidade"
+            [ngModel]="pesquisa()" (ngModelChange)="pesquisa.set($event)">
+        </label>
+        <button type="submit" [disabled]="!pesquisa().trim()">Buscar no portal</button>
+      </form>
 
-    <div class="lista-plataformas">
+      @if (servico.termo()) {
+        <button class="termo" type="button" (click)="servico.buscarTermo('')">
+          Busca: {{ servico.termo() }} <app-icone nome="fechar"></app-icone>
+        </button>
+      }
 
-      <div
-        class="plataforma-card"
-        *ngFor="let plataforma of plataformasFiltradas">
-
-        <div class="plataforma-conteudo">
-
-          <h2>{{ plataforma.nome }}</h2>
-
-          <p>
-            {{ plataforma.descricao }}
-          </p>
-
-          <a
-            class="botao-acessar"
-            [href]="plataforma.link"
-            target="_blank"
-            rel="noopener noreferrer">
-            Acessar
-          </a>
-
-        </div>
-
+      <div class="chips" role="group" aria-label="Tipo de vaga">
+        <button type="button" [class.ativo]="!categoria()" (click)="categoria.set('')">Todos os tipos</button>
+        @for (opcao of categorias; track opcao[0]) {
+          <button type="button" [class.ativo]="categoria() === opcao[0]" (click)="categoria.set(opcao[0])">
+            {{ opcao[1] }}
+          </button>
+        }
+      </div>
+      <div class="chips" role="group" aria-label="Modalidade">
+        <button type="button" [class.ativo]="!modalidade()" (click)="modalidade.set('')">Qualquer modalidade</button>
+        @for (opcao of modalidades; track opcao[0]) {
+          <button type="button" [class.ativo]="modalidade() === opcao[0]" (click)="modalidade.set(opcao[0])">
+            {{ opcao[1] }}
+          </button>
+        }
       </div>
 
+      <div class="seletores">
+        <label>Estado
+          <select [ngModel]="estado()" (ngModelChange)="estado.set($event)">
+            <option value="">Todos</option>
+            @for (uf of estados(); track uf) {
+              <option [value]="uf">{{ uf }}</option>
+            }
+          </select>
+        </label>
+
+        <label>Ordenar
+          <select [ngModel]="ordem()" (ngModelChange)="ordem.set($event)">
+            <option value="recentes">Mais recentes</option>
+            <option value="nome">Cargo (A a Z)</option>
+            <option value="empresa">Empresa (A a Z)</option>
+          </select>
+        </label>
+
+        <button class="favoritos" type="button" [class.ativo]="soFavoritos()"
+          [attr.aria-pressed]="soFavoritos()" (click)="soFavoritos.set(!soFavoritos())">
+          <app-icone nome="coracao" [cheio]="soFavoritos()"></app-icone> Só favoritas
+        </button>
+
+        <button class="limpar" type="button" (click)="limpar()">Limpar filtros</button>
+      </div>
+
+    </section>
+
+    @if (favoritos.erro()) {
+      <p class="alerta" role="alert">{{ favoritos.erro() }}</p>
+    }
+    @if (procurado() && !servico.carregando()) {
+      <p class="alerta" role="status">A vaga da notificação não está na lista atual.</p>
+    }
+    @if (servico.erro() && !soFavoritos()) {
+      <div class="alerta" role="alert">
+        <p>{{ servico.erro() }} Você ainda pode usar as plataformas abaixo.</p>
+        <button type="button" (click)="servico.carregar(true)">Tentar de novo</button>
+      </div>
+    }
+
+    <p class="contagem" aria-live="polite">
+      {{ servico.carregando() ? 'Buscando vagas...' : filtradas().length + ' resultado(s)' }}
+    </p>
+
+    <div class="grade">
+      @for (vaga of filtradas(); track vaga.id) {
+        <app-cartao [item]="vaga" [ordem]="$index % 12" (abrir)="aberto.set($event)"></app-cartao>
+      }
+      @if (servico.carregando() && !soFavoritos()) {
+        @for (n of [1, 2, 3]; track n) {
+          <div class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
+        }
+      }
     </div>
 
+    @if (!filtradas().length && !servico.carregando()) {
+      <div class="vazio">
+        <app-icone nome="maleta"></app-icone>
+        <h2>Nenhuma vaga para mostrar</h2>
+        <p>Mude os filtros ou faça outra busca no portal.</p>
+      </div>
+    }
 
-    <div
-      class="sem-resultados"
-      *ngIf="plataformasFiltradas.length === 0">
+    @if (servico.temMais() && servico.vagas().length && !soFavoritos() && !servico.carregando()) {
+      <button class="mais" type="button" (click)="servico.carregar()">Carregar mais vagas</button>
+    }
 
-      <ion-icon name="search-outline"></ion-icon>
-
-      <h2>Nenhuma plataforma encontrada</h2>
-
-      <p>
-        Tente pesquisar outra plataforma.
-      </p>
-
+    <h2 class="subtitulo">Outras plataformas</h2>
+    <div class="plataformas">
+      @for (plataforma of plataformas; track plataforma.nome) {
+        <a [href]="plataforma.link" target="_blank" rel="noopener noreferrer">
+          <strong>{{ plataforma.nome }} <app-icone nome="externo"></app-icone></strong>
+          <span>{{ plataforma.descricao }}</span>
+        </a>
+      }
     </div>
+
+    <section class="dicas">
+      <h2>Antes de se candidatar</h2>
+      <ol>
+        <li><strong>Leia</strong> os requisitos e o prazo na página oficial.</li>
+        <li><strong>Revise</strong> seu currículo para a vaga escolhida.</li>
+        <li><strong>Desconfie</strong> de quem pedir pagamento para contratar você.</li>
+      </ol>
+    </section>
 
   </div>
 </ion-content>
+
+<app-detalhe [item]="aberto()" (fechar)="fechar()"></app-detalhe>

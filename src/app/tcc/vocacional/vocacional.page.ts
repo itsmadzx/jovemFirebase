@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+
+import { AtividadeService } from '../../services/atividade.service';
 
 interface Pergunta {
   pergunta: string;
@@ -43,6 +45,8 @@ export class VocacionalPage {
     }
   ];
 
+  private atividades = inject(AtividadeService);
+
   perguntaAtual = 0;
   testeFinalizado = false;
   respostaSelecionada = '';
@@ -61,6 +65,12 @@ export class VocacionalPage {
       this.respostaSelecionada = '';
     } else {
       this.testeFinalizado = true;
+      this.atividades.registrar({
+        titulo: 'Teste vocacional concluído',
+        texto: 'Você respondeu todas as perguntas do teste.',
+        icone: 'alvo',
+        rota: '/vocacional'
+      });
     }
   }
 

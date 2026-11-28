@@ -1,0 +1,49 @@
+@let favorito = favoritos.buscar(item.id);
+
+<article class="cartao" [class.salvo]="favorito" [style.animation-delay.ms]="atraso()">
+
+  <div class="topo">
+    <span class="selo {{ item.categoria || item.area }}">
+      <app-icone [nome]="item.tipo === 'curso' ? 'curso' : 'maleta'"></app-icone>
+    </span>
+
+    <button class="coracao" type="button"
+      [class.ativo]="favorito"
+      [attr.aria-pressed]="!!favorito"
+      [attr.aria-label]="(favorito ? 'Remover dos favoritos: ' : 'Favoritar: ') + item.titulo"
+      (click)="favoritos.alternar(item)">
+      <app-icone nome="coracao" [cheio]="!!favorito"></app-icone>
+    </button>
+  </div>
+
+  <button class="conteudo" type="button" (click)="abrir.emit(item)">
+    <strong class="titulo">{{ item.titulo }}</strong>
+
+    <span class="linha">
+      <app-icone nome="predio"></app-icone> {{ item.organizacao }}
+    </span>
+
+    @if (item.cidade || item.estado) {
+      <span class="linha">
+        <app-icone nome="local"></app-icone>
+        {{ item.cidade }}{{ item.cidade && item.estado ? ' - ' : '' }}{{ item.estado }}
+      </span>
+    }
+
+    @if (item.horas) {
+      <span class="linha"><app-icone nome="relogio"></app-icone> {{ item.horas }} horas</span>
+    }
+
+    <span class="etiquetas">
+      @for (etiqueta of item.etiquetas; track etiqueta) {
+        <span>{{ etiqueta }}</span>
+      }
+      @if (favorito) {
+        <span class="status">{{ nomes[item.tipo][favorito.status] }}</span>
+      }
+    </span>
+
+    <span class="ver">Ver detalhes →</span>
+  </button>
+
+</article>

@@ -2,6 +2,8 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Auth, authState } from '@angular/fire/auth';
 import { Firestore, doc, getDoc, setDoc } from '@angular/fire/firestore';
 
+import { AtividadeService } from './atividade.service';
+
 export type Tema = 'claro' | 'penumbra' | 'escuro';
 
 export interface Preferencias {
@@ -36,6 +38,9 @@ export class PreferenciasService {
 
   readonly atual = signal<Preferencias>(this.lerDoAparelho());
   readonly aviso = signal('');
+  readonly painelAberto = signal(false);
+
+  private atividades = inject(AtividadeService);
 
   private versao = 0;
   private entrouAlguem = false;
@@ -73,6 +78,13 @@ export class PreferenciasService {
     clearTimeout(this.espera);
     this.espera = setTimeout(() => {
       setDoc(doc(this.firestore, `usuarios/${uid}`), { preferencias }, { merge: true })
+        .then(() => this.atividades.registrar({
+          titulo: 'Acessibilidade alterada',
+          texto: `Tema ${preferencias.tema} e letra em ${Math.round(preferencias.escalaFonte * 100)}%.`,
+          icone: 'ajustes',
+          rota: '/inicio',
+          parametros: { acessibilidade: '1' }
+        }, `preferencias-${new Date().toISOString().slice(0, 10)}`))
         .catch(erro => {
           console.error('Erro ao salvar preferências:', erro);
           this.aviso.set('Não foi possível salvar na sua conta.');

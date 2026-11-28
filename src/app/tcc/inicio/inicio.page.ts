@@ -1,4 +1,7 @@
 import { Component, OnDestroy, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { Atividade, AtividadeService } from '../../services/atividade.service';
+import { PreferenciasService } from '../../services/preferencias.service';
 import { UsuarioService } from '../../services/usuario.service';
 
 @Component({
@@ -40,7 +43,38 @@ export class InicioPage implements OnInit, OnDestroy {
 
   nomeUsuario = '';
 
+  atividades = inject(AtividadeService);
+  private preferencias = inject(PreferenciasService);
+  private router = inject(Router);
+
   constructor(private cdr: ChangeDetectorRef) {}
+
+  ionViewWillLeave() {
+    this.notificacoesAberta = false;
+  }
+
+  abrirAtividade(atividade: Atividade) {
+    this.atividades.marcarComoLidas([atividade.id]);
+    this.fecharNotificacoes();
+
+    if (atividade.parametros?.['acessibilidade']) {
+      this.preferencias.painelAberto.set(true);
+    } else if (atividade.rota !== '/inicio') {
+      this.router.navigate([atividade.rota], { queryParams: atividade.parametros });
+    }
+  }
+
+  marcarTodas() {
+    this.atividades.marcarComoLidas(
+      this.atividades.lista().filter(item => !item.lida).map(item => item.id)
+    );
+  }
+
+  quando(momento: number): string {
+    return new Date(momento).toLocaleString('pt-BR', {
+      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+    });
+  }
 
   ionViewWillEnter() {
     this.nomeUsuario = this.usuarioService.dadosBasicos().nome.split(' ')[0];

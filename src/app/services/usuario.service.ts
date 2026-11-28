@@ -9,6 +9,8 @@ import {
 } from '@angular/fire/auth';
 import { Firestore, doc, getDoc, serverTimestamp, setDoc } from '@angular/fire/firestore';
 
+import { AtividadeService } from './atividade.service';
+
 // Dados cadastrais salvos em usuarios/{uid}. A senha fica só no Firebase Authentication.
 export interface Usuario {
   nome: string;
@@ -37,6 +39,7 @@ export class UsuarioService {
 
   private auth = inject(Auth);
   private firestore = inject(Firestore);
+  private atividades = inject(AtividadeService);
 
   // Devolve null se tudo deu certo, ou o código do erro se a conta
   // foi criada mas o perfil não foi salvo no Firestore.
@@ -52,6 +55,12 @@ export class UsuarioService {
         email,
         criadoEm: serverTimestamp()
       }));
+      this.atividades.registrar({
+        titulo: 'Conta criada',
+        texto: 'Boas-vindas! Complete seus dados no perfil.',
+        icone: 'pessoa',
+        rota: '/dados-pessoais'
+      });
       return null;
     } catch (erro: any) {
       console.error('Conta criada, mas o perfil não foi salvo:', erro);
@@ -61,10 +70,24 @@ export class UsuarioService {
 
   async entrar(email: string, senha: string): Promise<void> {
     await signInWithEmailAndPassword(this.auth, email, senha);
+    this.atividades.registrar({
+      titulo: 'Acesso à conta',
+      texto: 'Você entrou na sua conta.',
+      icone: 'pessoa',
+      rota: '/perfil'
+    });
   }
 
-  recuperarSenha(email: string): Promise<void> {
-    return sendPasswordResetEmail(this.auth, email);
+  async recuperarSenha(email: string): Promise<void> {
+    await sendPasswordResetEmail(this.auth, email);
+
+    // Só registra se a pessoa estiver conectada
+    this.atividades.registrar({
+      titulo: 'Troca de senha solicitada',
+      texto: 'Enviamos o link para o seu e-mail.',
+      icone: 'ajustes',
+      rota: '/config'
+    });
   }
 
   sair(): Promise<void> {
@@ -126,5 +149,12 @@ export class UsuarioService {
     ));
 
     await updateProfile(user, { displayName: dados.nome.trim() });
+
+    this.atividades.registrar({
+      titulo: 'Perfil atualizado',
+      texto: 'Você alterou seus dados pessoais.',
+      icone: 'pessoa',
+      rota: '/dados-pessoais'
+    });
   }
 }

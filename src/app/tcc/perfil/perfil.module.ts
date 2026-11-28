@@ -7,12 +7,14 @@ import { IonicModule } from '@ionic/angular/lazy';
 import { PerfilPageRoutingModule } from './perfil-routing.module';
 
 import { PerfilPage } from './perfil.page';
+import { CompartilhadoModule } from '../../compartilhado/compartilhado.module';
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
+    CompartilhadoModule,
     PerfilPageRoutingModule
   ],
   declarations: [PerfilPage]

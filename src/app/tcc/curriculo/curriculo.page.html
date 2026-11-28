@@ -65,7 +65,7 @@
                 <label class="ij-campo" [class.largo]="campo.largo">{{ campo.rotulo }}
                   @switch (campo.tipo) {
                     @case ('area') {
-                      <textarea rows="3" maxlength="1500" [value]="base.pessoais[campo.k] ?? ''"
+                      <textarea rows="3" maxlength="1500" [value]="base.pessoais[campo.k] || ''"
                         (input)="mudar(campo.k, $any($event.target).value)"></textarea>
                     }
                     @case ('opcoes') {
@@ -77,7 +77,7 @@
                       </select>
                     }
                     @default {
-                      <input [type]="campo.tipo ?? 'text'" maxlength="200" [value]="base.pessoais[campo.k] ?? ''"
+                      <input [type]="campo.tipo ?? 'text'" maxlength="200" [value]="base.pessoais[campo.k] || ''"
                         (input)="mudar(campo.k, $any($event.target).value)">
                     }
                   }
@@ -116,7 +116,7 @@
                     <label class="ij-campo" [class.largo]="campo.largo">{{ campo.rotulo }}
                       @switch (campo.tipo) {
                         @case ('area') {
-                          <textarea rows="3" maxlength="1500" [value]="item[campo.k] ?? ''"
+                          <textarea rows="3" maxlength="1500" [value]="item[campo.k] || ''"
                             (input)="mudarItem(lista, item['id'], campo.k, $any($event.target).value)"></textarea>
                         }
                         @case ('opcoes') {
@@ -128,7 +128,7 @@
                           </select>
                         }
                         @default {
-                          <input [type]="campo.tipo ?? 'text'" maxlength="200" [value]="item[campo.k] ?? ''"
+                          <input [type]="campo.tipo ?? 'text'" maxlength="200" [value]="item[campo.k] || ''"
                             (input)="mudarItem(lista, item['id'], campo.k, $any($event.target).value)">
                         }
                       }

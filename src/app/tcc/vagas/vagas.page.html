@@ -1,71 +1,587 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
+
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/inicio" text="Voltar"></ion-back-button>
+    </ion-buttons>
+
     <ion-title>Vagas</ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button routerLink="/perfil" [queryParams]="{ aba: 'vagas' }" aria-label="Minhas vagas favoritas">
+        <ion-icon slot="icon-only" name="heart-outline"></ion-icon>
+      </ion-button>
+
+      <ion-button class="sino" routerLink="/inicio" [queryParams]="{ notificacoes: 1 }" aria-label="Abrir notificações">
+        <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+        @if (notificacoes.naoLidas() > 0) {
+          <span class="sino-badge">{{ notificacoes.naoLidas() > 9 ? '9+' : notificacoes.naoLidas() }}</span>
+        }
+      </ion-button>
+    </ion-buttons>
+
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <div class="pagina">
 
-    <div class="cabecalho">
+  <!-- TOPO -->
+  <section class="hero">
+    <div class="hero-conteudo">
+
       <h1>Encontre sua próxima oportunidade 💼</h1>
 
       <p>
-        Confira plataformas com vagas de estágio, jovem aprendiz
-        e primeiro emprego para começar sua carreira.
+        Plataformas de estágio, jovem aprendiz e primeiro emprego, mais vagas abertas
+        buscadas automaticamente. Favorite as que combinam com você e acompanhe cada uma.
       </p>
-    </div>
 
-    <ion-searchbar
-      [(ngModel)]="pesquisa"
-      (ionInput)="pesquisar()"
-      placeholder="Pesquisar plataformas..."
-      aria-label="Pesquisar plataformas">
-    </ion-searchbar>
+      <div class="hero-numeros">
+        <span class="numero">
+          <ion-icon name="business-outline"></ion-icon>
+          <strong>{{ plataformas.length }}</strong> plataformas
+        </span>
 
+        <span class="numero">
+          <ion-icon name="globe-outline"></ion-icon>
+          @if (carregandoExternas() && externas().length === 0) {
+            buscando vagas…
+          } @else {
+            <strong>{{ externas().length }}</strong> vagas abertas
+          }
+        </span>
 
-    <div class="lista-plataformas">
-
-      <div
-        class="plataforma-card"
-        *ngFor="let plataforma of plataformasFiltradas">
-
-        <div class="plataforma-conteudo">
-
-          <h2>{{ plataforma.nome }}</h2>
-
-          <p>
-            {{ plataforma.descricao }}
-          </p>
-
-          <a
-            class="botao-acessar"
-            [href]="plataforma.link"
-            target="_blank"
-            rel="noopener noreferrer">
-            Acessar
-          </a>
-
-        </div>
-
+        <span class="numero">
+          <ion-icon name="heart"></ion-icon>
+          <strong>{{ favoritos.total().vagas }}</strong> favoritas
+        </span>
       </div>
 
     </div>
+  </section>
 
+  <div class="corpo">
 
-    <div
-      class="sem-resultados"
-      *ngIf="plataformasFiltradas.length === 0">
-
+    <!-- PESQUISA -->
+    <div class="busca" role="search">
       <ion-icon name="search-outline"></ion-icon>
 
-      <h2>Nenhuma plataforma encontrada</h2>
+      <input
+        type="search"
+        placeholder="Pesquisar por cargo, empresa ou área"
+        aria-label="Pesquisar vagas"
+        [value]="pesquisa()"
+        (input)="pesquisa.set($any($event.target).value)" />
 
-      <p>
-        Tente pesquisar outra plataforma.
-      </p>
+      @if (pesquisa()) {
+        <button class="limpar" type="button" aria-label="Limpar pesquisa" (click)="pesquisa.set('')">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      }
+    </div>
+
+    <!-- FONTE -->
+    <div class="chips-linha" role="group" aria-label="Filtrar por origem">
+
+      <button
+        class="chip"
+        type="button"
+        [class.ativo]="fonte() === 'todas'"
+        [attr.aria-pressed]="fonte() === 'todas'"
+        (click)="fonte.set('todas')">
+        Tudo
+      </button>
+
+      <button
+        class="chip"
+        type="button"
+        [class.ativo]="fonte() === 'plataforma'"
+        [attr.aria-pressed]="fonte() === 'plataforma'"
+        (click)="fonte.set('plataforma')">
+        <ion-icon name="business-outline"></ion-icon>
+        Plataformas
+        <span class="contagem">{{ plataformas.length }}</span>
+      </button>
+
+      <button
+        class="chip"
+        type="button"
+        [class.ativo]="fonte() === 'externa'"
+        [attr.aria-pressed]="fonte() === 'externa'"
+        (click)="fonte.set('externa')">
+        <ion-icon name="globe-outline"></ion-icon>
+        Vagas abertas
+        <span class="contagem">{{ externas().length }}</span>
+      </button>
 
     </div>
 
+    <!-- CATEGORIAS -->
+    <div class="chips-linha chips-categorias" role="group" aria-label="Filtrar por categoria">
+
+      <button
+        class="chip"
+        type="button"
+        [class.ativo]="categoria() === 'todas'"
+        [attr.aria-pressed]="categoria() === 'todas'"
+        (click)="categoria.set('todas')">
+        Todas as categorias
+      </button>
+
+      @for (item of categorias(); track item.nome) {
+        <button
+          class="chip"
+          type="button"
+          [class.ativo]="categoria() === item.nome"
+          [attr.aria-pressed]="categoria() === item.nome"
+          (click)="categoria.set(item.nome)">
+          {{ item.nome }}
+          <span class="contagem">{{ item.total }}</span>
+        </button>
+      }
+
+    </div>
+
+    <!-- CONTROLES -->
+    <div class="barra-controle">
+
+      <div class="grupo">
+        <button
+          class="botao-suave"
+          type="button"
+          [class.ativo]="filtrosAbertos() || filtrosAtivos() > 0"
+          [attr.aria-expanded]="filtrosAbertos()"
+          aria-controls="painel-filtros-vagas"
+          (click)="filtrosAbertos.set(!filtrosAbertos())">
+          <ion-icon name="filter-outline"></ion-icon>
+          Filtros
+          @if (filtrosAtivos() > 0) {
+            <span class="contagem">{{ filtrosAtivos() }}</span>
+          }
+          <ion-icon class="seta" name="chevron-down-outline"></ion-icon>
+        </button>
+
+        <span class="resultado-contagem">
+          <strong>{{ filtradas().length }}</strong>
+          {{ filtradas().length === 1 ? 'resultado' : 'resultados' }}
+        </span>
+      </div>
+
+      <select
+        class="ordenar"
+        aria-label="Ordenar vagas"
+        [value]="ordem()"
+        (change)="ordem.set($any($event.target).value)">
+        <option value="destaque">Em destaque</option>
+        <option value="recentes">Mais recentes</option>
+        <option value="alfabetica">A a Z</option>
+      </select>
+
+    </div>
+
+    <div class="painel-filtros" id="painel-filtros-vagas" [class.aberto]="filtrosAbertos()">
+      <div class="painel-miolo">
+        <div class="painel-interno">
+
+          <button
+            class="linha-alternador"
+            type="button"
+            role="switch"
+            [attr.aria-checked]="somenteBrasil()"
+            (click)="somenteBrasil.set(!somenteBrasil())">
+            <span class="rotulo">
+              <strong>Abertas para o Brasil</strong>
+              <span>Vagas remotas que aceitam quem mora aqui (ou de qualquer lugar)</span>
+            </span>
+            <span class="interruptor"></span>
+          </button>
+
+          <button
+            class="linha-alternador"
+            type="button"
+            role="switch"
+            [attr.aria-checked]="somenteIniciante()"
+            (click)="somenteIniciante.set(!somenteIniciante())">
+            <span class="rotulo">
+              <strong>Para quem está começando</strong>
+              <span>Estágio, trainee, júnior e similares</span>
+            </span>
+            <span class="interruptor"></span>
+          </button>
+
+          <button
+            class="linha-alternador"
+            type="button"
+            role="switch"
+            [attr.aria-checked]="somenteFavoritos()"
+            (click)="somenteFavoritos.set(!somenteFavoritos())">
+            <span class="rotulo">
+              <strong>Somente favoritas</strong>
+              <span>Mostra só o que você marcou com coração</span>
+            </span>
+            <span class="interruptor"></span>
+          </button>
+
+          @if (contratos().length > 0) {
+            <label class="linha-select">
+              <span class="rotulo">
+                <strong>Tipo de contrato</strong>
+                <span>Vale para as vagas abertas</span>
+              </span>
+
+              <select
+                class="ordenar"
+                [value]="contrato()"
+                (change)="contrato.set($any($event.target).value)">
+                <option value="todos">Todos</option>
+                @for (tipo of contratos(); track tipo) {
+                  <option [value]="tipo">{{ tipo }}</option>
+                }
+              </select>
+            </label>
+          }
+
+        </div>
+      </div>
+    </div>
+
+    <!-- AVISOS SOBRE AS VAGAS ABERTAS -->
+    @if (fonte() !== 'plataforma') {
+
+      @if (erroExternas() && externas().length === 0) {
+        <div class="aviso alerta" role="status">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <div>
+            Não foi possível buscar as vagas abertas agora. As plataformas continuam disponíveis.
+            <div class="aviso-acoes">
+              <button class="link-botao" type="button" (click)="carregarExternas()">Tentar de novo</button>
+            </div>
+          </div>
+        </div>
+      } @else if (origemExternas() === 'cache-antigo') {
+        <div class="aviso alerta" role="status">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <div>
+            Sem conexão com a fonte de vagas. Mostrando a última lista salva
+            @if (atualizadoEm(); as quando) { ({{ tempo(quando).toLowerCase() }}) }.
+            <div class="aviso-acoes">
+              <button class="link-botao" type="button" (click)="carregarExternas(true)">Tentar de novo</button>
+            </div>
+          </div>
+        </div>
+      } @else if (externas().length > 0) {
+        <div class="aviso" role="status">
+          <ion-icon name="globe-outline"></ion-icon>
+          <div>
+            Vagas abertas buscadas automaticamente na Remotive: são <strong>remotas</strong> e
+            muitas estão em inglês.
+            @if (atualizadoEm(); as quando) { Atualizadas {{ tempo(quando).toLowerCase() }}. }
+            <div class="aviso-acoes">
+              <button
+                class="link-botao"
+                type="button"
+                [disabled]="carregandoExternas()"
+                (click)="carregarExternas(true)">
+                {{ carregandoExternas() ? 'Atualizando…' : 'Atualizar lista' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+    }
+
+    <!-- LISTA -->
+    <div class="grade">
+
+      @for (vaga of visiveis(); track vaga.id; let i = $index) {
+
+        <article
+          class="card"
+          [class.favorito-card]="ehFavorito(vaga)"
+          [style.--i]="i < 12 ? i : 12">
+
+          <button
+            class="card-abrir"
+            type="button"
+            [attr.aria-label]="'Ver detalhes de ' + vaga.titulo"
+            (click)="abrir(vaga)">
+          </button>
+
+          <button
+            class="coracao"
+            type="button"
+            [class.ativo]="ehFavorito(vaga)"
+            [attr.aria-pressed]="ehFavorito(vaga)"
+            [attr.aria-label]="(ehFavorito(vaga) ? 'Remover dos favoritos: ' : 'Favoritar: ') + vaga.titulo"
+            (click)="alternarFavorito(vaga)">
+            <ion-icon [name]="ehFavorito(vaga) ? 'heart' : 'heart-outline'"></ion-icon>
+          </button>
+
+          <div class="card-topo">
+            <div class="icone-tile">
+              <ion-icon [name]="icone(vaga)"></ion-icon>
+              @if (vaga.logo) {
+                <img
+                  [src]="vaga.logo"
+                  alt=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                  (error)="$any($event.target).style.display = 'none'" />
+              }
+            </div>
+
+            <div class="card-titulos">
+              <h2>{{ vaga.titulo }}</h2>
+              <p class="organizacao">{{ vaga.empresa }}</p>
+            </div>
+          </div>
+
+          <p class="resumo">{{ vaga.descricao }}</p>
+
+          <div class="etiquetas">
+            <span class="etiqueta">{{ vaga.categoria }}</span>
+
+            @for (etiqueta of vaga.etiquetas.slice(0, 2); track etiqueta) {
+              <span class="etiqueta" [class.verde]="etiqueta === 'Para iniciantes'">{{ etiqueta }}</span>
+            }
+
+            <span class="etiqueta neutra">
+              <ion-icon [name]="vaga.origem === 'externa' ? 'globe-outline' : 'location-outline'"></ion-icon>
+              {{ vaga.origem === 'externa' ? vaga.local : vaga.modalidade }}
+            </span>
+          </div>
+
+          <div class="card-rodape">
+            <span class="quando">{{ quando(vaga) }}</span>
+            <span class="ver-mais">
+              Ver detalhes
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </span>
+          </div>
+
+        </article>
+
+      }
+
+      <!-- Carregando vagas abertas -->
+      @if (carregandoExternas() && externas().length === 0 && fonte() !== 'plataforma') {
+        @for (n of esqueletos; track n) {
+          <div class="esqueleto" aria-hidden="true"></div>
+        }
+      }
+
+    </div>
+
+    @if (filtradas().length > visiveis().length) {
+      <div class="mais">
+        <button class="botao-suave" type="button" (click)="mostrarMais()">
+          <ion-icon name="add-circle-outline"></ion-icon>
+          Mostrar mais ({{ filtradas().length - visiveis().length }})
+        </button>
+      </div>
+    }
+
+    <!-- SEM RESULTADOS -->
+    @if (filtradas().length === 0 && !(carregandoExternas() && externas().length === 0 && fonte() !== 'plataforma')) {
+      <div class="vazio">
+        <div class="vazio-icone">
+          <ion-icon [name]="somenteFavoritos() ? 'heart-outline' : 'search-outline'"></ion-icon>
+        </div>
+
+        <h2>{{ somenteFavoritos() ? 'Nenhuma vaga favorita aqui' : 'Nenhuma vaga encontrada' }}</h2>
+
+        <p>
+          {{ somenteFavoritos()
+            ? 'Toque no coração das vagas que você curtir e elas aparecem nesta lista.'
+            : 'Tente outra palavra, escolha outra categoria ou limpe os filtros.' }}
+        </p>
+
+        @if (temFiltro()) {
+          <button class="botao-suave" type="button" (click)="limparFiltros()">
+            <ion-icon name="arrow-undo-outline"></ion-icon>
+            Limpar filtros
+          </button>
+        }
+      </div>
+    }
+
+    <p class="creditos">
+      Vagas abertas fornecidas por
+      <a href="https://remotive.com/" target="_blank" rel="noopener noreferrer">Remotive</a>.
+      Os botões levam à página original de cada vaga. Confira os detalhes antes de se candidatar.
+    </p>
+
   </div>
+
+  <!-- POP-UP DE DETALHES -->
+  <ion-modal
+    class="modal-detalhe"
+    [isOpen]="modalAberto()"
+    (didDismiss)="modalAberto.set(false)">
+
+    <ng-template>
+      @if (detalhe(); as vaga) {
+
+        <ion-header class="ion-no-border">
+          <ion-toolbar>
+
+            <ion-buttons slot="start">
+              <ion-button class="modal-voltar" (click)="fechar()">
+                <ion-icon slot="start" name="arrow-back-outline"></ion-icon>
+                Voltar
+              </ion-button>
+            </ion-buttons>
+
+            <ion-title>Detalhes da vaga</ion-title>
+
+            <ion-buttons slot="end">
+              <ion-button (click)="fechar()" aria-label="Fechar">
+                <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+              </ion-button>
+            </ion-buttons>
+
+          </ion-toolbar>
+        </ion-header>
+
+        <ion-content>
+          <div class="modal-corpo">
+
+            <div class="modal-cabeca">
+              <div class="icone-tile">
+                <ion-icon [name]="icone(vaga)"></ion-icon>
+                @if (vaga.logo) {
+                  <img
+                    [src]="vaga.logo"
+                    alt=""
+                    referrerpolicy="no-referrer"
+                    (error)="$any($event.target).style.display = 'none'" />
+                }
+              </div>
+
+              <div class="textos">
+                <h2>{{ vaga.titulo }}</h2>
+                <p class="organizacao">{{ vaga.empresa }}</p>
+              </div>
+
+              <button
+                class="coracao grande"
+                type="button"
+                [class.ativo]="ehFavorito(vaga)"
+                [attr.aria-pressed]="ehFavorito(vaga)"
+                [attr.aria-label]="ehFavorito(vaga) ? 'Remover dos favoritos' : 'Favoritar vaga'"
+                (click)="alternarFavorito(vaga)">
+                <ion-icon [name]="ehFavorito(vaga) ? 'heart' : 'heart-outline'"></ion-icon>
+              </button>
+            </div>
+
+            <div class="etiquetas">
+              <span class="etiqueta">{{ vaga.categoria }}</span>
+
+              @for (etiqueta of vaga.etiquetas; track etiqueta) {
+                <span class="etiqueta" [class.verde]="etiqueta === 'Para iniciantes'">{{ etiqueta }}</span>
+              }
+
+              @if (ehFavorito(vaga)) {
+                <span class="etiqueta coral">
+                  <ion-icon name="heart"></ion-icon>
+                  Nos seus favoritos
+                </span>
+              }
+            </div>
+
+            <div class="fatos">
+              <div class="fato">
+                <ion-icon name="laptop-outline"></ion-icon>
+                <div><span>Modalidade</span><strong>{{ vaga.modalidade }}</strong></div>
+              </div>
+
+              <div class="fato">
+                <ion-icon name="location-outline"></ion-icon>
+                <div><span>Local</span><strong>{{ vaga.local }}</strong></div>
+              </div>
+
+              @if (vaga.contrato) {
+                <div class="fato">
+                  <ion-icon name="briefcase-outline"></ion-icon>
+                  <div><span>Contrato</span><strong>{{ vaga.contrato }}</strong></div>
+                </div>
+              }
+
+              @if (vaga.salario) {
+                <div class="fato">
+                  <ion-icon name="cash-outline"></ion-icon>
+                  <div><span>Salário</span><strong>{{ vaga.salario }}</strong></div>
+                </div>
+              }
+
+              @if (vaga.publicadaEm) {
+                <div class="fato">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                  <div><span>Publicação</span><strong>{{ quando(vaga).replace('Publicada ', '') }}</strong></div>
+                </div>
+              }
+
+              <div class="fato">
+                <ion-icon name="business-outline"></ion-icon>
+                <div><span>Fonte</span><strong>{{ vaga.fonte }}</strong></div>
+              </div>
+            </div>
+
+            <section class="modal-secao">
+              <h3>Sobre a vaga</h3>
+              <p>{{ vaga.descricao || 'A descrição completa está na página original da vaga.' }}</p>
+            </section>
+
+            @if (vaga.destaques.length > 0) {
+              <section class="modal-secao">
+                <h3>O que você encontra</h3>
+                <ul class="lista-check">
+                  @for (destaque of vaga.destaques; track destaque) {
+                    <li>
+                      <ion-icon name="checkmark-circle-outline"></ion-icon>
+                      <span>{{ destaque }}</span>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+
+            @if (vaga.origem === 'externa') {
+              <p class="modal-aviso">
+                Vaga publicada por <a [href]="vaga.fonteLink" target="_blank" rel="noopener noreferrer">{{ vaga.fonte }}</a>.
+                O texto acima é um resumo, no idioma original. Para ver tudo e se candidatar, use o botão
+                "Saiba mais": você será levado(a) à página original.
+              </p>
+            } @else {
+              <p class="modal-aviso">
+                Você será levado(a) ao site de {{ vaga.titulo }}. Lá é possível ver as vagas abertas
+                e se cadastrar. Os serviços podem mudar, confira os detalhes no site.
+              </p>
+            }
+
+          </div>
+        </ion-content>
+
+        <ion-footer>
+          <div class="modal-rodape">
+
+            <button class="botao-secundario" type="button" (click)="fechar()">
+              <ion-icon name="arrow-back-outline"></ion-icon>
+              Voltar
+            </button>
+
+            <button class="botao-principal" type="button" (click)="saibaMais(vaga)">
+              Saiba mais
+              <ion-icon name="open-outline"></ion-icon>
+            </button>
+
+          </div>
+        </ion-footer>
+
+      }
+    </ng-template>
+
+  </ion-modal>
+
 </ion-content>

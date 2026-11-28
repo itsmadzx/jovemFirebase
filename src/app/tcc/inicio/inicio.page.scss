@@ -119,6 +119,30 @@ ion-content {
   font-size: 32px;
 }
 
+.notification-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 999px;
+
+  background: #e5233b;
+  color: #ffffff;
+
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+
+  box-shadow: 0 0 0 2px #040094;
+}
+
 /* PESQUISA */
 
 .search-box {
@@ -774,18 +798,132 @@ ion-content {
 }
 
 .notification-item {
+  position: relative;
+
   display: flex;
+  align-items: flex-start;
 
   gap: 15px;
 
+  width: 100%;
   padding: 18px;
   margin-bottom: 12px;
 
+  border: 1px solid transparent;
+
   background: var(--t-bg-white, white);
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
 
   border-radius: 20px;
 
   box-shadow: 0 5px 18px rgba(40, 45, 130, 0.08);
+
+  cursor: pointer;
+
+  animation: notification-entrar 0.35s ease both;
+
+  transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.notification-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(40, 45, 130, 0.16);
+}
+
+.notification-item:active {
+  transform: scale(0.99);
+}
+
+/* Não lida: borda e bolinha de destaque */
+.notification-item.unread {
+  border-color: var(--t-fg-4937ef, #4937ef);
+}
+
+.notification-item.unread::after {
+  content: '';
+
+  position: absolute;
+  top: 14px;
+  right: 14px;
+
+  width: 10px;
+  height: 10px;
+
+  border-radius: 50%;
+
+  background: #e5233b;
+}
+
+.notification-go {
+  align-self: center;
+
+  flex-shrink: 0;
+
+  font-size: 18px;
+
+  color: var(--t-fg-6874ad, #6874ad);
+
+  transition: transform 0.2s ease;
+}
+
+.notification-item:hover .notification-go {
+  transform: translateX(3px);
+}
+
+.notification-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+
+  padding: 12px 20px 0;
+}
+
+.notification-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 8px 12px;
+
+  border: 1px solid var(--t-bd-e2e8f0, #e2e8f0);
+  border-radius: 12px;
+
+  background: transparent;
+  color: var(--t-fg-1528a5, #1528a5);
+  font-family: inherit;
+  font-size: calc(13px * var(--escala-fonte, 1));
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.notification-tools button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.notification-tools ion-icon {
+  font-size: 16px;
+}
+
+@keyframes notification-entrar {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-item {
+    animation: none;
+  }
 }
 
 .notification-icon {

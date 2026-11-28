@@ -29,9 +29,14 @@
       <button
         class="notification-button"
         type="button"
+        [attr.aria-label]="central.naoLidas() > 0 ? 'Abrir notificações: ' + central.naoLidas() + ' novas' : 'Abrir notificações'"
         (click)="abrirNotificacoes()">
 
         <ion-icon name="notifications-outline"></ion-icon>
+
+        @if (central.naoLidas() > 0) {
+          <span class="notification-badge">{{ central.naoLidas() > 9 ? '9+' : central.naoLidas() }}</span>
+        }
 
       </button>
 
@@ -402,6 +407,7 @@
       <button
         type="button"
         class="close-notifications"
+        aria-label="Fechar notificações"
         (click)="fecharNotificacoes()">
 
         <ion-icon name="close-outline"></ion-icon>
@@ -411,70 +417,75 @@
     </div>
 
 
+    <!-- AÇÕES EM LOTE -->
+
+    @if (central.lista().length > 0) {
+      <div class="notification-tools">
+
+        <button
+          type="button"
+          [disabled]="central.naoLidas() === 0"
+          (click)="central.marcarTodasLidas()">
+          <ion-icon name="checkmark-done-outline"></ion-icon>
+          Marcar todas como lidas
+        </button>
+
+        <button type="button" (click)="central.limpar()">
+          <ion-icon name="trash-outline"></ion-icon>
+          Limpar
+        </button>
+
+      </div>
+    }
+
+
     <!-- NOTIFICAÇÕES -->
 
     <div class="notification-content">
 
-      <div class="notification-item">
+      @for (notificacao of central.lista(); track notificacao.id) {
 
-        <div class="notification-icon">
-          <ion-icon name="briefcase-outline"></ion-icon>
-        </div>
+        <button
+          type="button"
+          class="notification-item"
+          [class.unread]="!notificacao.lida"
+          [attr.aria-label]="descreverNotificacao(notificacao)"
+          (click)="abrirNotificacao(notificacao)">
 
-        <div class="notification-text">
+          <div class="notification-icon">
+            <ion-icon [name]="notificacao.icone"></ion-icon>
+          </div>
 
-          <strong>
-            Nova oportunidade!
-          </strong>
+          <div class="notification-text">
 
-          <p>
-            Encontramos uma vaga de Jovem Aprendiz que pode combinar com você.
-          </p>
+            <strong>{{ notificacao.titulo }}</strong>
 
-          <span>
-            Agora
-          </span>
+            <p>{{ notificacao.mensagem }}</p>
 
-        </div>
+            <span>{{ tempo(notificacao.criadaEm) }}</span>
 
-      </div>
+          </div>
 
+          <ion-icon class="notification-go" name="chevron-forward-outline"></ion-icon>
 
-      <div class="notification-item">
+        </button>
 
-        <div class="notification-icon">
-          <ion-icon name="school-outline"></ion-icon>
-        </div>
+      } @empty {
 
-        <div class="notification-text">
+        <div class="empty-notifications">
 
-          <strong>
-            Curso recomendado
-          </strong>
+          <ion-icon name="notifications-off-outline"></ion-icon>
+
+          <h3>Nenhuma notificação</h3>
 
           <p>
-            Um novo curso gratuito foi recomendado para você.
+            Tudo o que você fizer no app (favoritar, mudar o andamento, editar o perfil)
+            aparece aqui, e ao tocar você volta para a tela da alteração.
           </p>
-
-          <span>
-            Ontem
-          </span>
 
         </div>
 
-      </div>
-
-      <div class="empty-notifications">
-
-        <ion-icon name="notifications-off-outline"></ion-icon>
-
-        <h3>Nenhuma notificação</h3>
-
-        <p>
-          Quando houver novidades, elas aparecerão aqui.
-        </p>
-
-      </div>
+      }
 
     </div>
 

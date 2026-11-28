@@ -97,13 +97,15 @@
     <h2>Meus interesses</h2>
 
     <ion-segment
-      [(ngModel)]="selectedTab"
+      [value]="aba()"
+      (ionChange)="mudarAba($any($event).detail.value)"
       mode="md">
 
       <ion-segment-button value="cursos">
         <ion-label>
           <ion-icon name="book-outline"></ion-icon>
           Cursos
+          <span class="segmento-contagem">{{ favoritos.total().cursos }}</span>
         </ion-label>
       </ion-segment-button>
 
@@ -111,44 +113,204 @@
         <ion-label>
           <ion-icon name="briefcase-outline"></ion-icon>
           Vagas
+          <span class="segmento-contagem">{{ favoritos.total().vagas }}</span>
         </ion-label>
       </ion-segment-button>
 
     </ion-segment>
 
 
-    <!-- cursos -->
-    <div *ngIf="selectedTab === 'cursos'" class="empty-state">
+    @if (daAba().length > 0) {
 
-      <div class="empty-icon">
-        <ion-icon name="book-outline"></ion-icon>
+      <!-- FILTRO POR ANDAMENTO E ORDEM -->
+      <div class="fav-filtros">
+
+        <div class="fav-chips" role="group" aria-label="Filtrar por andamento">
+
+          <button
+            class="status-chip"
+            type="button"
+            [class.ativo]="filtroStatus() === 'todos'"
+            [attr.aria-pressed]="filtroStatus() === 'todos'"
+            (click)="filtroStatus.set('todos')">
+            Todos
+            <span class="contagem">{{ daAba().length }}</span>
+          </button>
+
+          @for (opcao of opcoesStatus(); track opcao.valor) {
+            <button
+              class="status-chip"
+              type="button"
+              [style.--cor]="opcao.cor"
+              [class.ativo]="filtroStatus() === opcao.valor"
+              [attr.aria-pressed]="filtroStatus() === opcao.valor"
+              (click)="filtroStatus.set(opcao.valor)">
+              {{ opcao.rotulo }}
+              <span class="contagem">{{ contagemStatus()[opcao.valor] ?? 0 }}</span>
+            </button>
+          }
+
+        </div>
+
+        <select
+          class="fav-ordem"
+          aria-label="Ordenar favoritos"
+          [value]="ordem()"
+          (change)="ordem.set($any($event.target).value)">
+          <option value="recentes">Mais recentes</option>
+          <option value="alfabetica">A a Z</option>
+          <option value="status">Por andamento</option>
+        </select>
+
       </div>
 
-      <h3>Nenhum curso salvo</h3>
+      <!-- LISTA DE FAVORITOS -->
+      <div class="fav-lista">
 
-      <p>Os cursos que você marcar como interesse aparecerão aqui.</p>
+        @for (favorito of lista(); track favorito.id; let i = $index) {
 
-      <ion-button routerLink="/cursos" fill="solid">
-        Explorar cursos
-      </ion-button>
-    </div>
+          <article
+            class="fav"
+            [id]="'fav-' + favorito.id"
+            [class.destaque]="itemDestaque() === favorito.id"
+            [style.--cor]="corDoStatus(favorito)"
+            [style.--i]="i < 10 ? i : 10">
 
-    <!-- vagas -->
-    <div *ngIf="selectedTab === 'vagas'" class="empty-state">
+            <div class="fav-topo">
 
-      <div class="empty-icon">
-        <ion-icon name="briefcase-outline"></ion-icon>
+              <div class="fav-icone">
+                <ion-icon [name]="favorito.tipo === 'curso' ? 'school-outline' : 'briefcase-outline'"></ion-icon>
+              </div>
+
+              <div class="fav-textos">
+                <h3>{{ favorito.titulo }}</h3>
+                <p>
+                  {{ favorito.organizacao }}
+                  @if (favorito.categoria) {
+                    <span>· {{ favorito.categoria }}</span>
+                  }
+                </p>
+              </div>
+
+              <button
+                class="fav-coracao"
+                type="button"
+                aria-label="Remover dos favoritos"
+                (click)="remover(favorito)">
+                <ion-icon name="heart"></ion-icon>
+              </button>
+
+            </div>
+
+            <!-- ANDAMENTO -->
+            <div class="fav-status" role="radiogroup" aria-label="Andamento">
+              @for (opcao of opcoesStatus(); track opcao.valor) {
+                <button
+                  class="status-chip pequeno"
+                  type="button"
+                  role="radio"
+                  [style.--cor]="opcao.cor"
+                  [class.ativo]="favorito.status === opcao.valor"
+                  [attr.aria-checked]="favorito.status === opcao.valor"
+                  (click)="mudarStatus(favorito, opcao.valor)">
+                  <ion-icon [name]="opcao.icone"></ion-icon>
+                  {{ opcao.rotulo }}
+                </button>
+              }
+            </div>
+
+            <!-- NOTA -->
+            @if (notaAberta() === favorito.id) {
+              <div class="fav-nota-editor">
+                <textarea
+                  [id]="'nota-' + favorito.id"
+                  rows="3"
+                  maxlength="500"
+                  placeholder="Escreva um lembrete: prazo, requisito, quem indicou..."
+                  aria-label="Nota sobre este favorito"
+                  [value]="favorito.nota"
+                  (blur)="salvarNota(favorito, $any($event.target).value)"></textarea>
+              </div>
+            } @else if (favorito.nota) {
+              <p class="fav-nota">
+                <ion-icon name="create-outline"></ion-icon>
+                {{ favorito.nota }}
+              </p>
+            }
+
+            <div class="fav-acoes">
+
+              <button class="fav-acao" type="button" (click)="alternarNota(favorito)">
+                <ion-icon name="create-outline"></ion-icon>
+                {{ notaAberta() === favorito.id ? 'Pronto' : (favorito.nota ? 'Editar nota' : 'Anotar') }}
+              </button>
+
+              <button class="fav-acao" type="button" (click)="verDetalhes(favorito)">
+                <ion-icon name="eye-outline"></ion-icon>
+                Detalhes
+              </button>
+
+              <button class="fav-acao principal" type="button" (click)="abrirLink(favorito)">
+                Abrir
+                <ion-icon name="open-outline"></ion-icon>
+              </button>
+
+            </div>
+
+            <p class="fav-meta">Salvo {{ tempo(favorito.salvoEm).toLowerCase() }}</p>
+
+          </article>
+
+        }
+
       </div>
 
-      <h3>Nenhuma vaga salva</h3>
+      @if (lista().length === 0) {
+        <div class="empty-state">
+          <h3>Nada com esse andamento</h3>
+          <p>Troque o filtro acima para ver os outros itens salvos.</p>
+          <ion-button fill="outline" (click)="filtroStatus.set('todos')">Ver todos</ion-button>
+        </div>
+      }
 
-      <p>As vagas que você marcar como interesse aparecerão aqui.</p>
+    } @else if (aba() === 'cursos') {
 
-      <ion-button routerLink="/vagas" fill="solid">
-        Explorar vagas
-      </ion-button>
+      <!-- cursos -->
+      <div class="empty-state">
 
-    </div>
+        <div class="empty-icon">
+          <ion-icon name="book-outline"></ion-icon>
+        </div>
+
+        <h3>Nenhum curso salvo</h3>
+
+        <p>Toque no coração dos cursos que você curtir e eles aparecerão aqui.</p>
+
+        <ion-button routerLink="/cursos" fill="solid">
+          Explorar cursos
+        </ion-button>
+      </div>
+
+    } @else {
+
+      <!-- vagas -->
+      <div class="empty-state">
+
+        <div class="empty-icon">
+          <ion-icon name="briefcase-outline"></ion-icon>
+        </div>
+
+        <h3>Nenhuma vaga salva</h3>
+
+        <p>Toque no coração das vagas que você curtir e elas aparecerão aqui.</p>
+
+        <ion-button routerLink="/vagas" fill="solid">
+          Explorar vagas
+        </ion-button>
+
+      </div>
+
+    }
   </section>
 
 </ion-content>

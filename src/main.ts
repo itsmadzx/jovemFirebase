@@ -40,7 +40,25 @@ import {
   optionsOutline,
   rocketOutline,
   sendOutline,
-  sparklesOutline
+  sparklesOutline,
+  heart,
+  heartOutline,
+  openOutline,
+  filterOutline,
+  globeOutline,
+  laptopOutline,
+  businessOutline,
+  cashOutline,
+  calendarOutline,
+  createOutline,
+  refreshOutline,
+  alertCircleOutline,
+  arrowUndoOutline,
+  swapVerticalOutline,
+  checkmarkDoneOutline,
+  chevronDownOutline,
+  arrowBackOutline,
+  peopleOutline
 } from 'ionicons/icons';
 
 // Registra o elemento <ion-icon>; sem isso os ícones podem ficar em branco
@@ -84,7 +102,25 @@ addIcons({
   'options-outline': optionsOutline,
   'rocket-outline': rocketOutline,
   'send-outline': sendOutline,
-  'sparkles-outline': sparklesOutline
+  'sparkles-outline': sparklesOutline,
+  heart,
+  'heart-outline': heartOutline,
+  'open-outline': openOutline,
+  'filter-outline': filterOutline,
+  'globe-outline': globeOutline,
+  'laptop-outline': laptopOutline,
+  'business-outline': businessOutline,
+  'cash-outline': cashOutline,
+  'calendar-outline': calendarOutline,
+  'create-outline': createOutline,
+  'refresh-outline': refreshOutline,
+  'alert-circle-outline': alertCircleOutline,
+  'arrow-undo-outline': arrowUndoOutline,
+  'swap-vertical-outline': swapVerticalOutline,
+  'checkmark-done-outline': checkmarkDoneOutline,
+  'chevron-down-outline': chevronDownOutline,
+  'arrow-back-outline': arrowBackOutline,
+  'people-outline': peopleOutline
 });
 
 platformBrowserDynamic()

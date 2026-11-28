@@ -9,6 +9,8 @@ import {
 } from '@angular/fire/auth';
 import { Firestore, doc, getDoc, serverTimestamp, setDoc } from '@angular/fire/firestore';
 
+import { NotificacoesService } from './notificacoes.service';
+
 // Dados cadastrais salvos em usuarios/{uid}. A senha fica só no Firebase Authentication.
 export interface Usuario {
   nome: string;
@@ -37,11 +39,20 @@ export class UsuarioService {
 
   private auth = inject(Auth);
   private firestore = inject(Firestore);
+  private notificacoes = inject(NotificacoesService);
 
   // Devolve null se tudo deu certo, ou o código do erro se a conta
   // foi criada mas o perfil não foi salvo no Firestore.
   async cadastrar(nome: string, email: string, senha: string): Promise<string | null> {
     const { user } = await createUserWithEmailAndPassword(this.auth, email, senha);
+
+    this.notificacoes.registrar({
+      tipo: 'conta',
+      icone: 'person-outline',
+      titulo: 'Conta criada',
+      mensagem: 'Bem-vindo(a)! Complete seu perfil para receber indicações melhores.',
+      rota: '/dados-pessoais'
+    });
 
     // A conta já existe neste ponto. Se o perfil falhar, a pessoa
     // pode salvá-lo depois na tela "Dados pessoais".
@@ -126,5 +137,13 @@ export class UsuarioService {
     ));
 
     await updateProfile(user, { displayName: dados.nome.trim() });
+
+    this.notificacoes.registrar({
+      tipo: 'perfil',
+      icone: 'person-outline',
+      titulo: 'Dados pessoais atualizados',
+      mensagem: 'Suas informações de perfil foram salvas.',
+      rota: '/dados-pessoais'
+    });
   }
 }

@@ -1,70 +1,413 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
+
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/inicio" text="Voltar"></ion-back-button>
+    </ion-buttons>
+
     <ion-title>Cursos</ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button routerLink="/perfil" [queryParams]="{ aba: 'cursos' }" aria-label="Meus cursos favoritos">
+        <ion-icon slot="icon-only" name="heart-outline"></ion-icon>
+      </ion-button>
+
+      <ion-button class="sino" routerLink="/inicio" [queryParams]="{ notificacoes: 1 }" aria-label="Abrir notificações">
+        <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+        @if (notificacoes.naoLidas() > 0) {
+          <span class="sino-badge">{{ notificacoes.naoLidas() > 9 ? '9+' : notificacoes.naoLidas() }}</span>
+        }
+      </ion-button>
+    </ion-buttons>
+
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
 
-  <div class="pagina">
+  <!-- TOPO -->
+  <section class="hero">
+    <div class="hero-conteudo">
 
-    <div class="cabecalho">
-
-      <h1>
-        Encontre seu próximo curso 🎓
-      </h1>
+      <h1>Encontre seu próximo curso 🎓</h1>
 
       <p>
-        Cursos gratuitos e profissionalizantes para ajudar você
-        a desenvolver novas habilidades e entrar no mercado de trabalho.
+        Cursos gratuitos e profissionalizantes para desenvolver novas habilidades
+        e entrar no mercado de trabalho. Toque no coração para guardar os seus favoritos.
       </p>
+
+      <div class="hero-numeros">
+        <span class="numero">
+          <ion-icon name="school-outline"></ion-icon>
+          <strong>{{ cursos.length }}</strong> opções
+        </span>
+
+        <span class="numero">
+          <ion-icon name="ribbon-outline"></ion-icon>
+          <strong>{{ totalGratuitos }}</strong> gratuitas
+        </span>
+
+        <span class="numero">
+          <ion-icon name="heart"></ion-icon>
+          <strong>{{ favoritos.total().cursos }}</strong> favoritos
+        </span>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="corpo">
+
+    <!-- PESQUISA -->
+    <div class="busca" role="search">
+      <ion-icon name="search-outline"></ion-icon>
+
+      <input
+        type="search"
+        placeholder="Pesquisar por curso, instituição ou área"
+        aria-label="Pesquisar cursos"
+        [value]="pesquisa()"
+        (input)="pesquisa.set($any($event.target).value)" />
+
+      @if (pesquisa()) {
+        <button class="limpar" type="button" aria-label="Limpar pesquisa" (click)="pesquisa.set('')">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      }
+    </div>
+
+    <!-- ÁREAS -->
+    <div class="chips-linha" role="group" aria-label="Filtrar por área">
+
+      <button
+        class="chip"
+        type="button"
+        [class.ativo]="area() === 'todas'"
+        [attr.aria-pressed]="area() === 'todas'"
+        (click)="area.set('todas')">
+        Todas
+        <span class="contagem">{{ cursos.length }}</span>
+      </button>
+
+      @for (nome of areas; track nome) {
+        <button
+          class="chip"
+          type="button"
+          [class.ativo]="area() === nome"
+          [attr.aria-pressed]="area() === nome"
+          (click)="area.set(nome)">
+          {{ nome }}
+          <span class="contagem">{{ contagemPorArea()[nome] ?? 0 }}</span>
+        </button>
+      }
 
     </div>
 
+    <!-- CONTROLES -->
+    <div class="barra-controle">
 
-    <ion-searchbar [(ngModel)]="pesquisa" (ionInput)="pesquisar()" placeholder="Pesquisar instituições..." 
-    aria-label="Pesquisar instituições">
-    </ion-searchbar>
+      <div class="grupo">
+        <button
+          class="botao-suave"
+          type="button"
+          [class.ativo]="filtrosAbertos() || filtrosAtivos() > 0"
+          [attr.aria-expanded]="filtrosAbertos()"
+          aria-controls="painel-filtros-cursos"
+          (click)="filtrosAbertos.set(!filtrosAbertos())">
+          <ion-icon name="filter-outline"></ion-icon>
+          Filtros
+          @if (filtrosAtivos() > 0) {
+            <span class="contagem">{{ filtrosAtivos() }}</span>
+          }
+          <ion-icon class="seta" name="chevron-down-outline"></ion-icon>
+        </button>
 
+        <span class="resultado-contagem">
+          <strong>{{ filtrados().length }}</strong>
+          {{ filtrados().length === 1 ? 'curso' : 'cursos' }}
+        </span>
+      </div>
 
-    <div class="lista-instituicoes">
+      <select
+        class="ordenar"
+        aria-label="Ordenar cursos"
+        [value]="ordem()"
+        (change)="ordem.set($any($event.target).value)">
+        <option value="relevancia">Em destaque</option>
+        <option value="alfabetica">A a Z</option>
+      </select>
 
-      <div
-        class="instituicao-card"
-        *ngFor="let instituicao of instituicoesFiltradas">
+    </div>
 
-        <div class="instituicao-conteudo">
+    <div class="painel-filtros" id="painel-filtros-cursos" [class.aberto]="filtrosAbertos()">
+      <div class="painel-miolo">
+        <div class="painel-interno">
 
-          <h2>
-            {{ instituicao.nome }}
-          </h2>
+          <button
+            class="linha-alternador"
+            type="button"
+            role="switch"
+            [attr.aria-checked]="somenteGratuitos()"
+            (click)="somenteGratuitos.set(!somenteGratuitos())">
+            <span class="rotulo">
+              <strong>Somente gratuitos</strong>
+              <span>Esconde cursos que podem ter custo</span>
+            </span>
+            <span class="interruptor"></span>
+          </button>
 
-          <p>
-            {{ instituicao.descricao }}
-          </p>
+          <button
+            class="linha-alternador"
+            type="button"
+            role="switch"
+            [attr.aria-checked]="somenteFavoritos()"
+            (click)="somenteFavoritos.set(!somenteFavoritos())">
+            <span class="rotulo">
+              <strong>Somente favoritos</strong>
+              <span>Mostra só o que você marcou com coração</span>
+            </span>
+            <span class="interruptor"></span>
+          </button>
 
-          <a class="botao-acessar" [href]="instituicao.link" target="_blank" rel="noopener noreferrer">
-            Acessar
-          </a>
         </div>
       </div>
     </div>
 
+    <!-- LISTA -->
+    <div class="grade">
 
-    <div
-      class="sem-resultados"
-      *ngIf="instituicoesFiltradas.length === 0">
+      @for (curso of filtrados(); track curso.id; let i = $index) {
 
-      <ion-icon name="search-outline"></ion-icon>
+        <article
+          class="card"
+          [class.favorito-card]="ehFavorito(curso)"
+          [style.--i]="i < 12 ? i : 12">
 
-      <h2>Nenhuma instituição encontrada</h2>
+          <button
+            class="card-abrir"
+            type="button"
+            [attr.aria-label]="'Ver detalhes de ' + curso.titulo"
+            (click)="abrir(curso)">
+          </button>
 
-      <p>
-        Tente pesquisar outra instituição.
-      </p>
+          <button
+            class="coracao"
+            type="button"
+            [class.ativo]="ehFavorito(curso)"
+            [attr.aria-pressed]="ehFavorito(curso)"
+            [attr.aria-label]="(ehFavorito(curso) ? 'Remover dos favoritos: ' : 'Favoritar: ') + curso.titulo"
+            (click)="alternarFavorito(curso)">
+            <ion-icon [name]="ehFavorito(curso) ? 'heart' : 'heart-outline'"></ion-icon>
+          </button>
+
+          <div class="card-topo">
+            <div class="icone-tile">
+              <ion-icon [name]="curso.icone"></ion-icon>
+            </div>
+
+            <div class="card-titulos">
+              <h2>{{ curso.titulo }}</h2>
+              <p class="organizacao">{{ curso.instituicao }}</p>
+            </div>
+          </div>
+
+          <p class="resumo">{{ curso.descricao }}</p>
+
+          <div class="etiquetas">
+            <span class="etiqueta verde">
+              <ion-icon name="ribbon-outline"></ion-icon>
+              {{ curso.custo }}
+            </span>
+            <span class="etiqueta">{{ curso.area }}</span>
+            <span class="etiqueta neutra">
+              <ion-icon name="time-outline"></ion-icon>
+              {{ curso.duracao }}
+            </span>
+          </div>
+
+          <div class="card-rodape">
+            <span class="quando">{{ curso.formato }}</span>
+            <span class="ver-mais">
+              Ver detalhes
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </span>
+          </div>
+
+        </article>
+
+      }
 
     </div>
 
+    <!-- SEM RESULTADOS -->
+    @if (filtrados().length === 0) {
+      <div class="vazio">
+        <div class="vazio-icone">
+          <ion-icon [name]="somenteFavoritos() ? 'heart-outline' : 'search-outline'"></ion-icon>
+        </div>
+
+        <h2>{{ somenteFavoritos() ? 'Nenhum favorito aqui' : 'Nenhum curso encontrado' }}</h2>
+
+        <p>
+          {{ somenteFavoritos()
+            ? 'Toque no coração dos cursos que você curtir e eles aparecem nesta lista.'
+            : 'Tente outra palavra ou limpe os filtros para ver todos os cursos.' }}
+        </p>
+
+        @if (temFiltro()) {
+          <button class="botao-suave" type="button" (click)="limparFiltros()">
+            <ion-icon name="arrow-undo-outline"></ion-icon>
+            Limpar filtros
+          </button>
+        }
+      </div>
+    }
+
+    <p class="creditos">
+      Informações resumidas. Confirme valores, prazos e certificados no site de cada instituição.
+    </p>
+
   </div>
+
+  <!-- POP-UP DE DETALHES -->
+  <ion-modal
+    class="modal-detalhe"
+    [isOpen]="modalAberto()"
+    (didDismiss)="modalAberto.set(false)">
+
+    <ng-template>
+      @if (detalhe(); as curso) {
+
+        <ion-header class="ion-no-border">
+          <ion-toolbar>
+
+            <ion-buttons slot="start">
+              <ion-button class="modal-voltar" (click)="fechar()">
+                <ion-icon slot="start" name="arrow-back-outline"></ion-icon>
+                Voltar
+              </ion-button>
+            </ion-buttons>
+
+            <ion-title>Detalhes do curso</ion-title>
+
+            <ion-buttons slot="end">
+              <ion-button (click)="fechar()" aria-label="Fechar">
+                <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+              </ion-button>
+            </ion-buttons>
+
+          </ion-toolbar>
+        </ion-header>
+
+        <ion-content>
+          <div class="modal-corpo">
+
+            <div class="modal-cabeca">
+              <div class="icone-tile">
+                <ion-icon [name]="curso.icone"></ion-icon>
+              </div>
+
+              <div class="textos">
+                <h2>{{ curso.titulo }}</h2>
+                <p class="organizacao">{{ curso.instituicao }}</p>
+              </div>
+
+              <button
+                class="coracao grande"
+                type="button"
+                [class.ativo]="ehFavorito(curso)"
+                [attr.aria-pressed]="ehFavorito(curso)"
+                [attr.aria-label]="ehFavorito(curso) ? 'Remover dos favoritos' : 'Favoritar curso'"
+                (click)="alternarFavorito(curso)">
+                <ion-icon [name]="ehFavorito(curso) ? 'heart' : 'heart-outline'"></ion-icon>
+              </button>
+            </div>
+
+            <div class="etiquetas">
+              <span class="etiqueta verde">
+                <ion-icon name="ribbon-outline"></ion-icon>
+                {{ curso.custo }}
+              </span>
+              <span class="etiqueta">{{ curso.area }}</span>
+              @if (ehFavorito(curso)) {
+                <span class="etiqueta coral">
+                  <ion-icon name="heart"></ion-icon>
+                  Nos seus favoritos
+                </span>
+              }
+            </div>
+
+            <div class="fatos">
+              <div class="fato">
+                <ion-icon name="cash-outline"></ion-icon>
+                <div><span>Custo</span><strong>{{ curso.custo }}</strong></div>
+              </div>
+
+              <div class="fato">
+                <ion-icon name="laptop-outline"></ion-icon>
+                <div><span>Formato</span><strong>{{ curso.formato }}</strong></div>
+              </div>
+
+              <div class="fato">
+                <ion-icon name="time-outline"></ion-icon>
+                <div><span>Duração</span><strong>{{ curso.duracao }}</strong></div>
+              </div>
+
+              <div class="fato">
+                <ion-icon name="ribbon-outline"></ion-icon>
+                <div><span>Certificado</span><strong>{{ curso.certificado }}</strong></div>
+              </div>
+            </div>
+
+            <section class="modal-secao">
+              <h3>Sobre o curso</h3>
+              <p>{{ curso.descricao }}</p>
+            </section>
+
+            <section class="modal-secao">
+              <h3>O que você encontra</h3>
+              <ul class="lista-check">
+                @for (destaque of curso.destaques; track destaque) {
+                  <li>
+                    <ion-icon name="checkmark-circle-outline"></ion-icon>
+                    <span>{{ destaque }}</span>
+                  </li>
+                }
+              </ul>
+            </section>
+
+            <section class="modal-secao">
+              <h3>Para quem é</h3>
+              <p>{{ curso.paraQuem }}</p>
+            </section>
+
+            <p class="modal-aviso">
+              Resumo informativo. Confirme valores, prazos e certificado no site oficial
+              de {{ curso.instituicao }} antes de se inscrever.
+            </p>
+
+          </div>
+        </ion-content>
+
+        <ion-footer>
+          <div class="modal-rodape">
+
+            <button class="botao-secundario" type="button" (click)="fechar()">
+              <ion-icon name="arrow-back-outline"></ion-icon>
+              Voltar
+            </button>
+
+            <button class="botao-principal" type="button" (click)="saibaMais(curso)">
+              Saiba mais
+              <ion-icon name="open-outline"></ion-icon>
+            </button>
+
+          </div>
+        </ion-footer>
+
+      }
+    </ng-template>
+
+  </ion-modal>
 
 </ion-content>

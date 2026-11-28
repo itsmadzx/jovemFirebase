@@ -1,4 +1,6 @@
 import { Component, OnDestroy, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Notificacao, NotificacoesService, tempoRelativo } from '../../services/notificacoes.service';
 import { UsuarioService } from '../../services/usuario.service';
 
 @Component({
@@ -37,6 +39,11 @@ export class InicioPage implements OnInit, OnDestroy {
   private intervalo: any;
 
   private usuarioService = inject(UsuarioService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
+  readonly central = inject(NotificacoesService);
+  readonly tempo = tempoRelativo;
 
   nomeUsuario = '';
 
@@ -44,6 +51,13 @@ export class InicioPage implements OnInit, OnDestroy {
 
   ionViewWillEnter() {
     this.nomeUsuario = this.usuarioService.dadosBasicos().nome.split(' ')[0];
+
+    // Vindo do sino de outra tela: abre o painel de notificações
+    if (this.route.snapshot.queryParamMap.get('notificacoes')) {
+      this.notificacoesAberta = true;
+      this.router.navigate([], { relativeTo: this.route, queryParams: { notificacoes: null }, replaceUrl: true });
+    }
+
     this.cdr.detectChanges();
   }
 
@@ -103,5 +117,21 @@ export class InicioPage implements OnInit, OnDestroy {
     fecharNotificacoes() {
       this.notificacoesAberta = false;
     }
-    
+
+    // Marca como lida e leva a pessoa para a tela onde a alteração aconteceu
+    abrirNotificacao(notificacao: Notificacao) {
+      if (!notificacao.lida) {
+        this.central.marcarLida(notificacao.id);
+      }
+
+      this.notificacoesAberta = false;
+      this.router.navigate([notificacao.rota], { queryParams: notificacao.params ?? {} });
+    }
+
+    // Texto para leitores de tela
+    descreverNotificacao(notificacao: Notificacao): string {
+      const estado = notificacao.lida ? '' : 'Nova. ';
+      return `${estado}${notificacao.titulo}. ${notificacao.mensagem} Toque para ver.`;
+    }
+
 }

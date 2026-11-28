@@ -2,6 +2,8 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Auth, authState } from '@angular/fire/auth';
 import { Firestore, doc, getDoc, setDoc } from '@angular/fire/firestore';
 
+import { NotificacoesService } from './notificacoes.service';
+
 export type Tema = 'claro' | 'penumbra' | 'escuro';
 
 export interface Preferencias {
@@ -33,6 +35,7 @@ export class PreferenciasService {
 
   private auth = inject(Auth);
   private firestore = inject(Firestore);
+  private notificacoes = inject(NotificacoesService);
 
   readonly atual = signal<Preferencias>(this.lerDoAparelho());
   readonly aviso = signal('');
@@ -40,6 +43,7 @@ export class PreferenciasService {
   private versao = 0;
   private entrouAlguem = false;
   private espera?: ReturnType<typeof setTimeout>;
+  private mudancas = new Set<keyof Preferencias>();
 
   constructor() {
     this.aplicar(this.atual());
@@ -70,14 +74,41 @@ export class PreferenciasService {
 
     // Espera a pessoa terminar de ajustar antes de gravar
     const preferencias = this.atual();
+    (Object.keys(mudanca) as (keyof Preferencias)[]).forEach(campo => this.mudancas.add(campo));
     clearTimeout(this.espera);
     this.espera = setTimeout(() => {
+      const alterados = [...this.mudancas];
+      this.mudancas.clear();
+
       setDoc(doc(this.firestore, `usuarios/${uid}`), { preferencias }, { merge: true })
+        .then(() => this.avisarMudanca(alterados))
         .catch(erro => {
           console.error('Erro ao salvar preferências:', erro);
           this.aviso.set('Não foi possível salvar na sua conta.');
         });
     }, 500);
+  }
+
+  private avisarMudanca(campos: (keyof Preferencias)[]): void {
+    const partes: string[] = [];
+
+    if (campos.includes('tema')) {
+      partes.push(`tema ${this.atual().tema}`);
+    }
+    if (campos.includes('escalaFonte')) {
+      partes.push(`tamanho da letra ${Math.round(this.atual().escalaFonte * 100)}%`);
+    }
+    if (partes.length === 0) {
+      return;
+    }
+
+    this.notificacoes.registrar({
+      tipo: 'preferencias',
+      icone: 'options-outline',
+      titulo: 'Preferências atualizadas',
+      mensagem: `Você alterou: ${partes.join(' e ')}.`,
+      rota: '/config'
+    });
   }
 
   private async carregarDaConta(uid: string): Promise<void> {

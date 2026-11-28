@@ -25,6 +25,7 @@ import { provideHttpClient } from '@angular/common/http'; //import pra ia
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
     provideAuth(() => getAuth()),
+    provideHttpClient(), //necessário para o chatbot e para as vagas externas
     //provisão do firestore
     provideFirestore(() => getFirestore())
   ],

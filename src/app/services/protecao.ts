@@ -1,4 +1,4 @@
-import { FirebaseApp } from 'firebase/app';
+import { FirebaseApp, getApps, initializeApp } from 'firebase/app';
 import { CustomProvider, ReCaptchaEnterpriseProvider, initializeAppCheck } from 'firebase/app-check';
 
 import { environment } from '../../environments/environment';
@@ -23,7 +23,14 @@ function lerCodigo(): string {
   }
 }
 
-export function ligarProtecao(app: FirebaseApp): void {
+// O Lumi usa uma conexão separada: assim o App Check não interfere no login nem no banco
+export function appDoLumi(): FirebaseApp {
+  const app = getApps().find(a => a.name === 'lumi') ?? initializeApp(environment.firebaseConfig, 'lumi');
+  ligarProtecao(app);
+  return app;
+}
+
+function ligarProtecao(app: FirebaseApp): void {
   if (ligado) {
     return;
   }

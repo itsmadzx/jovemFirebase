@@ -18,16 +18,16 @@
 .ij-botao {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   padding: 11px 18px; border: 2px solid transparent; border-radius: 30px;
-  background: linear-gradient(90deg, #4937ef, #543fff); color: #ffffff !important;
+  background: var(--app-primaria); color: #ffffff !important;
   box-shadow: var(--sombra-destaque);
   font-family: inherit; font-size: calc(14px * var(--escala-fonte, 1)); font-weight: 700;
   text-decoration: none; cursor: pointer; transition: transform 0.15s ease;
 }
 .ij-botao:hover { transform: translateY(-2px); }
 .ij-botao:disabled { opacity: 0.45; cursor: default; transform: none; }
-.ij-botao.leve { border-color: var(--app-borda); background: var(--app-card); color: var(--app-marca) !important; box-shadow: none; }
+.ij-botao.leve { border-color: transparent; background: var(--app-lilas-claro); color: var(--app-marca) !important; box-shadow: none; }
 .ij-botao.perigo { background: #b91c1c; box-shadow: none; }
-.ij-botao.largo { width: 100%; box-sizing: border-box; margin-top: 12px; }
+.ij-botao.largo { display: flex; width: 100%; box-sizing: border-box; margin-top: 12px; }
 
 .ij-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .ij-chips button {
@@ -35,7 +35,7 @@
   background: var(--app-card); color: var(--app-texto);
   font-family: inherit; font-size: calc(13px * var(--escala-fonte, 1)); font-weight: 600; cursor: pointer;
 }
-.ij-chips button.ativo { border-color: transparent; background: #4937ef; color: #ffffff; }
+.ij-chips button.ativo { border-color: transparent; background: var(--app-primaria); color: #ffffff; }
 
 .ij-campo {
   display: flex; flex-direction: column; gap: 5px; min-width: 0; margin-bottom: 10px;
@@ -43,11 +43,11 @@
 }
 .ij-campo :is(input, select, textarea) {
   width: 100%; box-sizing: border-box; padding: 11px 13px;
-  border: 2px solid var(--app-borda); border-radius: 14px;
+  border: 1.5px solid var(--app-borda); border-radius: 22px;
   background: var(--app-card); color: var(--app-texto);
   font-family: inherit; font-size: calc(15px * var(--escala-fonte, 1));
 }
-.ij-campo :is(input, select, textarea):focus { border-color: #6c63ff; outline: none; }
+.ij-campo :is(input, select, textarea):focus { border-color: var(--app-contorno); outline: none; }
 
 .ij-form { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
 .ij-form .largo { grid-column: 1 / -1; }
@@ -80,9 +80,14 @@
 
 @keyframes ij-entrar { from { opacity: 0; transform: translateY(16px); } }
 
+/* Cabeçalho das telas: fundo igual ao da página; o painel de avisos fica por cima */
+ion-header.ion-no-border { background: var(--app-fundo); box-shadow: none; }
+ion-header:has(.janela) { z-index: 1000; }
+.ion-page > ion-footer { box-shadow: none; }
+
 /* Barra de abas: reserva espaço e não cobre os pop-ups */
-body.com-abas .ion-page > ion-content { --padding-bottom: 92px; }
-body.com-abas .ion-page > ion-footer { margin-bottom: 74px; }
+body.com-abas .ion-page > ion-content { --padding-bottom: 96px; }
+body.com-abas .ion-page > ion-footer { padding-bottom: 86px; background: var(--app-fundo); }
 body:has(.janela) :is(app-abas, app-acessibilidade) { display: none; }
 .ion-page > ion-content { --background: var(--app-fundo); }
 

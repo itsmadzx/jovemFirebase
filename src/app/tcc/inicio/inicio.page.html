@@ -1,6 +1,6 @@
 <ion-content>
 
-  <app-topo></app-topo>
+  <app-topo [folga]="true"></app-topo>
 
   <div class="ij-tela">
 
@@ -43,7 +43,7 @@
           {{ slides[slide()].botao }} <app-icone nome="seta"></app-icone>
         </button>
       </div>
-      <img [src]="'assets/lume/' + slides[slide()].imagem + '.png'" alt="Lume, o mascote do Impulso Jovem">
+      <img [src]="'assets/lumi/' + slides[slide()].imagem + '.png'" alt="Lumi, o mascote do Impulso Jovem">
       <div class="pontos">
         @for (s of slides; track s.rota) {
           <button type="button" [class.ativo]="slide() === $index" [attr.aria-label]="'Destaque ' + ($index + 1)"

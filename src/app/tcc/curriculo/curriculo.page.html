@@ -1,20 +1,15 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <app-voltar></app-voltar>
-    </ion-buttons>
-    <ion-title>Meu currículo</ion-title>
-  </ion-toolbar>
+  <app-topo modo="marca" titulo="Monte seu currículo"></app-topo>
 </ion-header>
 
 <ion-content>
   <div class="ij-tela curriculo">
 
-    <nav class="etapas" aria-label="Etapas do currículo">
-      @for (e of etapas; track e.id) {
-        <button type="button" [class.ativa]="etapa() === e.id" (click)="abrirEtapa(e.id)">{{ e.nome }}</button>
-      }
-    </nav>
+    @if (etapa() !== 'menu') {
+      <button type="button" class="ij-botao leve" (click)="abrirEtapa('menu')">
+        <app-icone nome="voltar"></app-icone> Dados do currículo
+      </button>
+    }
 
     @if (documentos.erro()) {
       <div class="ij-alerta" role="alert">
@@ -29,7 +24,38 @@
 
       @let base = documentos.base();
 
-      @if (etapa() !== 'montar') {
+      @if (etapa() === 'menu') {
+
+        <h2 class="secao">Dados do seu currículo</h2>
+        @for (e of etapas; track e.id) {
+          @if (e.id !== 'montar') {
+            <button type="button" class="atalho" (click)="abrirEtapa(e.id)">
+              <app-icone [nome]="e.icone"></app-icone>
+              <span><strong>{{ e.nome }}</strong><small>{{ e.detalhe }}{{ quantidade(e.id) }}</small></span>
+              <app-icone nome="seta"></app-icone>
+            </button>
+          }
+        }
+
+        <h2 class="secao">Habilidades</h2>
+        <p class="explica">Selecione as competências que melhor descrevem você.</p>
+        <div class="habilidades">
+          @for (h of habilidades; track h) {
+            <button type="button" [class.ativa]="tem(h)" [attr.aria-pressed]="tem(h)" (click)="trocarHabilidade(h)">
+              @if (tem(h)) { <app-icone nome="check"></app-icone> }
+              {{ h }}
+            </button>
+          }
+        </div>
+        <p class="estado" aria-live="polite">{{ documentos.estado() || 'Suas escolhas são salvas automaticamente.' }}</p>
+
+        <button type="button" class="gerar" (click)="abrirEtapa('montar')">
+          Gerar currículo <app-icone nome="seta"></app-icone>
+        </button>
+
+      }
+
+      @if (etapa() !== 'montar' && etapa() !== 'menu') {
         <p class="estado" aria-live="polite">{{ documentos.estado() || 'Tudo o que você digitar é salvo automaticamente.' }}</p>
       }
 
@@ -148,9 +174,10 @@
         }
       }
 
-      @if (etapa() !== 'montar') {
+      @if (etapa() !== 'montar' && etapa() !== 'menu') {
         <button type="button" class="ij-botao largo" (click)="seguinte()">Continuar <app-icone nome="seta"></app-icone></button>
-      } @else {
+      }
+      @if (etapa() === 'montar') {
 
         <div class="montagem">
           <div class="opcoes">

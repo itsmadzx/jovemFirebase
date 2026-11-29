@@ -25,3 +25,6 @@ button {
 button:hover {
   transform: translateX(-3px);
 }
+
+:host(.so-seta) button { margin: 0; padding: 8px; border: none; background: transparent; color: #ffffff; box-shadow: none; font-size: 24px; }
+:host(.so-seta) span { display: none; }

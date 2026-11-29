@@ -17,9 +17,46 @@
   <!-- add to homescreen for ios -->
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <link rel="preload" as="image" href="assets/lumi/piscando.png" />
+
+  <!-- Tela de abertura: aparece enquanto o app carrega -->
+  <style>
+    #abertura {
+      position: fixed; z-index: 100000; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: #f5f6fa; transition: opacity 0.35s ease;
+    }
+    #abertura img { width: min(190px, 48vw); animation: abertura-pulso 1.6s ease-in-out infinite; }
+    #abertura.sumindo { opacity: 0; pointer-events: none; }
+    html[data-abertura="penumbra"] #abertura { background: #15202b; }
+    html[data-abertura="escuro"] #abertura { background: #000000; }
+    @keyframes abertura-pulso { 50% { transform: scale(1.07); } }
+    @media (prefers-reduced-motion: reduce) { #abertura img { animation: none; } }
+  </style>
+  <script>
+    (function () {
+      var tema = '';
+      try {
+        if (localStorage.getItem('impulso-conectado') === '1') {
+          tema = JSON.parse(localStorage.getItem('impulso-preferencias') || '{}').tema || 'claro';
+        }
+      } catch (e) { }
+      if (!tema) {
+        tema = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+      }
+      document.documentElement.setAttribute('data-abertura', tema);
+      // Se algo falhar, a abertura não fica presa na frente do app
+      setTimeout(function () {
+        var tela = document.getElementById('abertura');
+        if (tela) { tela.remove(); }
+      }, 15000);
+    })();
+  </script>
 </head>
 
 <body>
+  <div id="abertura" role="status" aria-label="Carregando o Impulso Jovem">
+    <img src="assets/lumi/piscando.png" alt="" />
+  </div>
   <app-root></app-root>
 </body>
 

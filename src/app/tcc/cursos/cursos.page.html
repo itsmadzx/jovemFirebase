@@ -1,34 +1,7 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <app-voltar></app-voltar>
-    </ion-buttons>
-    <ion-title>Cursos</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content>
+  <app-topo [voltar]="true" titulo="Cursos"></app-topo>
+
   <div class="pagina">
-
-    <section class="capa">
-      <div>
-        <h1>Aprenda algo novo hoje</h1>
-        <p>Cursos para desenvolver habilidades e chegar mais preparado ao mercado de trabalho.</p>
-      </div>
-      <app-icone nome="curso"></app-icone>
-    </section>
-
-    <div class="indicadores">
-      <div><strong>{{ areas.length }}</strong><span>áreas</span></div>
-      <div><strong>{{ salvos().length }}</strong><span>favoritos</span></div>
-      <div><strong>{{ concluidos() }}</strong><span>concluídos</span></div>
-    </div>
-
-    <button class="destaque" type="button" (click)="aberto.set(destaque)">
-      <span>Comece por aqui</span>
-      <strong>{{ destaque.titulo }}</strong>
-      <small>{{ destaque.horas }} horas · {{ destaque.organizacao }}</small>
-    </button>
 
     <section class="filtros" aria-label="Filtros de cursos">
 
@@ -76,6 +49,26 @@
 
     </section>
 
+    <section class="capa">
+      <div>
+        <h1>Aprenda algo novo hoje</h1>
+        <p>Cursos para desenvolver habilidades e chegar mais preparado ao mercado de trabalho.</p>
+      </div>
+      <app-icone nome="curso"></app-icone>
+    </section>
+
+    <div class="indicadores">
+      <div><strong>{{ areas.length }}</strong><span>áreas</span></div>
+      <div><strong>{{ salvos().length }}</strong><span>favoritos</span></div>
+      <div><strong>{{ concluidos() }}</strong><span>concluídos</span></div>
+    </div>
+
+    <button class="destaque" type="button" (click)="aberto.set(destaque)">
+      <span>Comece por aqui</span>
+      <strong>{{ destaque.titulo }}</strong>
+      <small>{{ destaque.horas }} horas · {{ destaque.organizacao }}</small>
+    </button>
+
     @if (favoritos.erro()) {
       <p class="alerta" role="alert">{{ favoritos.erro() }}</p>
     }
@@ -109,6 +102,8 @@
     </section>
 
   </div>
+
+  <app-rodape></app-rodape>
 </ion-content>
 
 <app-detalhe [item]="aberto()" (fechar)="fechar()"></app-detalhe>

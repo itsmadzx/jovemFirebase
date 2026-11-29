@@ -89,9 +89,17 @@ export class VagasPage {
   }
 
   ionViewWillEnter(): void {
-    this.servico.carregarSePreciso();
+    const parametros = this.router.parseUrl(this.router.url).queryParamMap;
+    const busca = parametros.get('busca')?.trim();
+    if (busca) {
+      this.pesquisa.set('');
+      this.soFavoritos.set(false);
+      this.servico.buscarTermo(busca);
+    } else {
+      this.servico.carregarSePreciso();
+    }
     this.aberto.set(null);
-    this.procurado.set(this.router.parseUrl(this.router.url).queryParamMap.get('item'));
+    this.procurado.set(parametros.get('item'));
   }
 
   ionViewWillLeave(): void {

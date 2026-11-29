@@ -1,124 +1,151 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <app-voltar></app-voltar>
-    </ion-buttons>
-    <ion-title>Teste Vocacional</ion-title>
-  </ion-toolbar>
+<ion-header class="ion-no-border">
+  <app-topo modo="marca" titulo="Teste vocacional" [voltar]="true"></app-topo>
 </ion-header>
 
 <ion-content>
-  <div class="pagina">
+  <div class="ij-tela vocacional">
 
-    <div class="teste" *ngIf="!testeFinalizado">
+    @if (!teste()) {
 
-      <div class="cabecalho">
-        <h1>Descubra seu perfil</h1>
-        <p>
-          Responda algumas perguntas e descubra quais áreas
-          podem combinar com você.
-        </p>
-      </div>
-
-      <div class="progresso">
-        Pergunta {{ perguntaAtual + 1 }} de {{ perguntas.length }}
-      </div>
-
-      <div class="pergunta-card">
-
-        <h2>
-          {{ perguntas[perguntaAtual].pergunta }}
-        </h2>
-
-        <div class="alternativas">
-
-          <button
-            *ngFor="let alternativa of perguntas[perguntaAtual].alternativas"
-            class="alternativa"
-            [class.selecionada]="respostaSelecionada === alternativa"
-            (click)="selecionarResposta(alternativa)">
-            {{ alternativa }}
-          </button>
-
+      <section class="capa">
+        <div>
+          <h1>Descubra seu caminho</h1>
+          <p>Escolha um teste, responda com sinceridade e receba uma área profissional com cursos e vagas.</p>
         </div>
+        <img src="assets/lumi/trabalhando.png" alt="Lumi, o mascote do Impulso Jovem">
+      </section>
 
-        <button
-          class="botao-continuar"
-          [disabled]="!respostaSelecionada"
-          (click)="continuar()">
+      <h2>Testes gratuitos</h2>
+      <div class="ij-grade">
+        @for (t of gratis; track t.id) {
+          <article class="ij-card teste" [style.--cor]="cores[$index]">
+            <span class="selo"><app-icone nome="bussola"></app-icone></span>
+            <h3>{{ t.titulo }}</h3>
+            <small>Baseado em {{ t.autor }}</small>
+            <p>{{ t.descricao }}</p>
+            <small>{{ total(t) }} perguntas</small>
+            @if (principal(t); as nome) {
+              <p class="ultimo">Último resultado: <b>{{ nome }}</b></p>
+              <button type="button" class="ij-botao leve largo" (click)="rever(t)">Ver resultado</button>
+            }
+            <button type="button" class="ij-botao largo" (click)="comecar(t)">{{ principal(t) ? 'Refazer' : 'Começar' }}</button>
+          </article>
+        }
+      </div>
 
-          {{ perguntaAtual === perguntas.length - 1
-            ? 'Ver resultado ✨'
-            : 'Continuar →' }}
+      <h2>Testes Premium, mais precisos</h2>
+      <div class="ij-grade">
+        @for (t of pagos; track t.id) {
+          <article class="ij-card teste premium" [style.--cor]="cores[$index + 4]">
+            <span class="selo"><app-icone [nome]="premium.ativo() ? 'estrela' : 'cadeado'"></app-icone></span>
+            <h3>{{ t.titulo }}</h3>
+            <small>Baseado em {{ t.autor }}</small>
+            <p>{{ t.descricao }}</p>
+            <small>{{ total(t) }} perguntas · resultado detalhado</small>
+            @if (premium.ativo() && principal(t)) {
+              <p class="ultimo">Último resultado: <b>{{ principal(t) }}</b></p>
+              <button type="button" class="ij-botao leve largo" (click)="rever(t)">Ver resultado</button>
+            }
+            <button type="button" class="ij-botao largo" (click)="comecar(t)">
+              {{ premium.ativo() ? 'Começar' : 'Desbloquear com Premium' }}
+            </button>
+          </article>
+        }
+      </div>
 
+    } @else if (!resultado().length) {
+
+      <div class="ij-linha entre">
+        <button type="button" class="ij-botao leve" (click)="desistir()"><app-icone nome="fechar"></app-icone> Sair</button>
+        <strong>Pergunta {{ atual() + 1 }} de {{ perguntas().length }}</strong>
+      </div>
+      <div class="barra" role="progressbar" aria-valuemin="0" [attr.aria-valuemax]="perguntas().length" [attr.aria-valuenow]="atual() + 1">
+        <i [style.width.%]="(atual() + 1) / perguntas().length * 100"></i>
+      </div>
+
+      <section class="ij-card pergunta">
+        <small>{{ teste()!.titulo }} — quanto isto combina com você?</small>
+        <h2>{{ perguntas()[atual()].texto }}</h2>
+        <div role="radiogroup" aria-label="Respostas">
+          @for (rotulo of escala; track rotulo) {
+            <button type="button" role="radio" class="opcao" [attr.aria-checked]="respostas()[atual()] === $index + 1"
+              [class.ativa]="respostas()[atual()] === $index + 1" (click)="responder($index + 1)">
+              <b>{{ $index + 1 }}</b> {{ rotulo }}
+            </button>
+          }
+        </div>
+      </section>
+
+      <div class="ij-linha entre">
+        <button type="button" class="ij-botao leve" [disabled]="!atual()" (click)="anterior()">Anterior</button>
+        <button type="button" class="ij-botao" [disabled]="!respostas()[atual()]" (click)="avancar()">
+          {{ atual() === perguntas().length - 1 ? 'Ver resultado' : 'Próxima' }}
         </button>
-
       </div>
 
-    </div>
+    } @else {
 
+      @let melhor = perfil(resultado()[0]);
 
-    <div class="resultado" *ngIf="testeFinalizado">
+      <section class="capa final">
+        <div>
+          <small>{{ teste()!.titulo }} · seu destaque</small>
+          <h1>{{ melhor.nome }}</h1>
+          <p>{{ melhor.descricao }}</p>
+          <p><b>Área compatível:</b> {{ areas[melhor.area] }}</p>
+        </div>
+        <img src="assets/lumi/feliz.png" alt="">
+      </section>
 
-      <div class="resultado-icone">
-        <ion-icon name="sparkles-outline"></ion-icon>
+      @if (aviso()) { <p class="ij-alerta" role="alert">{{ aviso() }}</p> }
+
+      <div class="ij-card">
+        <h3>Profissões para pesquisar</h3>
+        <p>{{ melhor.profissoes }}</p>
       </div>
 
-      <h1>Seu resultado</h1>
-
-      <p>
-        Depois de fazer nosso teste, confira os cursos e vagas disponíveis e descubra
-        quais oportunidades combinam com seus interesses.
-      </p>
-
-      <div class="atalhos">
-
-        <a
-          routerLink="/cursos"
-          class="atalho">
-
-          <div class="atalho-icone">
-            <ion-icon name="school-outline"></ion-icon>
+      <h2>Seu perfil completo</h2>
+      <div class="ij-card">
+        @for (nota of resultado(); track nota.perfil) {
+          <div class="nota">
+            <div class="ij-linha entre"><span>{{ perfil(nota).nome }}</span><b>{{ nota.valor }}%</b></div>
+            <div class="barra"><i [style.width.%]="nota.valor"></i></div>
+            @if (teste()!.premium && $index < 3) {
+              <p>{{ perfil(nota).descricao }} Profissões: {{ perfil(nota).profissoes }}.</p>
+            }
           </div>
-
-          <div>
-            <strong>Cursos recomendados</strong>
-            <span>
-              Encontre cursos para desenvolver suas habilidades.
-            </span>
-          </div>
-
-          <ion-icon name="chevron-forward-outline"></ion-icon>
-        </a>
-
-
-        <a
-          routerLink="/vagas"
-          class="atalho">
-
-          <div class="atalho-icone">
-            <ion-icon name="briefcase-outline"></ion-icon>
-          </div>
-
-          <div>
-            <strong>Vagas recomendadas</strong>
-            <span>
-              Confira oportunidades relacionadas aos seus interesses.
-            </span>
-          </div>
-
-          <ion-icon name="chevron-forward-outline"></ion-icon>
-        </a>
-
+        }
       </div>
 
-      <button
-        class="botao-refazer"
-        (click)="reiniciarTeste()">
-        Refazer teste
+      <h2>Cursos recomendados</h2>
+      <div class="ij-grade">
+        @for (curso of cursosPara(melhor); track curso.id) {
+          <app-cartao [item]="curso" [ordem]="$index" (abrir)="aberto.set($event)"></app-cartao>
+        }
+      </div>
+
+      <h2>Vagas recomendadas</h2>
+      <div class="ij-grade">
+        @for (vaga of vagasPara(melhor); track vaga.id) {
+          <app-cartao [item]="vaga" [ordem]="$index" (abrir)="aberto.set($event)"></app-cartao>
+        }
+      </div>
+      @if (!vagasPara(melhor).length) {
+        <p>{{ vagas.carregando() ? 'Buscando vagas...' : 'Faça uma busca para encontrar vagas desta área.' }}</p>
+      }
+      <button type="button" class="ij-botao leve largo" (click)="buscarVagas(melhor)">
+        <app-icone nome="busca"></app-icone> Buscar vagas de {{ melhor.vaga }}
       </button>
+      <button type="button" class="ij-botao largo" (click)="sair()">Voltar aos testes</button>
 
-    </div>
+      <p class="nota-final">Este teste é uma orientação inspirada na teoria citada. Não é o instrumento oficial
+        nem substitui um profissional de orientação vocacional.</p>
+    }
 
   </div>
+  @if (!teste()) {
+    <app-rodape></app-rodape>
+  }
 </ion-content>
+
+<app-detalhe [item]="aberto()" (fechar)="aberto.set(null)"></app-detalhe>

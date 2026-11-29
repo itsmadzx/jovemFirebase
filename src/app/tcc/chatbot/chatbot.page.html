@@ -1,79 +1,101 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <app-voltar></app-voltar>
-    </ion-buttons>
-    <ion-title>Assistente de IA </ion-title>
-  </ion-toolbar>
+  <app-topo modo="marca" titulo="Converse com a nossa IA"></app-topo>
 </ion-header>
 
 <ion-content>
-  <main class="chatbot-page">
-    <section class="chat-header">
-      <div class="chat-icon"> 
-        <img src="assets/icon/foguete-impulso.jpeg" style="border-radius: 50px;" alt="Ícone do Estagiário"/>
-        <!--<ion-icon name="sparkles-outline"></ion-icon>-->
-      </div>
+  <div class="conversa" aria-live="polite">
 
-      <div class="chat-header-text">
-        <!--<span>IMPULSO JOVEM</span>-->
-        <h1>Estagiário</h1>
-        <p>
-          O Estagiário é a assistente de IA do Impulso Jovem dedicada a ajudar você a
-          entrar no mercado de trabalho.
-        </p>
+    @if (!lumi.mensagens().length) {
+      <div class="linha">
+        <img src="assets/lumi/piscando.png" alt="Lumi, o mascote do Impulso Jovem">
+        <div class="coluna">
+          <div class="balao"><p>Olá! Eu sou o Lumi, a IA do Impulso Jovem. Como posso ajudar você hoje?</p></div>
+        </div>
+      </div>
+    } @else {
+      <button type="button" class="apagar" (click)="limpar()">
+        <app-icone nome="lixeira"></app-icone> Apagar conversa
+      </button>
+    }
+
+    @for (m of lumi.mensagens(); track $index) {
+      <div class="linha" [class.minha]="m.de === 'pessoa'">
+        @if (m.de === 'lumi') {
+          <img src="assets/lumi/feliz.png" alt="Lumi">
+        }
+        <div class="coluna">
+          <div class="balao"><p>{{ m.texto }}</p></div>
+          <small>{{ hora(m) }}{{ m.offline ? ' · resposta pronta (sem IA)' : '' }}</small>
+        </div>
+      </div>
+    }
+
+    @if (lumi.pensando()) {
+      <div class="linha">
+        <img src="assets/lumi/trabalhando.png" alt="">
+        <div class="balao pontos" aria-label="Lumi está escrevendo"><i></i><i></i><i></i></div>
+      </div>
+    }
+
+    @if (lumi.aviso()) {
+      <p class="ij-alerta" role="alert">{{ lumi.aviso() }}</p>
+    }
+
+    @if (lumi.problema(); as p) {
+      <section class="ij-alerta problema" role="alert">
+        <strong>A inteligência artificial não respondeu</strong>
+        <p>{{ p.explicacao }}</p>
+        @if (p.codigo) {
+          <p class="codigo">{{ p.codigo }}</p>
+          <button type="button" class="ij-botao" (click)="copiar(p.codigo)">
+            {{ copiado() ? 'Código copiado' : 'Copiar código' }}
+          </button>
+          <details>
+            <summary>Passos no console do Firebase</summary>
+            <ol>
+              <li>Em <b>AI Logic</b>, clique em "Começar" e escolha "Gemini Developer API".</li>
+              <li>Em <b>Segurança &gt; App Check &gt; Apps</b>, abra o menu do app da Web e escolha "Gerenciar tokens de depuração".</li>
+              <li>Adicione o código acima, salve, espere um minuto e recarregue esta página.</li>
+            </ol>
+          </details>
+        }
+        <details>
+          <summary>Detalhe técnico</summary>
+          <p class="codigo">{{ p.detalhe }}</p>
+        </details>
+      </section>
+    }
+
+    <section class="rapidas">
+      <h2>Perguntas rápidas</h2>
+      <p>Escolha uma opção para continuar:</p>
+      <div>
+        @for (acao of acoes; track acao.nome) {
+          <button type="button" [disabled]="lumi.pensando()" (click)="usar(acao)">
+            <app-icone [nome]="acao.icone"></app-icone>
+            <span>{{ acao.nome }}</span>
+          </button>
+        }
       </div>
     </section>
-
-    <!-- ÁREA DO CHAT -->
-    <section class="chat-container">
-
-      <!-- MENSAGENS -->
-      <div class="messages">
-        <div *ngFor="let mensagem of mensagens" class="message"
-          [class.message-user]="mensagem.tipo === 'usuario'"
-          [class.message-ai]="mensagem.tipo === 'ia'">
-
-      <div class="typing-indicator" *ngIf="iaDigitando">
-        <div class="message-icon">
-          <ion-icon name="sparkles-outline"></ion-icon>
-        </div>
-        <div class="typing-bubble">
-          <span></span> <span></span> <span></span>
-        </div>
-      </div>
-
-          <div class="message-icon" *ngIf="mensagem.tipo === 'ia'">
-            <ion-icon name="sparkles-outline"></ion-icon>
-          </div>
-
-          <div class="message-content">
-            <div class="message-bubble">
-              {{ mensagem.texto }}
-            </div>
-            <span class="message-time">{{ mensagem.horario }}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- CAMPO DE MENSAGEM -->
-      <div class="message-input-area">
-        <ion-input
-          fill="outline"
-          placeholder="Digite sua mensagem..."
-          [(ngModel)]="mensagemAtual"
-          (keyup.enter)="enviarMensagem()">
-        </ion-input>
-
-        <ion-button
-          class="send-button"
-          type="button"
-          (click)="enviarMensagem()"
-          [disabled]="!mensagemAtual.trim()">
-          <ion-icon name="send-outline"></ion-icon>
-        </ion-button>
-      </div>
-    </section>
-  </main>
-
+    <div #fim></div>
+  </div>
 </ion-content>
+
+<ion-footer class="ion-no-border">
+  <div class="escrever">
+    <form (submit)="$event.preventDefault(); enviar()">
+      <textarea #campo name="mensagem" rows="1" maxlength="1500" aria-label="Mensagem para o Lumi"
+        placeholder="Digite sua mensagem..." [value]="texto()"
+        (input)="texto.set($any($event.target).value)" (keydown.enter)="tecla($event)"></textarea>
+      <button type="submit" aria-label="Enviar" [disabled]="!texto().trim() || lumi.pensando() || !lumi.restantes()">
+        <app-icone nome="enviar"></app-icone>
+      </button>
+    </form>
+    <p class="uso">
+      {{ lumi.restantes() }} de {{ lumi.limite() }} mensagens hoje.
+      @if (!premium.ativo()) { <button type="button" (click)="abrirPremium()">Aumentar com o Premium</button> }
+      <br>O Lumi pode errar. Não envie CPF, senhas ou dados bancários.
+    </p>
+  </div>
+</ion-footer>

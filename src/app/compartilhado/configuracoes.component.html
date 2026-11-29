@@ -1,20 +1,17 @@
 <div class="ij-fundo" (click)="fechar.emit()"></div>
 
 <div class="janela ij-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-config">
-  <div class="ij-linha entre">
-    <button class="ij-botao leve" type="button" (click)="fechar.emit()">
-      <app-icone nome="voltar"></app-icone> Voltar
-    </button>
-    <button class="ij-botao leve" type="button" aria-label="Fechar" (click)="fechar.emit()">
-      <app-icone nome="fechar"></app-icone>
-    </button>
-  </div>
+  <header class="cabeca">
+    <button type="button" aria-label="Voltar" (click)="fechar.emit()"><app-icone nome="voltar"></app-icone></button>
+    <h2 id="titulo-config">Configurações</h2>
+  </header>
 
-  <h2 id="titulo-config">Configurações</h2>
-
-  <h3>Minha conta</h3>
-
-  <button class="ij-item" type="button" (click)="abrir('nome')">
+  <button class="opcao" type="button" (click)="alternarConta()">
+    <app-icone nome="pessoa"></app-icone><span>Conta</span><app-icone nome="seta"></app-icone>
+  </button>
+  @if (contaAberta()) {
+  <div class="grupo">
+  <button class="opcao menor" type="button" (click)="abrir('nome')">
     <app-icone nome="pessoa"></app-icone><span>Nome de usuário</span><app-icone nome="seta"></app-icone>
   </button>
   @if (secao() === 'nome') {
@@ -26,7 +23,7 @@
     </div>
   }
 
-  <button class="ij-item" type="button" (click)="abrir('email')">
+  <button class="opcao menor" type="button" (click)="abrir('email')">
     <app-icone nome="email"></app-icone><span>E-mail</span><app-icone nome="seta"></app-icone>
   </button>
   @if (secao() === 'email') {
@@ -38,7 +35,7 @@
     </div>
   }
 
-  <button class="ij-item" type="button" (click)="abrir('senha')">
+  <button class="opcao menor" type="button" (click)="abrir('senha')">
     <app-icone nome="cadeado"></app-icone><span>Senha</span><app-icone nome="seta"></app-icone>
   </button>
   @if (secao() === 'senha') {
@@ -49,27 +46,63 @@
       <button class="ij-botao" type="button" [disabled]="ocupado()" (click)="salvarSenha()">Alterar senha</button>
     </div>
   }
-
   @if (aviso()) {
     <p class="ij-alerta" [class.ok]="!falhou()" role="alert">{{ aviso() }}</p>
   }
+  </div>
+  }
 
-  <h3>Documentos e suporte</h3>
+  <button class="opcao" type="button" (click)="abrir('notificacoes')">
+    <app-icone nome="balao"></app-icone><span>Notificações</span><app-icone nome="seta"></app-icone>
+  </button>
+  @if (secao() === 'notificacoes') {
+    <div class="ij-bloco">
+      @for (item of atividades.lista().slice(0, 6); track item.id) {
+        <p><b>{{ item.titulo }}</b>{{ item.lida ? '' : ' · nova' }}<br>{{ item.texto }}</p>
+      } @empty {
+        <p>Nenhuma notificação ainda.</p>
+      }
+      @if (atividades.naoLidas()) {
+        <button class="ij-botao" type="button" (click)="lerTodas()">Marcar todas como lidas</button>
+      }
+    </div>
+  }
 
-  <a class="ij-item" [href]="termos" target="_blank" rel="noopener noreferrer">
-    <app-icone nome="documento"></app-icone><span>Termos de Uso</span><app-icone nome="externo"></app-icone>
-  </a>
-  <a class="ij-item" [href]="termos" target="_blank" rel="noopener noreferrer">
-    <app-icone nome="cadeado"></app-icone><span>Política de Privacidade</span><app-icone nome="externo"></app-icone>
-  </a>
-  <a class="ij-item" [href]="ajuda" target="_blank" rel="noopener noreferrer">
-    <app-icone nome="email"></app-icone><span>Ajuda e Suporte</span><app-icone nome="externo"></app-icone>
-  </a>
-  <button class="ij-item" type="button" (click)="acessibilidade()">
-    <app-icone nome="ajustes"></app-icone><span>Acessibilidade e tema</span><app-icone nome="seta"></app-icone>
+  <button class="opcao" type="button" (click)="abrir('aparencia')">
+    <app-icone nome="paleta"></app-icone><span>Aparência</span><app-icone nome="seta"></app-icone>
+  </button>
+  @if (secao() === 'aparencia') {
+    <div class="ij-bloco ij-chips">
+      @for (tema of temas; track tema.valor) {
+        <button type="button" [class.ativo]="preferencias.atual().tema === tema.valor"
+          (click)="preferencias.alterar({ tema: tema.valor })">{{ tema.nome }}</button>
+      }
+    </div>
+  }
+
+  <button class="opcao" type="button" (click)="acessibilidade()">
+    <app-icone nome="acessivel"></app-icone><span>Acessibilidade</span><app-icone nome="seta"></app-icone>
   </button>
 
-  <button class="ij-botao perigo largo" type="button" (click)="sair()">
-    <app-icone nome="sair"></app-icone> Sair da conta
+  <button class="opcao" type="button" (click)="abrir('privacidade')">
+    <app-icone nome="escudo"></app-icone><span>Privacidade</span><app-icone nome="seta"></app-icone>
+  </button>
+  @if (secao() === 'privacidade') {
+    <div class="ij-bloco">
+      <a class="ij-item" [href]="termos" target="_blank" rel="noopener noreferrer">
+        <app-icone nome="documento"></app-icone><span>Termos de Uso</span><app-icone nome="externo"></app-icone>
+      </a>
+      <a class="ij-item" [href]="termos" target="_blank" rel="noopener noreferrer">
+        <app-icone nome="escudo"></app-icone><span>Política de Privacidade</span><app-icone nome="externo"></app-icone>
+      </a>
+    </div>
+  }
+
+  <a class="opcao" [href]="ajuda" target="_blank" rel="noopener noreferrer">
+    <app-icone nome="ajuda"></app-icone><span>Ajuda e Suporte</span><app-icone nome="seta"></app-icone>
+  </a>
+
+  <button class="opcao sair" type="button" (click)="sair()">
+    <app-icone nome="sair"></app-icone><span>Sair da conta</span><app-icone nome="seta"></app-icone>
   </button>
 </div>

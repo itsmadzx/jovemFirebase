@@ -6,7 +6,7 @@ import { AtividadeService } from './atividade.service';
 
 export type Plano = 'mensal' | 'anual';
 
-export const PRECOS: Record<Plano, string> = { mensal: 'R$ 13,50', anual: 'R$ 129,90' };
+export const PRECOS: Record<Plano, string> = { mensal: 'R$ 13,50', anual: 'R$ 97,20' };
 
 // Assinatura de DEMONSTRAÇÃO: nenhum pagamento é feito e nenhum dado de cartão é guardado
 @Injectable({ providedIn: 'root' })

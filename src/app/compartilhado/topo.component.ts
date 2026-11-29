@@ -18,8 +18,11 @@ function saudar(hora: number): string {
 })
 export class TopoComponent implements OnDestroy {
 
+  // ola: foto e saudação · marca: logo do app · titulo: voltar e nome da tela
+  @Input() modo: 'ola' | 'marca' | 'titulo' = 'ola';
   @Input() voltar = false;
   @Input() titulo = '';
+  @Input() folga = false;    // sobra espaço embaixo para a pesquisa da tela inicial
 
   usuarios = inject(UsuarioService);
   atividades = inject(AtividadeService);
@@ -33,6 +36,10 @@ export class TopoComponent implements OnDestroy {
 
   nome(): string {
     return this.usuarios.dadosBasicos().nome.split(' ')[0] || 'por aqui';
+  }
+
+  inicio(): void {
+    this.router.navigate(['/inicio']);
   }
 
   perfil(): void {

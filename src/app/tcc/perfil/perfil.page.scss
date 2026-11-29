@@ -1,7 +1,6 @@
 .engrenagem {
-  width: 42px; height: 42px; margin-right: 10px; display: grid; place-items: center;
-  border: 1px solid var(--app-borda); border-radius: 50%; background: var(--app-card); color: var(--app-marca);
-  font-size: 23px; box-shadow: var(--sombra-suave); cursor: pointer;
+  width: 46px; height: 46px; flex: none; display: grid; place-items: center;
+  border: none; border-radius: 50%; background: #ffffff; color: #4943cd; font-size: 24px; cursor: pointer;
 }
 
 .profile-header {

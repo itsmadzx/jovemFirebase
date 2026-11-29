@@ -1,4 +1,5 @@
 .pesquisa {
+  position: relative; z-index: 2; margin-top: -58px !important;
   display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 6px 18px;
   border: 1px solid var(--app-borda); border-radius: 40px; background: var(--app-card);
   color: var(--app-marca); font-size: 22px; box-shadow: var(--sombra-elevada);

@@ -16,10 +16,8 @@ export class PremiumPage {
 
   readonly precos = PRECOS;
   readonly beneficios = [
-    { icone: 'chat', texto: 'Chat com IA com maior limite de utilização.' },
-    { icone: 'documento', texto: 'Análise de currículo com sugestões personalizadas.' },
-    { icone: 'video', texto: 'Simulação de entrevistas com IA.' },
-    { icone: 'bussola', texto: 'Orientação profissional mais detalhada, com mais 2 testes vocacionais longos.' },
+    { icone: 'balao', texto: 'Chat com o Lumi com limite maior: 100 mensagens por dia.' },
+    { icone: 'bussola', texto: 'Testes vocacionais mais precisos: 2 testes extras, com 40 perguntas ou mais e resultado detalhado.' },
     { icone: 'sorrir', texto: 'Avatar personalizado: cabelo, roupas e estilo.' }
   ];
 

@@ -1,13 +1,5 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar>
-
-    <ion-buttons slot="start">
-      <app-voltar></app-voltar>
-    </ion-buttons>
-
-    <ion-title>Meu avatar</ion-title>
-
-  </ion-toolbar>
+  <app-topo modo="titulo" titulo="Meu avatar"></app-topo>
 </ion-header>
 
 
@@ -71,7 +63,7 @@
   @if (aba === 'criar' && !premium.ativo()) {
 
     <div class="bloqueio ij-card">
-      <img src="assets/lume/piscando.png" alt="Lume">
+      <img src="assets/lumi/piscando.png" alt="Lumi">
       <h3>Personalização é Premium</h3>
       <p>Escolha cabelo, roupas, cores e estilo para deixar o avatar do seu jeito.</p>
       <button type="button" class="ij-botao" (click)="abrirPremium()">Conhecer o Premium</button>

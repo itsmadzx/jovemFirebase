@@ -404,3 +404,24 @@ ion-content {
   .password-toggle ion-icon {
     font-size: 21px;
   }
+
+/* Visual dos modelos: marca em destaque e campos arredondados */
+ion-content { --background: var(--app-fundo); }
+.cadastro-container { background: var(--app-fundo); }
+.logo-area {
+  width: 100%; max-width: 360px; margin-bottom: 22px; padding: 20px; border-radius: 60px;
+  background: var(--app-primaria); color: #ffffff; font-size: 24px;
+}
+.cadastro-form { padding: 8px 12px; border-radius: 0; background: transparent; box-shadow: none !important; }
+.cadastro-form h2, .cadastro-description { text-align: center; color: var(--app-marca); }
+.input-group label { padding-left: 16px; color: var(--app-marca); }
+.input-box {
+  height: 54px; padding: 0 20px; border: 2px solid var(--app-lilas); border-radius: 30px; background: var(--app-lilas-claro);
+}
+.input-box:focus-within { border-color: var(--app-contorno); box-shadow: none; }
+.input-box ion-icon, .password-toggle { color: var(--app-marca); }
+.input-box input { color: var(--app-texto); }
+.input-box input::placeholder { color: var(--app-marca); opacity: 0.75; }
+.cadastro-button { border-radius: 30px; background: var(--app-primaria); box-shadow: var(--sombra-destaque); }
+.login-area, .login-area button, .esqueci button { color: var(--app-marca); }
+.login-area button, .esqueci button { text-decoration: underline; }

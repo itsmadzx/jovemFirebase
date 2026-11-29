@@ -38,13 +38,18 @@
 
 /* Cores usadas pelas telas novas, uma versão para cada tema */
 :root {
-  --app-fundo: #f6f6ff;
+  --app-fundo: #f5f6fa;
   --app-card: #ffffff;
-  --app-texto: #17204d;
-  --app-texto2: #56608a;
-  --app-marca: #2f22c4;
-  --app-borda: #e0e0f5;
-  --app-realce: #eeedff;
+  --app-texto: #1f1c52;
+  --app-texto2: #55598a;
+  --app-marca: #4440c4;
+  --app-borda: #e2e2f4;
+  --app-realce: #eeedfd;
+  --app-primaria: #4943cd;
+  --app-contorno: #6c63ff;
+  --app-lilas: #cfcdfd;
+  --app-lilas-claro: #e0dffc;
+  --app-texto-lilas: #2c279b;
 }
 
 html.tema-penumbra {
@@ -52,9 +57,14 @@ html.tema-penumbra {
   --app-card: #1e2732;
   --app-texto: #f2f4f7;
   --app-texto2: #b0bccb;
-  --app-marca: #b9b6ff;
+  --app-marca: #bcb9ff;
   --app-borda: #38444d;
   --app-realce: #2a2c4a;
+  --app-primaria: #4943cd;
+  --app-contorno: #7d76ff;
+  --app-lilas: #3a3880;
+  --app-lilas-claro: #2c2d57;
+  --app-texto-lilas: #f0efff;
 }
 
 html.tema-escuro {
@@ -62,9 +72,14 @@ html.tema-escuro {
   --app-card: #16181c;
   --app-texto: #e7e9ea;
   --app-texto2: #a9b4be;
-  --app-marca: #b9b6ff;
+  --app-marca: #bcb9ff;
   --app-borda: #30374b;
   --app-realce: #202038;
+  --app-primaria: #4943cd;
+  --app-contorno: #7d76ff;
+  --app-lilas: #322f73;
+  --app-lilas-claro: #22214a;
+  --app-texto-lilas: #f0efff;
 }
 
 /* O botão de acessibilidade não cobre o pop-up */
@@ -80,21 +95,11 @@ body:has(app-detalhe .janela) app-acessibilidade {
   }
 }
 
-/* SOMBRAS EM CAMADAS
-   Uma sombra curta marca a borda e outras maiores dão profundidade. */
+/* NEOFLAT: cores chapadas com uma sombra curta e leve */
 :root {
-  --sombra-suave:
-    0 1px 2px rgba(30, 35, 120, 0.08),
-    0 4px 10px rgba(30, 35, 120, 0.08),
-    0 14px 30px rgba(30, 35, 120, 0.10);
-  --sombra-elevada:
-    0 2px 4px rgba(30, 35, 120, 0.10),
-    0 10px 20px rgba(45, 40, 160, 0.14),
-    0 24px 48px rgba(45, 40, 160, 0.16);
-  --sombra-destaque:
-    0 2px 4px rgba(55, 40, 200, 0.25),
-    0 8px 18px rgba(55, 40, 200, 0.30),
-    inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  --sombra-suave: 0 2px 8px rgba(40, 35, 130, 0.07);
+  --sombra-elevada: 0 6px 18px rgba(40, 35, 130, 0.12);
+  --sombra-destaque: 0 4px 10px rgba(55, 45, 190, 0.22);
 }
 
 /* Cards */

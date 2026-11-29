@@ -3,26 +3,6 @@
 
   <div class="pagina">
 
-    <section class="capa">
-      <div>
-        <h1>Aprenda algo novo hoje</h1>
-        <p>Cursos para desenvolver habilidades e chegar mais preparado ao mercado de trabalho.</p>
-      </div>
-      <app-icone nome="curso"></app-icone>
-    </section>
-
-    <div class="indicadores">
-      <div><strong>{{ areas.length }}</strong><span>áreas</span></div>
-      <div><strong>{{ salvos().length }}</strong><span>favoritos</span></div>
-      <div><strong>{{ concluidos() }}</strong><span>concluídos</span></div>
-    </div>
-
-    <button class="destaque" type="button" (click)="aberto.set(destaque)">
-      <span>Comece por aqui</span>
-      <strong>{{ destaque.titulo }}</strong>
-      <small>{{ destaque.horas }} horas · {{ destaque.organizacao }}</small>
-    </button>
-
     <section class="filtros" aria-label="Filtros de cursos">
 
       <label class="busca">
@@ -68,6 +48,26 @@
       </div>
 
     </section>
+
+    <section class="capa">
+      <div>
+        <h1>Aprenda algo novo hoje</h1>
+        <p>Cursos para desenvolver habilidades e chegar mais preparado ao mercado de trabalho.</p>
+      </div>
+      <app-icone nome="curso"></app-icone>
+    </section>
+
+    <div class="indicadores">
+      <div><strong>{{ areas.length }}</strong><span>áreas</span></div>
+      <div><strong>{{ salvos().length }}</strong><span>favoritos</span></div>
+      <div><strong>{{ concluidos() }}</strong><span>concluídos</span></div>
+    </div>
+
+    <button class="destaque" type="button" (click)="aberto.set(destaque)">
+      <span>Comece por aqui</span>
+      <strong>{{ destaque.titulo }}</strong>
+      <small>{{ destaque.horas }} horas · {{ destaque.organizacao }}</small>
+    </button>
 
     @if (favoritos.erro()) {
       <p class="alerta" role="alert">{{ favoritos.erro() }}</p>

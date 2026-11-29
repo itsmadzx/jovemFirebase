@@ -1,9 +1,8 @@
-.marca { font-weight: 800; letter-spacing: 1px; color: var(--app-texto); b { color: var(--app-marca); } }
 .premium { max-width: 680px; }
 
 .heroi {
   display: flex; align-items: center; gap: 16px; padding: 22px 18px; border-radius: 28px;
-  background: linear-gradient(135deg, #040094, #5b46ff); color: #ffffff; box-shadow: var(--sombra-destaque);
+  background: var(--app-primaria); color: #ffffff; box-shadow: var(--sombra-destaque);
   img { width: 128px; flex: none; animation: flutuar 4s ease-in-out infinite; }
   h1 { margin: 0 0 8px; font-size: calc(22px * var(--escala-fonte, 1)); font-weight: 800; }
   p { margin: 0; }
@@ -27,7 +26,7 @@
   }
   b { font-size: calc(21px * var(--escala-fonte, 1)); color: var(--app-marca); }
   em { font-style: normal; font-weight: 700; padding: 3px 10px; border-radius: 20px; background: #d1fae5; color: #065f46; }
-  .ativo { border-color: #4937ef; box-shadow: var(--sombra-destaque); }
+  .ativo { border-color: var(--app-contorno); background: var(--app-lilas-claro); }
   i {
     position: absolute; top: -9px; right: -6px; width: 28px; height: 28px; display: grid; place-items: center;
     border-radius: 50%; background: #4937ef; color: #ffffff;

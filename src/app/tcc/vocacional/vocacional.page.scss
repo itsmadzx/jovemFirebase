@@ -1,9 +1,8 @@
-ion-toolbar { --background: #040094; --color: #ffffff; }
 .vocacional { max-width: 900px; }
 
 .capa {
   display: flex; align-items: center; gap: 16px; padding: 26px 22px; border-radius: 30px;
-  background: linear-gradient(120deg, #040094, #5a3df0 65%, #8a5cff); color: #ffffff; box-shadow: var(--sombra-destaque);
+  background: var(--app-primaria); color: #ffffff; box-shadow: var(--sombra-destaque);
   div { flex: 1; min-width: 0; }
   h1 { margin: 4px 0 8px; font-size: calc(26px * var(--escala-fonte, 1)); font-weight: 800; }
   p { margin: 0 0 4px; }
@@ -24,7 +23,7 @@ ion-toolbar { --background: #040094; --color: #ffffff; }
 
 .barra {
   height: 10px; margin: 10px 0; overflow: hidden; border-radius: 20px; background: var(--app-realce);
-  i { display: block; height: 100%; border-radius: 20px; background: linear-gradient(90deg, #4937ef, #8a5cff); transition: width 0.35s ease; }
+  i { display: block; height: 100%; border-radius: 20px; background: #6863f5; transition: width 0.35s ease; }
 }
 
 .pergunta {

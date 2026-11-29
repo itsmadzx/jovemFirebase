@@ -1,13 +1,9 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <app-voltar></app-voltar>
-    </ion-buttons>
-    <ion-title>Meu Perfil</ion-title>
-    <button slot="end" type="button" class="engrenagem" (click)="configuracoes.set(true)" aria-label="Configurações da conta">
+  <app-topo modo="titulo" titulo="Meu perfil">
+    <button type="button" class="engrenagem" (click)="configuracoes.set(true)" aria-label="Configurações da conta">
       <app-icone nome="ajustes"></app-icone>
     </button>
-  </ion-toolbar>
+  </app-topo>
 </ion-header>
 
 <ion-content>

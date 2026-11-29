@@ -4,21 +4,51 @@ import { Firestore, doc, getDoc, setDoc } from '@angular/fire/firestore';
 import { GoogleAIBackend, getAI, getGenerativeModel } from 'firebase/ai';
 
 import { PremiumService } from './premium.service';
+import { codigoDeTeste, ligarProtecao } from './protecao';
 
 export interface Mensagem {
-  de: 'lume' | 'pessoa';
+  de: 'lumi' | 'pessoa';
   texto: string;
   hora: number;
   offline?: boolean;
 }
 
+export interface Problema {
+  explicacao: string;
+  detalhe: string;
+  codigo: string;       // código de teste do App Check (só no computador de quem programa)
+}
+
+// Traduz o erro do Firebase em uma instrução
+function explicar(erro: unknown): string {
+  const e = erro as { code?: string; message?: string };
+  const texto = `${e?.code ?? ''} ${e?.message ?? ''}`.toLowerCase();
+
+  if (/api-not-enabled|has not been used|is disabled|service_disabled/.test(texto)) {
+    return 'O AI Logic não está ativado. No console do Firebase, abra AI Logic, clique em "Começar" e escolha "Gemini Developer API".';
+  }
+  if (/app.?check|401|403|unauthenticated|permission/.test(texto)) {
+    return 'O Firebase recusou o pedido. Cadastre o código abaixo no App Check (veja os passos) e recarregue a página.';
+  }
+  if (/429|quota|resource.?exhausted/.test(texto)) {
+    return 'O limite gratuito de pedidos foi atingido. Aguarde alguns minutos.';
+  }
+  if (/404|not.?found/.test(texto)) {
+    return 'O modelo de IA não foi encontrado neste projeto.';
+  }
+  if (/fetch|network|tempo-esgotado/.test(texto)) {
+    return 'Não houve resposta. Confira a internet.';
+  }
+  return 'A IA respondeu com um erro inesperado.';
+}
+
 export const LIMITE_GRATIS = 10;
 export const LIMITE_PREMIUM = 100;
 
-// Tenta o primeiro modelo e, se falhar, o segundo
-const MODELOS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+// Modelos sem cobrança listados pelo Firebase; se um falhar, tenta o próximo
+const MODELOS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
 
-const PERSONALIDADE = `Você é o Lume, mascote e assistente de inteligência artificial do aplicativo Impulso Jovem,
+const PERSONALIDADE = `Você é o Lumi, mascote e assistente de inteligência artificial do aplicativo Impulso Jovem,
 que ajuda jovens brasileiros a entrar no mercado de trabalho.
 Tom: formal, gentil, inteligente e proativo. Responda em português do Brasil.
 Escopo: empregabilidade (currículo, entrevistas, estágio, jovem aprendiz, primeiro emprego, cursos, carreira,
@@ -39,7 +69,7 @@ const OFFLINE: [RegExp, string][] = [
 ];
 
 @Injectable({ providedIn: 'root' })
-export class LumeService {
+export class LumiService {
 
   private auth = inject(Auth);
   private firestore = inject(Firestore);
@@ -50,6 +80,8 @@ export class LumeService {
   readonly pensando = signal(false);
   readonly usadas = signal(0);
   readonly aviso = signal('');
+  // Preenchido quando a IA falha: diz o que ajustar no Firebase
+  readonly problema = signal<Problema | null>(null);
 
   readonly limite = computed(() => this.premium.ativo() ? LIMITE_PREMIUM : LIMITE_GRATIS);
   readonly restantes = computed(() => Math.max(0, this.limite() - this.usadas()));
@@ -59,6 +91,7 @@ export class LumeService {
       this.conversa++;
       this.pensando.set(false);
       this.aviso.set('');
+      this.problema.set(null);
       this.usadas.set(0);
       this.mensagens.set(usuario ? this.ler(usuario.uid) : []);
 
@@ -91,20 +124,25 @@ export class LumeService {
     const conversa = this.conversa;
     const anteriores = this.mensagens().filter(m => !m.offline).slice(-12);
     this.aviso.set('');
+    this.problema.set(null);
     this.adicionar(uid, { de: 'pessoa', texto: limpo, hora: Date.now() });
     this.pensando.set(true);
 
     try {
       const resposta = await this.perguntar(anteriores, contexto ? `${limpo}\n\n${contexto}` : limpo);
       if (conversa !== this.conversa) { return; }
-      this.adicionar(uid, { de: 'lume', texto: resposta, hora: Date.now() });
+      this.adicionar(uid, { de: 'lumi', texto: resposta, hora: Date.now() });
       this.contar(uid);
     } catch (erro) {
       console.error('IA indisponível:', erro);
       if (conversa !== this.conversa) { return; }
       const pronta = OFFLINE.find(([padrao]) => padrao.test(limpo))![1];
-      this.adicionar(uid, { de: 'lume', texto: pronta, hora: Date.now(), offline: true });
-      this.aviso.set('A inteligência artificial não respondeu, então enviei uma orientação pronta. Verifique se o Firebase AI Logic está ativado no projeto.');
+      this.adicionar(uid, { de: 'lumi', texto: pronta, hora: Date.now(), offline: true });
+      this.problema.set({
+        explicacao: explicar(erro),
+        detalhe: String((erro as Error)?.message ?? erro).slice(0, 300),
+        codigo: codigoDeTeste()
+      });
     } finally {
       if (conversa === this.conversa) {
         this.pensando.set(false);
@@ -120,11 +158,13 @@ export class LumeService {
     this.conversa++;
     this.pensando.set(false);
     this.aviso.set('');
+    this.problema.set(null);
     this.mensagens.set([]);
     this.guardar(uid);
   }
 
   private async perguntar(anteriores: Mensagem[], texto: string): Promise<string> {
+    ligarProtecao(this.auth.app);
     const ia = getAI(this.auth.app, { backend: new GoogleAIBackend() });
     // O histórico precisa começar por uma mensagem da pessoa
     const inicio = anteriores.findIndex(m => m.de === 'pessoa');
@@ -133,6 +173,7 @@ export class LumeService {
       parts: [{ text: m.texto }]
     }));
 
+    // O erro mais útil é o primeiro que não seja "modelo inexistente"
     let falha: unknown;
     for (const modelo of MODELOS) {
       try {
@@ -148,7 +189,9 @@ export class LumeService {
         }
         throw new Error('resposta-vazia');
       } catch (erro) {
-        falha = erro;
+        if (!falha || /404|not.?found/i.test(String((falha as Error).message))) {
+          falha = erro;
+        }
       }
     }
     throw falha;
@@ -172,7 +215,7 @@ export class LumeService {
 
   private guardar(uid: string): void {
     try {
-      localStorage.setItem(`impulso-lume-${uid}`, JSON.stringify(this.mensagens()));
+      localStorage.setItem(`impulso-lumi-${uid}`, JSON.stringify(this.mensagens()));
     } catch {
       // sem armazenamento: a conversa fica só enquanto o app estiver aberto
     }
@@ -180,7 +223,7 @@ export class LumeService {
 
   private ler(uid: string): Mensagem[] {
     try {
-      const lista = JSON.parse(localStorage.getItem(`impulso-lume-${uid}`) ?? '[]');
+      const lista = JSON.parse(localStorage.getItem(`impulso-lumi-${uid}`) ?? '[]');
       return Array.isArray(lista) ? lista : [];
     } catch {
       return [];

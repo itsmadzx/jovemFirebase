@@ -2,14 +2,13 @@ import { Component, ElementRef, ViewChild, effect, inject, signal } from '@angul
 import { Router } from '@angular/router';
 
 import { CurriculoService } from '../../services/curriculo.service';
-import { LumeService, Mensagem } from '../../services/lume.service';
+import { LumiService, Mensagem } from '../../services/lumi.service';
 import { PremiumService } from '../../services/premium.service';
 
 interface Acao {
   icone: string;
   nome: string;
-  pergunta: string;
-  premium?: boolean;
+  pergunta: string;      // vazia = só leva ao campo de texto
   curriculo?: boolean;
 }
 
@@ -24,30 +23,32 @@ const PARA_ANALISE = ['objetivo', 'resumo', 'habilidades', 'idiomas', 'disponibi
 })
 export class ChatbotPage {
 
-  lume = inject(LumeService);
+  lumi = inject(LumiService);
   premium = inject(PremiumService);
   private curriculo = inject(CurriculoService);
   private router = inject(Router);
 
   @ViewChild('fim') private fim?: ElementRef<HTMLElement>;
+  @ViewChild('campo') private campo?: ElementRef<HTMLTextAreaElement>;
 
   readonly acoes: Acao[] = [
-    { icone: 'documento', nome: 'Melhorar meu currículo', pergunta: 'Como posso fazer um bom currículo para o primeiro emprego?' },
-    { icone: 'chat', nome: 'Preparar para entrevista', pergunta: 'Como me preparo para uma entrevista de jovem aprendiz?' },
-    { icone: 'maleta', nome: 'Estágio ou aprendiz?', pergunta: 'Qual é a diferença entre estágio e jovem aprendiz?' },
-    { icone: 'curso', nome: 'Escolher um curso', pergunta: 'Quais cursos fortalecem o currículo de quem está começando?' },
-    { icone: 'olho', nome: 'Analisar meu currículo', pergunta: 'Analise meu currículo e dê sugestões personalizadas.', premium: true, curriculo: true },
-    { icone: 'video', nome: 'Simular entrevista', pergunta: 'Simule uma entrevista de emprego comigo. Faça uma pergunta por vez, avalie minha resposta e só então faça a próxima.', premium: true },
-    { icone: 'bussola', nome: 'Orientação detalhada', pergunta: 'Quero uma orientação profissional detalhada. Faça as perguntas necessárias, uma por vez, antes de recomendar um caminho.', premium: true }
+    { icone: 'maleta', nome: 'Como me comportar na entrevista?', pergunta: 'Como devo me comportar em uma entrevista de emprego?' },
+    { icone: 'documento', nome: 'Exemplos de resumo profissional', pergunta: 'Pode me dar exemplos de resumo profissional para quem busca o primeiro emprego?' },
+    { icone: 'curso', nome: 'Quais cursos são mais valorizados?', pergunta: 'Quais cursos são mais valorizados para quem está começando?' },
+    { icone: 'olho', nome: 'Analisar meu currículo', pergunta: 'Analise meu currículo e dê sugestões.', curriculo: true },
+    { icone: 'relogio', nome: 'Estágio ou jovem aprendiz?', pergunta: 'Qual é a diferença entre estágio e jovem aprendiz?' },
+    { icone: 'ajuda', nome: 'Tire outra dúvida', pergunta: '' }
   ];
 
   readonly texto = signal('');
+  readonly copiado = signal(false);
 
   constructor() {
     // Mantém a última mensagem visível
     effect(() => {
-      this.lume.mensagens();
-      this.lume.pensando();
+      this.lumi.mensagens();
+      this.lumi.pensando();
+      this.lumi.problema();
       this.rolar();
     });
   }
@@ -58,13 +59,13 @@ export class ChatbotPage {
 
   enviar(): void {
     const texto = this.texto().trim();
-    if (!texto || this.lume.pensando()) {
+    if (!texto || this.lumi.pensando()) {
       return;
     }
-    if (this.lume.restantes()) {
+    if (this.lumi.restantes()) {
       this.texto.set('');
     }
-    this.lume.enviar(texto);
+    this.lumi.enviar(texto);
   }
 
   tecla(evento: Event): void {
@@ -76,8 +77,8 @@ export class ChatbotPage {
   }
 
   async usar(acao: Acao): Promise<void> {
-    if (acao.premium && !this.premium.ativo()) {
-      this.abrirPremium();
+    if (!acao.pergunta) {
+      this.campo?.nativeElement.focus();
       return;
     }
     let contexto = '';
@@ -97,12 +98,12 @@ export class ChatbotPage {
       };
       contexto = `Dados do currículo salvo (sem nome e contatos): ${JSON.stringify(dados).slice(0, 4000)}`;
     }
-    this.lume.enviar(acao.pergunta, contexto);
+    this.lumi.enviar(acao.pergunta, contexto);
   }
 
   limpar(): void {
-    if (confirm('Apagar a conversa com o Lume?')) {
-      this.lume.limpar();
+    if (confirm('Apagar a conversa com o Lumi?')) {
+      this.lumi.limpar();
     }
   }
 
@@ -110,11 +111,18 @@ export class ChatbotPage {
     this.router.navigate(['/premium']);
   }
 
+  copiar(codigo: string): void {
+    navigator.clipboard?.writeText(codigo).then(() => this.copiado.set(true)).catch(() => undefined);
+  }
+
   hora(mensagem: Mensagem): string {
     return new Date(mensagem.hora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   }
 
   private rolar(): void {
-    setTimeout(() => this.fim?.nativeElement.scrollIntoView({ block: 'end' }), 60);
+    // Sem conversa, a tela fica no começo
+    if (this.lumi.mensagens().length) {
+      setTimeout(() => this.fim?.nativeElement.scrollIntoView({ block: 'end' }), 60);
+    }
   }
 }

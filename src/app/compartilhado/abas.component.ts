@@ -9,10 +9,9 @@ import { filter } from 'rxjs';
     @if (visivel()) {
       <nav aria-label="Navegação principal">
         @for (aba of abas; track aba.rota) {
-          <button type="button" [class.ativa]="atual() === aba.rota"
+          <button type="button" [class.ativa]="atual() === aba.rota" [title]="aba.nome" [attr.aria-label]="aba.nome"
             [attr.aria-current]="atual() === aba.rota ? 'page' : null" (click)="ir(aba.rota)">
             <app-icone [nome]="aba.icone"></app-icone>
-            <span>{{ aba.nome }}</span>
           </button>
         }
       </nav>
@@ -20,21 +19,19 @@ import { filter } from 'rxjs';
   `,
   styles: [`
     nav {
-      position: fixed; z-index: 900; left: 0; right: 0; bottom: 0; height: 74px;
-      display: flex; justify-content: center;
-      border-radius: 26px 26px 0 0; border-top: 1px solid var(--app-borda);
-      background: var(--app-card);
-      box-shadow: 0 -4px 10px rgba(30, 35, 120, 0.08), 0 -14px 34px rgba(30, 35, 120, 0.16);
+      position: fixed; z-index: 900; left: 0; right: 0; margin: 0 auto;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      width: min(520px, calc(100% - 28px)); height: 66px; box-sizing: border-box; padding: 0 8px;
+      display: flex; align-items: center; justify-content: space-around;
+      border: 2px solid var(--app-contorno); border-radius: 40px; background: var(--app-card);
+      box-shadow: 0 8px 20px rgba(40, 35, 130, 0.18);
     }
     button {
-      flex: 1; max-width: 150px; min-width: 0;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      border: none; background: none; color: var(--app-texto2);
-      font-family: inherit; font-size: calc(12px * min(var(--escala-fonte, 1), 1.2)); font-weight: 600; cursor: pointer;
+      width: 52px; height: 48px; display: grid; place-items: center; padding: 0; border: none; border-radius: 24px;
+      background: transparent; color: var(--app-marca); cursor: pointer; transition: background 0.2s ease;
     }
-    app-icone { font-size: 25px; transition: transform 0.2s ease; }
-    .ativa { color: var(--app-marca); }
-    .ativa app-icone { transform: translateY(-3px) scale(1.15); }
+    app-icone { font-size: 28px; }
+    .ativa { background: var(--app-lilas); }
   `],
   standalone: false,
 })
@@ -44,9 +41,9 @@ export class AbasComponent implements OnDestroy {
 
   readonly abas = [
     { rota: '/inicio', nome: 'Início', icone: 'casa' },
-    { rota: '/cursos', nome: 'Cursos', icone: 'curso' },
+    { rota: '/cursos', nome: 'Cursos', icone: 'aluno' },
     { rota: '/vagas', nome: 'Vagas', icone: 'maleta' },
-    { rota: '/chatbot', nome: 'Lume', icone: 'chat' },
+    { rota: '/chatbot', nome: 'Lumi', icone: 'balao' },
     { rota: '/perfil', nome: 'Perfil', icone: 'pessoa' }
   ];
 

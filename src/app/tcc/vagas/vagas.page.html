@@ -3,20 +3,6 @@
 
   <div class="pagina">
 
-    <section class="capa vagas">
-      <div>
-        <h1>Sua próxima oportunidade</h1>
-        <p>Vagas buscadas no portal Gupy e atalhos para outras plataformas.</p>
-      </div>
-      <app-icone nome="maleta"></app-icone>
-    </section>
-
-    <div class="indicadores">
-      <div><strong>{{ servico.vagas().length }}</strong><span>vagas carregadas</span></div>
-      <div><strong>{{ salvas().length }}</strong><span>favoritas</span></div>
-      <div><strong>{{ candidaturas() }}</strong><span>candidaturas</span></div>
-    </div>
-
     <section class="filtros" aria-label="Filtros de vagas">
 
       <form class="linha-busca" (submit)="$event.preventDefault(); buscarNoPortal()">
@@ -78,6 +64,20 @@
       </div>
 
     </section>
+
+    <section class="capa vagas">
+      <div>
+        <h1>Sua próxima oportunidade</h1>
+        <p>Vagas buscadas no portal Gupy e atalhos para outras plataformas.</p>
+      </div>
+      <app-icone nome="maleta"></app-icone>
+    </section>
+
+    <div class="indicadores">
+      <div><strong>{{ servico.vagas().length }}</strong><span>vagas carregadas</span></div>
+      <div><strong>{{ salvas().length }}</strong><span>favoritas</span></div>
+      <div><strong>{{ candidaturas() }}</strong><span>candidaturas</span></div>
+    </div>
 
     @if (favoritos.erro()) {
       <p class="alerta" role="alert">{{ favoritos.erro() }}</p>

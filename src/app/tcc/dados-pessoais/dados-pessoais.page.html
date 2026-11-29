@@ -1,61 +1,39 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <app-voltar></app-voltar>
-    </ion-buttons>
-    <ion-title>Dados pessoais</ion-title>
-  </ion-toolbar>
+  <app-topo modo="titulo" titulo="Dados pessoais"></app-topo>
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content>
+  <div class="ij-tela dados">
 
-  <ion-progress-bar type="indeterminate" *ngIf="carregando"></ion-progress-bar>
+    @if (carregando) {
+      <p role="status">Carregando seus dados...</p>
+    }
+    @if (erroCarregar) {
+      <p class="ij-alerta" role="alert">Não foi possível carregar seus dados. Verifique a conexão e abra a tela novamente.</p>
+    }
 
-  <p class="falha" role="alert" *ngIf="erroCarregar">
-    Não foi possível carregar seus dados. Verifique a conexão e abra a tela novamente.
-  </p>
+    <form (submit)="$event.preventDefault(); salvar()">
+      <section class="ij-card">
+        <h3>Quem é você</h3>
+        <label class="ij-campo">Nome completo <input name="nome" [(ngModel)]="dados.nome"></label>
+        <label class="ij-campo">Nome de usuário <input name="nomeUsuario" [(ngModel)]="dados.nomeUsuario"></label>
+        <label class="ij-campo">Data de nascimento <input type="date" name="dataNascimento" [(ngModel)]="dados.dataNascimento"></label>
+      </section>
 
-  <ion-list>
+      <section class="ij-card">
+        <h3>Contato e local</h3>
+        <label class="ij-campo">E-mail (altere em Configurações) <input type="email" name="email" readonly [(ngModel)]="dados.email"></label>
+        <label class="ij-campo">Telefone <input type="tel" name="telefone" [(ngModel)]="dados.telefone"></label>
+        <div class="ij-form">
+          <label class="ij-campo">Cidade <input name="cidade" [(ngModel)]="dados.cidade"></label>
+          <label class="ij-campo">Estado (UF) <input name="estado" maxlength="2" [(ngModel)]="dados.estado"></label>
+        </div>
+      </section>
 
-    <ion-item>
-      <ion-input label="Nome completo" labelPlacement="stacked" type="text"
-        [(ngModel)]="dados.nome"></ion-input>
-    </ion-item>
+      <button type="submit" class="ij-botao largo" [disabled]="carregando || salvando || erroCarregar">
+        {{ salvando ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </form>
 
-    <ion-item>
-      <ion-input label="Nome de usuário" labelPlacement="stacked" type="text"
-        [(ngModel)]="dados.nomeUsuario"></ion-input>
-    </ion-item>
-
-    <ion-item>
-      <ion-input label="E-mail" labelPlacement="stacked" type="email" [readonly]="true"
-        [(ngModel)]="dados.email"></ion-input>
-    </ion-item>
-
-    <ion-item>
-      <ion-input label="Telefone" labelPlacement="stacked" type="tel"
-        [(ngModel)]="dados.telefone"></ion-input>
-    </ion-item>
-
-    <ion-item>
-      <ion-input label="Cidade" labelPlacement="stacked" type="text"
-        [(ngModel)]="dados.cidade"></ion-input>
-    </ion-item>
-
-    <ion-item>
-      <ion-input label="Estado (UF)" labelPlacement="stacked" type="text" [maxlength]="2"
-        [(ngModel)]="dados.estado"></ion-input>
-    </ion-item>
-
-    <ion-item>
-      <ion-input label="Data de nascimento" labelPlacement="stacked" type="date"
-        [(ngModel)]="dados.dataNascimento"></ion-input>
-    </ion-item>
-
-  </ion-list>
-
-  <ion-button expand="block" (click)="salvar()" [disabled]="carregando || salvando || erroCarregar">
-    {{ salvando ? 'Salvando...' : 'Salvar' }}
-  </ion-button>
-
+  </div>
 </ion-content>

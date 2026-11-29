@@ -1,17 +1,12 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <app-voltar></app-voltar>
-    </ion-buttons>
-    <ion-title><span class="marca">IMPULSO <b>JOVEM</b></span></ion-title>
-  </ion-toolbar>
+  <app-topo modo="marca" titulo="Seja Premium" [voltar]="true"></app-topo>
 </ion-header>
 
 <ion-content>
   <div class="ij-tela premium">
 
     <section class="heroi">
-      <img src="assets/lume/feliz.png" alt="Lume, o mascote do Impulso Jovem">
+      <img src="assets/lumi/feliz.png" alt="Lumi, o mascote do Impulso Jovem">
       <div>
         <h1>Desbloqueie todo o potencial do Impulso Jovem!</h1>
         <p>Assine o Premium e tenha acesso a ferramentas ainda mais completas para construir o seu futuro.</p>
@@ -40,7 +35,7 @@
         [class.ativo]="escolhido() === 'anual'" (click)="escolhido.set('anual')">
         <strong>Anual</strong>
         <span><b>{{ precos.anual }}</b> / ano</span>
-        <em>Economize 20%</em>
+        <em>Economize 40%</em>
         @if (escolhido() === 'anual') { <i><app-icone nome="check"></app-icone></i> }
       </button>
     </div>
@@ -70,7 +65,7 @@
   <div class="ij-modal janela" role="dialog" aria-modal="true" aria-label="Assinatura de demonstração">
     @if (sucesso()) {
       <div class="festa">
-        <img src="assets/lume/piscando.png" alt="">
+        <img src="assets/lumi/piscando.png" alt="">
         <h3>Premium ativado!</h3>
         <p>Aproveite os testes, o avatar personalizado e o chat com limite maior.</p>
         <button type="button" class="ij-botao largo" (click)="fechar()">Continuar</button>

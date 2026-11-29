@@ -12,7 +12,7 @@ ion-content {
 .pagina {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 20px 16px 8px;
+  padding: 12px 16px 8px;
   color: var(--app-texto);
 }
 
@@ -40,12 +40,12 @@ button:disabled { opacity: 0.55; cursor: default; }
   gap: 16px;
   padding: 30px;
   border-radius: 30px;
-  background: linear-gradient(120deg, #040094, #5a3df0 60%, #8a5cff);
+  background: var(--app-primaria);
   color: #ffffff;
   box-shadow: var(--sombra-destaque);
   animation: entrar 0.5s ease;
 
-  &.vagas { background: linear-gradient(120deg, #040094, #2352c9 60%, #0f8f9c); }
+  &.vagas { background: var(--app-primaria); }
 
   h1 {
     margin: 0 0 8px;
@@ -109,7 +109,7 @@ button:disabled { opacity: 0.55; cursor: default; }
   padding: 20px 24px;
   border: none;
   border-radius: 24px;
-  background: linear-gradient(110deg, #9d2f6f, #5a3df0);
+  background: #6863f5;
   color: #ffffff;
   text-align: left;
   box-shadow: var(--sombra-elevada);
@@ -126,7 +126,7 @@ button:disabled { opacity: 0.55; cursor: default; }
   flex-direction: column;
   gap: 14px;
   padding: 18px;
-  border: 1px solid var(--app-borda);
+  margin-bottom: 18px;
   border-radius: 24px;
   background: var(--app-card);
   box-shadow: var(--sombra-suave);
@@ -146,7 +146,7 @@ button:disabled { opacity: 0.55; cursor: default; }
   padding: 12px 22px;
   border: none;
   border-radius: 30px;
-  background: linear-gradient(90deg, #4937ef, #543fff);
+  background: var(--app-primaria);
   color: #ffffff;
   font-weight: 700;
   box-shadow: var(--sombra-destaque);

@@ -1,31 +1,54 @@
-<header class="topo">
-  @if (voltar) {
+<header class="topo" [class]="'topo ' + modo" [class.folga]="folga">
+  @if (voltar && modo !== 'titulo') {
     <app-voltar></app-voltar>
   }
 
   <div class="linha">
-    <button class="pessoa" type="button" (click)="perfil()" aria-label="Abrir meu perfil">
-      <span class="foto">
-        @if (usuarios.avatar(); as avatar) {
-          <app-avatar [config]="avatar"></app-avatar>
-        } @else {
-          <app-icone nome="pessoa"></app-icone>
-        }
-      </span>
-      <span class="ola">
-        <span>{{ saudacao() }},</span>
-        <strong>{{ nome() }}!</strong>
-        @if (titulo) { <small>{{ titulo }}</small> }
-      </span>
-    </button>
+    @if (modo === 'titulo') {
+      <app-voltar class="so-seta"></app-voltar>
+      <h1>{{ titulo }}</h1>
+      <ng-content></ng-content>
+    } @else {
+      @if (modo === 'marca') {
+        <button class="marca" type="button" (click)="inicio()" aria-label="Ir para o início">
+          <app-logo></app-logo>
+        </button>
+        <span class="assunto">{{ titulo }}</span>
+      } @else {
+        <button class="pessoa" type="button" (click)="perfil()" aria-label="Abrir meu perfil">
+          <ng-container *ngTemplateOutlet="foto"></ng-container>
+          <span class="ola">
+            <span>{{ saudacao() }},</span>
+            <strong>{{ nome() }}!</strong>
+            @if (titulo) { <small>{{ titulo }}</small> }
+          </span>
+        </button>
+      }
 
-    <button class="sino" type="button" (click)="aberto.set(true)"
-      [attr.aria-label]="'Notificações: ' + atividades.naoLidas() + ' não lidas'">
-      <app-icone nome="sino"></app-icone>
-      @if (atividades.naoLidas()) { <b>{{ atividades.naoLidas() }}</b> }
-    </button>
+      <button class="sino" type="button" (click)="aberto.set(true)"
+        [attr.aria-label]="'Notificações: ' + atividades.naoLidas() + ' não lidas'">
+        <app-icone nome="sino"></app-icone>
+        @if (atividades.naoLidas()) { <b>{{ atividades.naoLidas() }}</b> }
+      </button>
+
+      @if (modo === 'marca') {
+        <button class="pessoa" type="button" (click)="perfil()" aria-label="Abrir meu perfil">
+          <ng-container *ngTemplateOutlet="foto"></ng-container>
+        </button>
+      }
+    }
   </div>
 </header>
+
+<ng-template #foto>
+  <span class="foto">
+    @if (usuarios.avatar(); as avatar) {
+      <app-avatar [config]="avatar"></app-avatar>
+    } @else {
+      <app-icone nome="pessoa"></app-icone>
+    }
+  </span>
+</ng-template>
 
 @if (aberto()) {
   <div class="ij-fundo" (click)="aberto.set(false)"></div>

@@ -7,7 +7,10 @@ import { ALTURA, LARGURA, montarPaginas, paginaEmSvg } from '../../curriculo-pdf
 import { Base, CORES, Campo, Ficha, LISTAS, Lista, PESSOAIS, Selecao } from '../../curriculo-pdf/modelo';
 import { CurriculoService, reduzirImagem } from '../../services/curriculo.service';
 
-type Etapa = 'pessoais' | Lista | 'montar';
+type Etapa = 'menu' | 'pessoais' | Lista | 'montar';
+
+const HABILIDADES = ['Comunicação', 'Trabalho em equipe', 'Proatividade', 'Criatividade', 'Inglês',
+  'Informática básica', 'Resolução de problemas', 'Organização'];
 
 // Começam desmarcados: raramente precisam aparecer no currículo
 const RESERVADOS = ['nomeMae', 'nomePai', 'nascimento', 'estadoCivil', 'genero', 'naturalidade', 'nacionalidade',
@@ -27,20 +30,21 @@ export class CurriculoPage {
 
   @ViewChild(IonContent) private conteudo?: IonContent;
 
-  readonly etapas: { id: Etapa; nome: string }[] = [
-    { id: 'pessoais', nome: '1. Dados pessoais' },
-    { id: 'escolaridade', nome: '2. Escolaridade' },
-    { id: 'experiencias', nome: '3. Experiências' },
-    { id: 'cursos', nome: '4. Cursos' },
-    { id: 'montar', nome: '5. Gerar PDF' }
+  readonly etapas: { id: Exclude<Etapa, 'menu'>; nome: string; detalhe: string; icone: string }[] = [
+    { id: 'pessoais', nome: 'Dados pessoais', detalhe: 'Nome, contato, endereço...', icone: 'pessoa' },
+    { id: 'escolaridade', nome: 'Escolaridade', detalhe: 'Ensino médio, técnico, faculdade...', icone: 'curso' },
+    { id: 'experiencias', nome: 'Experiências', detalhe: 'Trabalhos anteriores, estágios...', icone: 'maleta' },
+    { id: 'cursos', nome: 'Cursos e Certificações', detalhe: 'Cursos complementares, certificados', icone: 'certificado' },
+    { id: 'montar', nome: 'Gerar currículo', detalhe: '', icone: 'documento' }
   ];
+  readonly habilidades = HABILIDADES;
   readonly grupos = PESSOAIS;
   readonly listas = LISTAS;
   readonly chaves: Lista[] = ['escolaridade', 'experiencias', 'cursos'];
   readonly cores = CORES;
   readonly proporcao = `${LARGURA} / ${ALTURA}`;
 
-  readonly etapa = signal<Etapa>('pessoais');
+  readonly etapa = signal<Etapa>('menu');
   readonly aberto = signal('');
   readonly avisoCep = signal('');
   readonly avisoFoto = signal('');
@@ -86,6 +90,30 @@ export class CurriculoPage {
     this.aviso.set('');
     this.gerado.set(null);
     this.conteudo?.scrollToTop(0);
+  }
+
+  quantidade(id: Etapa): string {
+    if (id === 'menu' || id === 'montar' || id === 'pessoais') {
+      return '';
+    }
+    const total = this.documentos.base()[id].length;
+    return total ? ` · ${total} salvo(s)` : '';
+  }
+
+  private listaDeHabilidades(): string[] {
+    return (this.documentos.base().pessoais['habilidades'] ?? '').split(',').map(h => h.trim()).filter(Boolean);
+  }
+
+  tem(habilidade: string): boolean {
+    return this.listaDeHabilidades().some(h => h.toLowerCase() === habilidade.toLowerCase());
+  }
+
+  trocarHabilidade(habilidade: string): void {
+    const atuais = this.listaDeHabilidades();
+    const novas = this.tem(habilidade)
+      ? atuais.filter(h => h.toLowerCase() !== habilidade.toLowerCase())
+      : [...atuais, habilidade];
+    this.mudar('habilidades', novas.join(', '));
   }
 
   seguinte(): void {

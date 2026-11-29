@@ -52,17 +52,17 @@
 
   border-radius: 18px;
 
-  background: linear-gradient(145deg, #746cff, #4434e9);
+  background: #746cff;
   color: #ffffff;
 
   box-shadow: var(--sombra-destaque);
   font-size: 22px;
 }
 
-.selo.aprendiz, .selo.pessoas { background: linear-gradient(145deg, #0e9f8a, #0a6f62); }
-.selo.efetivo, .selo.analise { background: linear-gradient(145deg, #2f7fe8, #1d55ad); }
-.selo.criatividade { background: linear-gradient(145deg, #d6519a, #9d2f6f); }
-.selo.carreira, .selo.outros { background: linear-gradient(145deg, #c9701b, #8f4b0c); }
+.selo.aprendiz, .selo.pessoas { background: #0e9f8a; }
+.selo.efetivo, .selo.analise { background: #2f7fe8; }
+.selo.criatividade { background: #d6519a; }
+.selo.carreira, .selo.outros { background: #c9701b; }
 
 button {
   font-family: inherit;

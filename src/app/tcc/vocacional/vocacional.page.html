@@ -1,10 +1,5 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <app-voltar></app-voltar>
-    </ion-buttons>
-    <ion-title>Teste Vocacional</ion-title>
-  </ion-toolbar>
+  <app-topo modo="marca" titulo="Teste vocacional" [voltar]="true"></app-topo>
 </ion-header>
 
 <ion-content>
@@ -17,7 +12,7 @@
           <h1>Descubra seu caminho</h1>
           <p>Escolha um teste, responda com sinceridade e receba uma área profissional com cursos e vagas.</p>
         </div>
-        <img src="assets/lume/trabalhando.png" alt="Lume, o mascote do Impulso Jovem">
+        <img src="assets/lumi/trabalhando.png" alt="Lumi, o mascote do Impulso Jovem">
       </section>
 
       <h2>Testes gratuitos</h2>
@@ -38,7 +33,7 @@
         }
       </div>
 
-      <h2>Testes Premium</h2>
+      <h2>Testes Premium, mais precisos</h2>
       <div class="ij-grade">
         @for (t of pagos; track t.id) {
           <article class="ij-card teste premium" [style.--cor]="cores[$index + 4]">
@@ -99,7 +94,7 @@
           <p>{{ melhor.descricao }}</p>
           <p><b>Área compatível:</b> {{ areas[melhor.area] }}</p>
         </div>
-        <img src="assets/lume/feliz.png" alt="">
+        <img src="assets/lumi/feliz.png" alt="">
       </section>
 
       @if (aviso()) { <p class="ij-alerta" role="alert">{{ aviso() }}</p> }

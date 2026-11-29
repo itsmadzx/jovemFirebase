@@ -1,163 +1,236 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar>
-
-    <ion-buttons slot="start">
-      <app-voltar></app-voltar>
-    </ion-buttons>
-
-    <ion-title>Meu Perfil</ion-title>
-
-    <ion-buttons slot="end">
-      <ion-button routerLink="/config" aria-label="Abrir configurações">
-        <app-icone nome="ajustes" slot="icon-only"></app-icone>
-      </ion-button>
-    </ion-buttons>
-
-  </ion-toolbar>
+  <app-topo modo="titulo" titulo="Meu perfil">
+    <button type="button" class="engrenagem" (click)="configuracoes.set(true)" aria-label="Configurações da conta">
+      <app-icone nome="ajustes"></app-icone>
+    </button>
+  </app-topo>
 </ion-header>
-
 
 <ion-content>
 
-  <!-- CABEÇALHO DO PERFIL -->
   <div class="profile-header">
-
-    <div class="avatar">
-      <app-icone nome="pessoa"></app-icone>
+    <div class="avatar-wrap">
+      <div class="avatar">
+        @if (avatar) {
+          <app-avatar [config]="avatar"></app-avatar>
+        } @else {
+          <app-icone nome="pessoa"></app-icone>
+        }
+      </div>
+      <button type="button" class="avatar-edit" (click)="ir('/editar-avatar')" aria-label="Editar avatar">
+        <app-icone nome="lapis"></app-icone>
+      </button>
     </div>
 
     <h1>{{ nome || 'Seu nome' }}</h1>
     <p>{{ email }}</p>
+    @if (premium.ativo()) {
+      <span class="selo"><app-icone nome="estrela"></app-icone> Premium</span>
+    }
 
-    <ion-button fill="outline" size="small" class="edit-button" routerLink="/dados-pessoais">
-      Editar perfil
-    </ion-button>
-
+    <div class="profile-actions">
+      <button type="button" class="ij-botao" (click)="ir('/dados-pessoais')">
+        <app-icone nome="lapis"></app-icone> Editar perfil
+      </button>
+      <button type="button" class="ij-botao leve" (click)="ir('/editar-avatar')">
+        <app-icone nome="sorrir"></app-icone> Editar avatar
+      </button>
+    </div>
   </div>
 
-  <!-- espacinho -->
-  <section class="section">
+  <div class="ij-tela">
 
     <h2>Meu espaço</h2>
 
-    <div class="quick-actions">
-
-      <!-- curriculo -->
-      <ion-card class="quick-card" routerLink="/curriculo">
-
-        <div class="quick-card-inner">
-
-          <div class="quick-icon">
-            <ion-icon name="document-text-outline"></ion-icon>
-          </div>
-
-          <div class="quick-content">
-            <h3>Currículo</h3>
-            <p>Gerencie seu currículo</p>
-          </div>
-
-          <ion-icon
-            name="chevron-forward-outline"
-            class="arrow">
-          </ion-icon>
-
-        </div>
-
-      </ion-card>
-
-
-      <!-- certificados -->
-      <ion-card class="quick-card">
-
-        <div class="quick-card-inner">
-
-          <div class="quick-icon">
-            <ion-icon name="ribbon-outline"></ion-icon>
-          </div>
-
-          <div class="quick-content">
-            <h3>Certificados</h3>
-            <p>Veja seus certificados</p>
-          </div>
-
-          <ion-icon
-            name="chevron-forward-outline"
-            class="arrow">
-          </ion-icon>
-
-        </div>
-      </ion-card>
+    <div class="ij-grade">
+      <button type="button" class="ij-item" (click)="ir('/curriculo')">
+        <app-icone nome="documento"></app-icone>
+        <span><strong>Criar currículo</strong><small>Preencha seus dados e gere o PDF</small></span>
+        <app-icone nome="seta"></app-icone>
+      </button>
+      <button type="button" class="ij-item" (click)="ir('/vocacional')">
+        <app-icone nome="bussola"></app-icone>
+        <span><strong>Testes vocacionais</strong><small>Descubra áreas que combinam com você</small></span>
+        <app-icone nome="seta"></app-icone>
+      </button>
+      <button type="button" class="ij-item" (click)="ir('/premium')">
+        <app-icone nome="estrela"></app-icone>
+        <span><strong>Impulso Premium</strong><small>{{ premium.ativo() ? 'Plano ativo' : 'Conheça os benefícios' }}</small></span>
+        <app-icone nome="seta"></app-icone>
+      </button>
     </div>
-  </section>
 
+    @if (documentos.erro()) {
+      <p class="ij-alerta" role="alert">{{ documentos.erro() }}</p>
+    }
 
+    <h2>Meus currículos</h2>
+    @for (c of documentos.lista(); track c.id) {
+      <article class="ij-card arquivo">
+        <app-icone nome="documento"></app-icone>
+        <div class="dados">
+          <strong>{{ c.selecao.titulo }}</strong>
+          <small>PDF criado em {{ c.criadoEm | date:'dd/MM/yyyy HH:mm' }}</small>
+        </div>
+        <div class="ij-linha">
+          <button type="button" class="ij-botao leve" (click)="ver(c)"><app-icone nome="olho"></app-icone> Visualizar</button>
+          <button type="button" class="ij-botao" (click)="documentos.baixar(c)"><app-icone nome="baixar"></app-icone> Baixar</button>
+          <button type="button" class="ij-botao perigo" (click)="excluir(c)" [attr.aria-label]="'Excluir ' + c.selecao.titulo">
+            <app-icone nome="lixeira"></app-icone>
+          </button>
+        </div>
+      </article>
+    } @empty {
+      <div class="ij-card vazio">
+        <p>Os currículos que você gerar em PDF aparecem aqui.</p>
+        <button type="button" class="ij-botao" (click)="ir('/curriculo')"><app-icone nome="mais"></app-icone> Criar currículo</button>
+      </div>
+    }
 
-  <section class="section interests">
+    <div class="ij-linha entre titulo">
+      <h2>Meus certificados</h2>
+      <button type="button" class="ij-botao" (click)="abrirNovo()"><app-icone nome="mais"></app-icone> Adicionar</button>
+    </div>
+
+    @if (concluidos().length) {
+      <div class="ij-bloco">
+        <p>Cursos concluídos sem certificado guardado:</p>
+        <div class="ij-chips">
+          @for (f of concluidos(); track f.item.id) {
+            <button type="button" (click)="abrirNovo(f.item.titulo, f.item.organizacao)">+ {{ f.item.titulo }}</button>
+          }
+        </div>
+      </div>
+    }
+
+    @for (c of documentos.certificados(); track c.id) {
+      <article class="ij-card arquivo">
+        <app-icone nome="certificado"></app-icone>
+        <div class="dados">
+          <strong>{{ c.nome }}</strong>
+          <small>{{ c.instituicao }}{{ c.conclusao ? ' · concluído em ' + (c.conclusao | date:'MM/yyyy') : '' }}{{ c.horas ? ' · ' + c.horas + ' h' : '' }}</small>
+        </div>
+        <div class="ij-linha">
+          @if (c.arquivo) {
+            <button type="button" class="ij-botao leve" (click)="vendo.set(c)"><app-icone nome="olho"></app-icone> Visualizar</button>
+            <button type="button" class="ij-botao" (click)="baixarCertificado(c)"><app-icone nome="baixar"></app-icone> Baixar</button>
+          }
+          <button type="button" class="ij-botao perigo" (click)="excluirCertificado(c)" [attr.aria-label]="'Excluir ' + c.nome">
+            <app-icone nome="lixeira"></app-icone>
+          </button>
+        </div>
+      </article>
+    } @empty {
+      <div class="ij-card vazio">
+        <p>Guarde aqui os certificados dos cursos que você concluir (imagem ou PDF).</p>
+      </div>
+    }
 
     <h2>Meus interesses</h2>
 
-    <ion-segment
-      [(ngModel)]="selectedTab"
-      (ionChange)="status = ''"
-      mode="md">
+    <div class="ij-chips">
+      <button type="button" [class.ativo]="selectedTab === 'cursos'" (click)="selectedTab = 'cursos'; status = ''">Cursos</button>
+      <button type="button" [class.ativo]="selectedTab === 'vagas'" (click)="selectedTab = 'vagas'; status = ''">Vagas</button>
+    </div>
 
-      <ion-segment-button value="cursos">
-        <ion-label>
-          <app-icone nome="curso"></app-icone>
-          Cursos
-        </ion-label>
-      </ion-segment-button>
-
-      <ion-segment-button value="vagas">
-        <ion-label>
-          <app-icone nome="maleta"></app-icone>
-          Vagas
-        </ion-label>
-      </ion-segment-button>
-
-    </ion-segment>
-
-
-    <div class="resumo-favoritos">
-      <button type="button" [class.ativo]="!status" (click)="status = ''">
-        Todos <b>{{ doTipo().length }}</b>
-      </button>
+    <div class="ij-chips">
+      <button type="button" [class.ativo]="!status" (click)="status = ''">Todos ({{ doTipo().length }})</button>
       @for (opcao of situacoes; track opcao) {
         <button type="button" [class.ativo]="status === opcao" (click)="status = opcao">
-          {{ nomes[tipo()][opcao] }} <b>{{ contar(opcao) }}</b>
+          {{ nomes[tipo()][opcao] }} ({{ contar(opcao) }})
         </button>
       }
     </div>
 
     @if (favoritos.erro()) {
-      <p class="erro-favoritos" role="alert">{{ favoritos.erro() }}</p>
+      <p class="ij-alerta" role="alert">{{ favoritos.erro() }}</p>
     }
 
-    <div class="grade-favoritos">
+    <div class="ij-grade">
       @for (favorito of visiveis(); track favorito.item.id) {
         <app-cartao [item]="favorito.item" [ordem]="$index" (abrir)="aberto = $event"></app-cartao>
       }
     </div>
 
     @if (!visiveis().length) {
-      <div class="empty-state">
-
-        <div class="empty-icon">
-          <app-icone nome="coracao"></app-icone>
-        </div>
-
+      <div class="ij-card vazio">
         <h3>{{ doTipo().length ? 'Nada nesta situação' : 'Nenhum favorito em ' + selectedTab }}</h3>
-
         <p>Toque no coração de um curso ou de uma vaga para salvar aqui.</p>
-
-        <ion-button [routerLink]="'/' + selectedTab" fill="solid">
-          Explorar {{ selectedTab }}
-        </ion-button>
-
+        <button type="button" class="ij-botao" (click)="ir('/' + selectedTab)">Explorar {{ selectedTab }}</button>
       </div>
     }
-  </section>
+
+  </div>
+
+  <app-rodape></app-rodape>
 
 </ion-content>
 
 <app-detalhe [item]="aberto" (fechar)="aberto = null"></app-detalhe>
+
+@if (configuracoes()) {
+  <app-configuracoes (fechar)="fecharConfiguracoes()"></app-configuracoes>
+}
+
+@if (previa(); as p) {
+  <div class="ij-fundo" (click)="previa.set(null)"></div>
+  <div class="ij-modal janela" role="dialog" aria-modal="true" [attr.aria-label]="p.curriculo.selecao.titulo">
+    <div class="ij-linha entre">
+      <h3>{{ p.curriculo.selecao.titulo }}</h3>
+      <div class="ij-linha">
+        <button type="button" class="ij-botao" (click)="documentos.baixar(p.curriculo)"><app-icone nome="baixar"></app-icone> Baixar PDF</button>
+        <button type="button" class="ij-botao leve" (click)="previa.set(null)" aria-label="Fechar"><app-icone nome="fechar"></app-icone></button>
+      </div>
+    </div>
+    @for (pagina of p.paginas; track $index) {
+      <div class="folha" [style.aspect-ratio]="proporcao" [innerHTML]="pagina"></div>
+    }
+  </div>
+}
+
+@if (vendo(); as c) {
+  <div class="ij-fundo" (click)="vendo.set(null)"></div>
+  <div class="ij-modal janela" role="dialog" aria-modal="true" [attr.aria-label]="c.nome">
+    <div class="ij-linha entre">
+      <h3>{{ c.nome }}</h3>
+      <button type="button" class="ij-botao leve" (click)="vendo.set(null)" aria-label="Fechar"><app-icone nome="fechar"></app-icone></button>
+    </div>
+    @if (ehImagem(c)) {
+      <img class="certificado" [src]="c.arquivo" [alt]="'Certificado de ' + c.nome">
+    } @else {
+      <p>Este certificado é um PDF. Baixe o arquivo para abrir no seu aparelho.</p>
+    }
+    <button type="button" class="ij-botao largo" (click)="baixarCertificado(c)"><app-icone nome="baixar"></app-icone> Baixar</button>
+  </div>
+}
+
+@if (novo()) {
+  <div class="ij-fundo" (click)="novo.set(false)"></div>
+  <div class="ij-modal janela" role="dialog" aria-modal="true" aria-label="Novo certificado">
+    <div class="ij-linha entre">
+      <h3>Novo certificado</h3>
+      <button type="button" class="ij-botao leve" (click)="novo.set(false)" aria-label="Fechar"><app-icone nome="fechar"></app-icone></button>
+    </div>
+    <form (submit)="$event.preventDefault(); salvarCertificado()">
+      <label class="ij-campo">Nome do curso
+        <input name="nome" [(ngModel)]="certificado.nome" maxlength="120">
+      </label>
+      <label class="ij-campo">Instituição
+        <input name="instituicao" [(ngModel)]="certificado.instituicao" maxlength="120">
+      </label>
+      <div class="ij-form">
+        <label class="ij-campo">Conclusão
+          <input type="month" name="conclusao" [(ngModel)]="certificado.conclusao">
+        </label>
+        <label class="ij-campo">Carga horária
+          <input name="horas" inputmode="numeric" [(ngModel)]="certificado.horas" maxlength="5">
+        </label>
+      </div>
+      <label class="ij-campo">Arquivo (imagem ou PDF de até 700 KB)
+        <input type="file" accept="image/*,application/pdf" (change)="anexar($event)">
+      </label>
+      @if (aviso()) { <p class="ij-alerta" role="alert">{{ aviso() }}</p> }
+      <button type="submit" class="ij-botao largo" [disabled]="ocupado()">{{ ocupado() ? 'Guardando...' : 'Guardar certificado' }}</button>
+    </form>
+  </div>
+}

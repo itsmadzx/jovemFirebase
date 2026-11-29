@@ -1,6 +1,33 @@
 <svg viewBox="0 0 24 24" [attr.fill]="cheio ? 'currentColor' : 'none'" stroke="currentColor"
   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 @switch (nome) {
+  @case ('lapis') { <svg:g><svg:path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg:g> }
+  @case ('sortear') { <svg:g><svg:path d="M3 7h4c5 0 5 10 10 10h4M3 17h4c5 0 5-10 10-10h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg:g> }
+  @case ('sorrir') { <svg:g><svg:path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM8 14q4 4 8 0M9 9v.500M15 9v.500"/></svg:g> }
+  @case ('documento') { <svg:g><svg:path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></svg:g> }
+  @case ('certificado') { <svg:g><svg:path d="M12 3a6 6 0 1 0 0 12a6 6 0 0 0 0-12zM8.500 14L7 21l5-3l5 3l-1.500-7"/></svg:g> }
+  @case ('sair') { <svg:g><svg:path d="M10 4H5v16h5M14 8l5 4l-5 4M19 12H9"/></svg:g> }
+  @case ('seta') { <svg:g><svg:path d="M9 5l7 7l-7 7"/></svg:g> }
+  @case ('casa') { <svg:g><svg:path d="M2.500 11.500L12 3l9.500 8.500M5 10v11h5v-6h4v6h5V10M16 6.500V4h3v5"/></svg:g> }
+  @case ('aluno') { <svg:g><svg:path d="M3 6.500L12 3l9 3.500-9 3.500zM7.500 8.500V12a4.500 4.500 0 0 0 9 0V8.500M4.500 21c0-3.500 3-5 7.500-5s7.500 1.500 7.500 5zM12 16v3M20 7.500v4"/></svg:g> }
+  @case ('balao') { <svg:g><svg:path d="M12 4c5 0 9 3.200 9 7.500S17 19 12 19q-1.500 0-3-.400L4 21l1.300-4.200Q3 14.700 3 11.500C3 7.200 7 4 12 4zM8 11.500v.100M12 11.500v.100M16 11.500v.100"/></svg:g> }
+  @case ('foguete') { <svg:g><svg:path d="M12 2c4 3 5 8 3.500 14h-7C7 10 8 5 12 2zM8.500 12L5 15v5l4-3M15.500 12L19 15v5l-4-3M12 8a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zM12 19v3"/></svg:g> }
+  @case ('paleta') { <svg:g><svg:path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1.500-2.500-.500-1.200.300-2.500 1.800-2.500H18a3 3 0 0 0 3-3C21 7 17 3 12 3zM7.500 12v.100M9 8v.100M14 7v.100M17.500 10v.100"/></svg:g> }
+  @case ('acessivel') { <svg:g><svg:path d="M10 3a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zM10 8v6h6l2 5 2-1M10 11h5M7.500 12a5 5 0 1 0 7 6"/></svg:g> }
+  @case ('escudo') { <svg:g><svg:path d="M12 3l8 3v6c0 5-3.500 7.800-8 9-4.500-1.200-8-4-8-9V6z"/></svg:g> }
+  @case ('ajuda') { <svg:g><svg:path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300q-1 .500-1 1.700M12 17v.100"/></svg:g> }
+  @case ('chat') { <svg:g><svg:path d="M4 5h16v11H10l-6 5zM8 10.500h8"/></svg:g> }
+  @case ('email') { <svg:g><svg:path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg:g> }
+  @case ('cadeado') { <svg:g><svg:path d="M6 11h12v10H6zM9 11V8a3 3 0 0 1 6 0v3M12 15v2"/></svg:g> }
+  @case ('mais') { <svg:g><svg:path d="M12 5v14M5 12h14"/></svg:g> }
+  @case ('lixeira') { <svg:g><svg:path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg:g> }
+  @case ('olho') { <svg:g><svg:path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg:g> }
+  @case ('baixar') { <svg:g><svg:path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg:g> }
+  @case ('enviar') { <svg:g><svg:path d="M3 11l18-8-7 18-3-7z"/></svg:g> }
+  @case ('estrela') { <svg:g><svg:path d="M12 3l2.800 5.800 6.200.900-4.500 4.400 1.100 6.300L12 17.400l-5.600 3 1.100-6.300L3 9.700l6.200-.9z"/></svg:g> }
+  @case ('check') { <svg:g><svg:path d="M5 13l4 4L19 7"/></svg:g> }
+  @case ('video') { <svg:g><svg:path d="M3 7h12v10H3zM15 11l6-4v10l-6-4"/></svg:g> }
+  @case ('bussola') { <svg:g><svg:path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM15.500 8.500l-2 5-5 2 2-5z"/></svg:g> }
   @case ('voltar') { <svg:g><svg:path d="M19 12H5M11 6l-6 6 6 6"/></svg:g> }
   @case ('coracao') { <svg:g><svg:path d="M12 20s-8-4.8-8-11a4.500 4.500 0 0 1 8-2.800A4.500 4.500 0 0 1 20 9c0 6.200-8 11-8 11z"/></svg:g> }
   @case ('busca') { <svg:g><svg:circle cx="11" cy="11" r="7"/><svg:path d="M20 20l-4-4"/></svg:g> }

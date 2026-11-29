@@ -1,0 +1,182 @@
+<ion-header class="ion-no-border">
+  <app-topo modo="titulo" titulo="Meu avatar"></app-topo>
+</ion-header>
+
+
+<ion-content>
+
+  <!-- PRÉVIA -->
+  <div class="preview">
+
+    <div class="preview-avatar">
+      <app-avatar [config]="avatar"></app-avatar>
+    </div>
+
+    <button type="button" class="sorteio" (click)="sortear()">
+      <app-icone nome="sortear"></app-icone>
+      Surpreenda-me
+    </button>
+
+  </div>
+
+  <!-- ABAS -->
+  <div class="abas">
+    <button type="button" [class.ativa]="aba === 'prontos'" (click)="aba = 'prontos'">Prontos</button>
+    <button type="button" [class.ativa]="aba === 'criar'" (click)="aba = 'criar'">
+      @if (!premium.ativo()) { <app-icone nome="cadeado"></app-icone> }
+      Criar o meu
+    </button>
+  </div>
+
+
+  <!-- AVATARES PRONTOS -->
+  @if (aba === 'prontos') {
+
+    <div class="grade">
+
+      @for (pronto of prontos; track pronto.nome) {
+
+        <button
+          type="button"
+          class="pronto"
+          [class.ativo]="selecionado(pronto)"
+          [attr.aria-pressed]="selecionado(pronto)"
+          [attr.aria-label]="'Escolher o avatar ' + pronto.nome"
+          (click)="escolherPronto(pronto)">
+
+          <span class="pronto-avatar">
+            <app-avatar [config]="pronto.config"></app-avatar>
+          </span>
+
+          <span class="pronto-nome">{{ pronto.nome }}</span>
+
+        </button>
+
+      }
+
+    </div>
+
+  }
+
+
+  <!-- CRIAR O MEU -->
+  @if (aba === 'criar' && !premium.ativo()) {
+
+    <div class="bloqueio ij-card">
+      <img src="assets/lumi/piscando.png" alt="Lumi">
+      <h3>Personalização é Premium</h3>
+      <p>Escolha cabelo, roupas, cores e estilo para deixar o avatar do seu jeito.</p>
+      <button type="button" class="ij-botao" (click)="abrirPremium()">Conhecer o Premium</button>
+    </div>
+
+  }
+
+  @if (aba === 'criar' && premium.ativo()) {
+
+    <section class="grupo">
+      <h2>Tom de pele</h2>
+      <div class="cores">
+        @for (opcao of peles; track opcao.id) {
+          <button type="button" class="cor" [class.ativo]="avatar.pele === opcao.id"
+            [style.background]="opcao.cor" [attr.aria-label]="opcao.nome"
+            [attr.aria-pressed]="avatar.pele === opcao.id" (click)="definir('pele', opcao.id)"></button>
+        }
+      </div>
+    </section>
+
+    <section class="grupo">
+      <h2>Cabelo</h2>
+      <div class="chips">
+        @for (opcao of cabelos; track opcao.id) {
+          <button type="button" class="chip" [class.ativo]="avatar.cabelo === opcao.id"
+            [attr.aria-pressed]="avatar.cabelo === opcao.id" (click)="definir('cabelo', opcao.id)">
+            {{ opcao.nome }}
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (avatar.cabelo !== 'careca') {
+      <section class="grupo">
+        <h2>Cor do cabelo</h2>
+        <div class="cores">
+          @for (opcao of coresCabelo; track opcao.id) {
+            <button type="button" class="cor" [class.ativo]="avatar.corCabelo === opcao.id"
+              [style.background]="opcao.cor" [attr.aria-label]="opcao.nome"
+              [attr.aria-pressed]="avatar.corCabelo === opcao.id" (click)="definir('corCabelo', opcao.id)"></button>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="grupo">
+      <h2>Olhos</h2>
+      <div class="cores">
+        @for (opcao of olhos; track opcao.id) {
+          <button type="button" class="cor" [class.ativo]="avatar.olhos === opcao.id"
+            [style.background]="opcao.cor" [attr.aria-label]="opcao.nome"
+            [attr.aria-pressed]="avatar.olhos === opcao.id" (click)="definir('olhos', opcao.id)"></button>
+        }
+      </div>
+    </section>
+
+    <section class="grupo">
+      <h2>Expressão</h2>
+      <div class="chips">
+        @for (opcao of expressoes; track opcao.id) {
+          <button type="button" class="chip" [class.ativo]="avatar.expressao === opcao.id"
+            [attr.aria-pressed]="avatar.expressao === opcao.id" (click)="definir('expressao', opcao.id)">
+            {{ opcao.nome }}
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="grupo">
+      <h2>Roupa</h2>
+      <div class="chips">
+        @for (opcao of roupas; track opcao.id) {
+          <button type="button" class="chip" [class.ativo]="avatar.roupa === opcao.id"
+            [attr.aria-pressed]="avatar.roupa === opcao.id" (click)="definir('roupa', opcao.id)">
+            {{ opcao.nome }}
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="grupo">
+      <h2>Cor da roupa</h2>
+      <div class="cores">
+        @for (opcao of coresRoupa; track opcao.id) {
+          <button type="button" class="cor" [class.ativo]="avatar.corRoupa === opcao.id"
+            [style.background]="opcao.cor" [attr.aria-label]="opcao.nome"
+            [attr.aria-pressed]="avatar.corRoupa === opcao.id" (click)="definir('corRoupa', opcao.id)"></button>
+        }
+      </div>
+    </section>
+
+    <section class="grupo">
+      <h2>Acessório</h2>
+      <div class="chips">
+        @for (opcao of acessorios; track opcao.id) {
+          <button type="button" class="chip" [class.ativo]="avatar.acessorio === opcao.id"
+            [attr.aria-pressed]="avatar.acessorio === opcao.id" (click)="definir('acessorio', opcao.id)">
+            {{ opcao.nome }}
+          </button>
+        }
+      </div>
+    </section>
+
+  }
+
+</ion-content>
+
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <p class="estado" aria-live="polite">
+      {{ usuarioService.avisoAvatar() || 'Cada escolha já vira a sua foto.' }}
+    </p>
+    <button type="button" class="ij-botao largo salvar" (click)="concluir()">Concluir</button>
+  </ion-toolbar>
+</ion-footer>

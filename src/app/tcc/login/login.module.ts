@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 
 import { IonicModule } from '@ionic/angular/lazy';
 
+import { CompartilhadoModule } from '../../compartilhado/compartilhado.module';
 import { LoginPageRoutingModule } from './login-routing.module';
 
 import { LoginPage } from './login.page';
@@ -13,6 +14,7 @@ import { LoginPage } from './login.page';
     CommonModule,
     FormsModule,
     IonicModule,
+    CompartilhadoModule,
     LoginPageRoutingModule
   ],
   declarations: [LoginPage]

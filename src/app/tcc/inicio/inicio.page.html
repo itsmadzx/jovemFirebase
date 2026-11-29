@@ -1,466 +1,84 @@
-<ion-content [fullscreen]="true">
+<ion-content>
 
-  <!-- CABEÇALHO -->
-  <section class="header">
+  <app-topo [folga]="true"></app-topo>
 
-    <div class="header-user">
+  <div class="ij-tela">
 
-      <!-- FOTO DE PERFIL -->
-      <button
-        class="profile-button"
-        type="button"
-        routerLink="/perfil">
+    <form class="pesquisa" role="search" (submit)="$event.preventDefault(); busca().trim() && procurar('/vagas')">
+      <app-icone nome="busca"></app-icone>
+      <input type="search" name="busca" placeholder="O que você está procurando?" aria-label="Pesquisar cursos e vagas"
+        [value]="busca()" (input)="busca.set($any($event.target).value)">
+    </form>
 
-        <div class="profile-photo">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <circle cx="12" cy="8" r="4.5"/>
-            <path d="M3.5 21c0-4.7 3.8-7 8.5-7s8.5 2.3 8.5 7z"/>
-          </svg>
-        </div>
-
-        <div class="welcome">
-          <span>Bem-vindo(a),</span>
-          <strong>{{ nomeUsuario || 'Usuário' }}!</strong>
-        </div>
-
-      </button>
-
-      <!-- NOTIFICAÇÕES -->
-      <button
-        class="notification-button"
-        type="button"
-        [attr.aria-label]="'Notificações: ' + atividades.naoLidas() + ' não lidas'"
-        (click)="abrirNotificacoes()">
-
-        <app-icone nome="sino"></app-icone>
-
-        @if (atividades.naoLidas()) {
-          <span class="contador">{{ atividades.naoLidas() }}</span>
+    @if (busca().trim()) {
+      <div class="ij-linha">
+        <button type="button" class="ij-botao" (click)="procurar('/vagas')">Buscar vagas</button>
+        <button type="button" class="ij-botao leve" (click)="procurar('/cursos')">Buscar cursos</button>
+      </div>
+      <h2>Resultados rápidos</h2>
+      <div class="ij-grade">
+        @for (item of achados(); track item.id) {
+          <app-cartao [item]="item" [ordem]="$index" (abrir)="aberto.set($event)"></app-cartao>
         }
+      </div>
+      @if (!achados().length) {
+        <p>Nada por aqui ainda. Use um dos botões acima para procurar.</p>
+      }
+    }
 
-      </button>
+    <nav class="atalhos" aria-label="Atalhos">
+      @for (atalho of atalhos; track atalho.rota) {
+        <button type="button" (click)="ir(atalho.rota)">
+          <span><app-icone [nome]="atalho.icone"></app-icone></span>
+          <strong>{{ atalho.nome }}</strong>
+        </button>
+      }
+    </nav>
 
+    <section class="banner">
+      <div>
+        <h1>{{ slides[slide()].titulo }}</h1>
+        <p>{{ slides[slide()].descricao }}</p>
+        <button type="button" class="ij-botao" (click)="ir(slides[slide()].rota)">
+          {{ slides[slide()].botao }} <app-icone nome="seta"></app-icone>
+        </button>
+      </div>
+      <img [src]="'assets/lumi/' + slides[slide()].imagem + '.png'" alt="Lumi, o mascote do Impulso Jovem">
+      <div class="pontos">
+        @for (s of slides; track s.rota) {
+          <button type="button" [class.ativo]="slide() === $index" [attr.aria-label]="'Destaque ' + ($index + 1)"
+            (click)="irParaSlide($index)"></button>
+        }
+      </div>
+    </section>
+
+    <div class="ij-linha entre">
+      <h2>Cursos recomendados</h2>
+      <button type="button" class="ij-botao leve" (click)="ir('/cursos')">Ver mais</button>
+    </div>
+    <div class="ij-grade">
+      @for (curso of cursos; track curso.id) {
+        <app-cartao [item]="curso" [ordem]="$index" (abrir)="aberto.set($event)"></app-cartao>
+      }
     </div>
 
-  </section>
-
-  <!-- PESQUISA -->
-  <div class="search-box">
-
-    <ion-icon name="search-outline"></ion-icon>
-
-    <input
-      type="text"
-      placeholder="O que você está procurando?"
-    />
+    <div class="ij-linha entre">
+      <h2>Vagas para você</h2>
+      <button type="button" class="ij-botao leve" (click)="ir('/vagas')">Ver mais</button>
+    </div>
+    <div class="ij-grade">
+      @for (vaga of recentes(); track vaga.id) {
+        <app-cartao [item]="vaga" [ordem]="$index" (abrir)="aberto.set($event)"></app-cartao>
+      }
+    </div>
+    @if (!recentes().length) {
+      <p>{{ vagas.carregando() ? 'Buscando vagas...' : 'Abra a tela Vagas para procurar oportunidades.' }}</p>
+    }
 
   </div>
 
-  <!-- ATALHOS -->
-  <section class="shortcuts">
-
-    <!-- CURSOS -->
-    <button
-      class="shortcut"
-      type="button"
-      routerLink="/cursos">
-
-      <div class="shortcut-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M2 9l10-5 10 5-10 5z"/>
-          <path d="M6 11.5V17c3.500 2.500 8.500 2.500 12 0v-5.500"/>
-          <path d="M22 9v6"/>
-        </svg>
-      </div>
-
-      <strong>
-        Cursos
-      </strong>
-
-    </button>
-
-    <!-- CURRÍCULO -->
-    <button
-      class="shortcut"
-      type="button"
-      routerLink="/curriculo">
-
-      <div class="shortcut-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 3h8l5 5v13H6z"/>
-          <path d="M14 3v5h5"/>
-          <path d="M9 13h7M9 17h7"/>
-        </svg>
-      </div>
-
-      <strong>
-        Assistente<br>
-        de Currículo
-      </strong>
-
-    </button>
-
-    <!-- PRIMEIRO EMPREGO -->
-    <button
-      class="shortcut"
-      type="button"
-      routerLink="/vagas">
-
-      <div class="shortcut-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="7" width="18" height="13" rx="2"/>
-          <path d="M9 7V4h6v3"/>
-          <path d="M3 12.500h18"/>
-        </svg>
-      </div>
-
-      <strong>
-        Primeiro<br>
-        Emprego
-      </strong>
-
-    </button>
-
-    <!-- TESTE VOCACIONAL -->
-    <button
-      class="shortcut"
-      type="button"
-      routerLink="/vocacional">
-
-      <div class="shortcut-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="7"/>
-          <circle cx="12" cy="12" r="2.500"/>
-          <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
-        </svg>
-      </div>
-
-      <strong>
-        Teste<br>
-        Vocacional
-      </strong>
-
-    </button>
-
-  </section>
-
-  <!--BANNER / CARROSSEL-->
-
-  <section class="banner">
-
-    <div class="banner-text">
-
-      <h1 [innerHTML]="slides[slideAtual].titulo"></h1>
-
-      <p>
-        {{ slides[slideAtual].descricao }}
-      </p>
-
-      <button type="button">
-        {{ slides[slideAtual].botao }}
-
-        <ion-icon name="arrow-forward-outline"></ion-icon>
-      </button>
-
-    </div>
-
-
-    <div class="banner-image">
-
-      <div class="fake-person">
-      </div>
-
-    </div>
-
-    <!-- BOLINHAS -->
-    <div class="dots">
-
-      @for (slide of slides; track $index) {
-
-        <button
-          type="button"
-          [class.active]="slideAtual === $index"
-          (click)="irParaSlide($index)">
-        </button>
-
-      }
-
-    </div>
-
-  </section>
-
-  <!--RECOMENDADOS-->
-
-  <section class="recommended">
-
-    <div class="recommended-header">
-
-      <h2>Recomendados para você</h2>
-
-      <button
-        class="see-more"
-        type="button"
-        routerLink="/cursos">
-
-        Ver mais
-
-        <ion-icon name="arrow-forward-outline"></ion-icon>
-
-      </button>
-
-    </div>
-
-    <!-- CURSOS -->
-
-    <div class="category-title">
-
-      <div class="category-icon">
-        <ion-icon name="school-outline"></ion-icon>
-      </div>
-
-      <h3>Cursos</h3>
-
-    </div>
-
-    <!-- CARD DO CURSO -->
-
-    <button
-      class="recommendation-card"
-      type="button"
-      (click)="abrirCurso1()">
-
-      <div class="company-logo">
-
-        Fundação<br>
-
-        <strong>Bradesco</strong>
-
-      </div>
-
-      <div class="course-info">
-
-        <h4>Fundamentos de IA no Azure</h4>
-
-        <div class="course-details">
-
-          <span>
-            <ion-icon name="time-outline"></ion-icon>
-            16h
-          </span>
-
-          <span>
-            <ion-icon name="ribbon-outline"></ion-icon>
-            Gratuito
-          </span>
-
-        </div>
-
-      </div>
-
-
-      <ion-icon
-        class="card-arrow"
-        name="chevron-forward-outline">
-      </ion-icon>
-
-    </button>
-
-    <br>
-
-    <!--VAGAS-->
-
-    <div class="category-title">
-
-      <div class="category-icon">
-        <ion-icon name="briefcase-outline"></ion-icon>
-      </div>
-
-      <h3>Vagas</h3>
-
-    </div>
-
-    <!-- CARD DA VAGA -->
-
-    <button
-      class="recommendation-card"
-      type="button"
-      (click)="abrirCIEE()">
-
-      <div class="company-logo vaga-logo">
-
-        <strong>ciee</strong>
-
-      </div>
-
-
-      <div class="course-info">
-
-        <h4>Jovem Aprendiz</h4>
-
-        <div class="course-details">
-
-          <span>
-            <ion-icon name="location-outline"></ion-icon>
-            São Paulo - SP
-          </span>
-
-          <span>
-            <ion-icon name="school-outline"></ion-icon>
-            Ensino médio
-          </span>
-
-        </div>
-
-      </div>
-
-
-      <ion-icon
-        class="card-arrow"
-        name="chevron-forward-outline">
-      </ion-icon>
-
-    </button>
-
-  </section>
-
-
-  <!--MENU INFERIOR-->
-
-  <nav class="bottom-menu">
-
-    <div class="bottom-item active">
-
-      <ion-icon name="home"></ion-icon>
-
-      <span>Início</span>
-
-    </div>
-
-
-    <div
-      class="bottom-item"
-      routerLink="/cursos">
-
-      <ion-icon name="school-outline"></ion-icon>
-
-      <span>Cursos</span>
-
-    </div>
-
-
-    <div
-      class="bottom-item"
-      routerLink="/vagas">
-
-      <ion-icon name="briefcase-outline"></ion-icon>
-
-      <span>Vagas</span>
-
-    </div>
-
-
-    <div
-      class="bottom-item"
-      routerLink="/chatbot">
-
-      <ion-icon name="chatbubble-outline"></ion-icon>
-
-      <span>Chat</span>
-
-    </div>
-
-
-    <div
-      class="bottom-item"
-      routerLink="/perfil">
-
-      <ion-icon name="person-outline"></ion-icon>
-
-      <span>Perfil</span>
-
-    </div>
-
-  </nav>
-
-  <!--PAINEL DE NOTIFICAÇÕES-->
-
-<div
-  class="notification-overlay"
-  [class.open]="notificacoesAberta"
-  (click)="fecharNotificacoes()">
-
-  <aside
-    class="notification-panel"
-    [class.open]="notificacoesAberta"
-    (click)="$event.stopPropagation()">
-
-    <!-- CABEÇALHO -->
-
-    <div class="notification-header">
-
-      <h2>Notificações</h2>
-
-      <button
-        type="button"
-        class="close-notifications"
-        (click)="fecharNotificacoes()">
-
-        <app-icone nome="fechar"></app-icone>
-
-      </button>
-
-    </div>
-
-
-    <!-- NOTIFICAÇÕES -->
-
-    <div class="notification-content">
-
-      <button class="voltar-notificacoes" type="button" (click)="fecharNotificacoes()">
-        <app-icone nome="voltar"></app-icone> Voltar
-      </button>
-
-      @if (atividades.naoLidas()) {
-        <button class="marcar-lidas" type="button" (click)="marcarTodas()">
-          Marcar todas como lidas
-        </button>
-      }
-
-      @if (atividades.erro()) {
-        <p role="alert">{{ atividades.erro() }}</p>
-      }
-
-      @for (item of atividades.lista(); track item.id) {
-        <button class="notification-item" type="button"
-          [class.nova]="!item.lida" (click)="abrirAtividade(item)">
-
-          <span class="notification-icon">
-            <app-icone [nome]="item.icone"></app-icone>
-          </span>
-
-          <span class="notification-text">
-            <strong>{{ item.titulo }}</strong>
-            <span class="mensagem">{{ item.texto }}</span>
-            <span class="quando">{{ quando(item.criadoEm) }}{{ item.lida ? '' : ' · nova' }}</span>
-          </span>
-
-        </button>
-      } @empty {
-        <div class="empty-notifications">
-          <app-icone nome="sino"></app-icone>
-          <h3>Nenhuma notificação</h3>
-          <p>O que você fizer no app aparecerá aqui.</p>
-        </div>
-      }
-
-    </div>
-
-  </aside>
-
-</div>
+  <app-rodape></app-rodape>
 
 </ion-content>
+
+<app-detalhe [item]="aberto()" (fechar)="aberto.set(null)"></app-detalhe>

@@ -50,6 +50,8 @@ export class PreferenciasService {
     this.aplicar(this.atual());
 
     authState(this.auth).subscribe(usuario => {
+      this.lembrarSessao(!!usuario);
+
       if (usuario) {
         this.entrouAlguem = true;
         this.carregarDaConta(usuario.uid);
@@ -90,6 +92,15 @@ export class PreferenciasService {
           this.aviso.set('Não foi possível salvar na sua conta.');
         });
     }, 500);
+  }
+
+  // A tela de carregamento usa o tema salvo só quando há alguém conectado
+  private lembrarSessao(conectado: boolean): void {
+    try {
+      localStorage.setItem('impulso-conectado', conectado ? '1' : '');
+    } catch {
+      // sem armazenamento: a abertura segue o tema do aparelho
+    }
   }
 
   private async carregarDaConta(uid: string): Promise<void> {

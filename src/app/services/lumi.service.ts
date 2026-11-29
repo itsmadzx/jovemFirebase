@@ -4,7 +4,7 @@ import { Firestore, doc, getDoc, setDoc } from '@angular/fire/firestore';
 import { GoogleAIBackend, getAI, getGenerativeModel } from 'firebase/ai';
 
 import { PremiumService } from './premium.service';
-import { codigoDeTeste, ligarProtecao } from './protecao';
+import { appDoLumi, codigoDeTeste } from './protecao';
 
 export interface Mensagem {
   de: 'lumi' | 'pessoa';
@@ -164,8 +164,7 @@ export class LumiService {
   }
 
   private async perguntar(anteriores: Mensagem[], texto: string): Promise<string> {
-    ligarProtecao(this.auth.app);
-    const ia = getAI(this.auth.app, { backend: new GoogleAIBackend() });
+    const ia = getAI(appDoLumi(), { backend: new GoogleAIBackend() });
     // O histórico precisa começar por uma mensagem da pessoa
     const inicio = anteriores.findIndex(m => m.de === 'pessoa');
     const historico = (inicio < 0 ? [] : anteriores.slice(inicio)).map(m => ({

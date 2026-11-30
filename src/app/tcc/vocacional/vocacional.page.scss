@@ -1,29 +1,29 @@
 .vocacional { max-width: 900px; }
 
 .capa {
-  display: flex; align-items: center; gap: 16px; padding: 26px 22px; border-radius: 30px;
-  background: var(--app-primaria); color: #ffffff; box-shadow: var(--sombra-destaque);
+  display: flex; align-items: center; gap: 16px; padding: 20px; border: 1px solid var(--app-borda); border-radius: 24px;
+  background: var(--app-lilas-claro); color: var(--app-texto); box-shadow: var(--sombra-suave);
   div { flex: 1; min-width: 0; }
-  h1 { margin: 4px 0 8px; font-size: calc(26px * var(--escala-fonte, 1)); font-weight: 800; }
+  h1 { margin: 4px 0 8px; color: var(--app-marca); font-size: calc(22px * var(--escala-fonte, 1)); font-weight: 700; }
   p { margin: 0 0 4px; }
-  img { width: 28%; max-width: 150px; }
+  img { width: 24%; max-width: 130px; }
 }
 .final { margin-bottom: 16px; }
 
 .teste {
-  display: flex; flex-direction: column; border-top: 6px solid var(--cor);
+  display: flex; flex-direction: column;
   small { color: var(--app-texto2); }
   > p { flex: 1; }
   .ultimo { flex: none; margin-bottom: 0; }
 }
 .selo {
-  width: 52px; height: 52px; margin-bottom: 10px; display: grid; place-items: center; border-radius: 18px;
-  background: var(--cor); color: #ffffff; font-size: 28px;
+  width: 46px; height: 46px; margin-bottom: 10px; display: grid; place-items: center; border-radius: 15px;
+  background: var(--app-lilas-claro); color: var(--app-marca); font-size: 24px;
 }
 
 .barra {
   height: 10px; margin: 10px 0; overflow: hidden; border-radius: 20px; background: var(--app-realce);
-  i { display: block; height: 100%; border-radius: 20px; background: #6863f5; transition: width 0.35s ease; }
+  i { display: block; height: 100%; border-radius: 20px; background: var(--app-primaria); transition: width 0.35s ease; }
 }
 
 .pergunta {
@@ -36,8 +36,8 @@
   border: 2px solid var(--app-borda); border-radius: 18px; background: var(--app-card); color: var(--app-texto);
   font-family: inherit; font-size: calc(15px * var(--escala-fonte, 1)); text-align: left; cursor: pointer;
   b { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--app-realce); color: var(--app-marca); }
-  &.ativa { border-color: #4937ef; background: var(--app-realce); }
-  &.ativa b { background: #4937ef; color: #ffffff; }
+  &.ativa { border-color: var(--app-primaria); background: var(--app-realce); }
+  &.ativa b { background: var(--app-primaria); color: #ffffff; }
 }
 
 .nota { margin-bottom: 12px; font-size: calc(14px * var(--escala-fonte, 1)); }

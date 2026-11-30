@@ -1,5 +1,4 @@
 .pesquisa {
-  position: relative; z-index: 2; margin-top: -58px !important;
   display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 6px 18px;
   border: 1px solid var(--app-borda); border-radius: 40px; background: var(--app-card);
   color: var(--app-marca); font-size: 22px; box-shadow: var(--sombra-elevada);
@@ -7,7 +6,7 @@
     flex: 1; min-width: 0; padding: 12px 0; border: none; outline: none; background: transparent; color: var(--app-texto);
     font-family: inherit; font-size: calc(16px * var(--escala-fonte, 1));
   }
-  &:focus-within { border-color: #6c63ff; }
+  &:focus-within { border-color: #377bae; }
 }
 
 .atalhos {
@@ -27,22 +26,21 @@
 }
 
 .banner {
-  position: relative; display: flex; align-items: center; gap: 12px; padding: 28px 24px 40px;
-  border-radius: 30px; background: linear-gradient(120deg, #040094, #5a3df0 70%, #8a5cff); color: #ffffff;
-  box-shadow: var(--sombra-destaque);
+  position: relative; display: flex; align-items: center; gap: 12px; padding: 22px 20px 38px;
+  border: 1px solid var(--app-borda); border-radius: 24px; background: var(--app-lilas-claro); color: var(--app-texto);
+  box-shadow: var(--sombra-suave);
   > div:first-child { flex: 1; min-width: 0; }
-  h1 { margin: 0; font-size: calc(28px * var(--escala-fonte, 1)); font-weight: 800; line-height: 1.15; }
-  p { margin: 12px 0 18px; }
-  .ij-botao { background: #ffffff; color: #040094 !important; }
-  img { width: 32%; max-width: 210px; flex: none; }
+  h1 { margin: 0; color: var(--app-marca); font-size: calc(23px * var(--escala-fonte, 1)); font-weight: 700; line-height: 1.2; }
+  p { margin: 10px 0 16px; }
+  img { width: 28%; max-width: 170px; flex: none; }
 }
 .pontos {
-  position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 9px;
-  button { width: 12px; height: 12px; padding: 0; border: none; border-radius: 20px; background: rgba(255, 255, 255, 0.5); cursor: pointer; transition: width 0.2s ease; }
-  .ativo { width: 28px; background: #ffffff; }
+  position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 8px;
+  button { width: 9px; height: 9px; padding: 0; border: none; border-radius: 20px; background: var(--app-contorno); cursor: pointer; transition: width 0.2s ease; }
+  .ativo { width: 24px; background: var(--app-primaria); }
 }
 
 @media (max-width: 520px) {
   .atalhos { grid-template-columns: repeat(2, 1fr); }
-  .banner { padding: 22px 18px 40px; h1 { font-size: calc(22px * var(--escala-fonte, 1)); } }
+  .banner { padding: 22px 18px 40px; h1 { font-size: calc(19px * var(--escala-fonte, 1)); } }
 }

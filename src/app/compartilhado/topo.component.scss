@@ -1,49 +1,38 @@
-:host { display: block; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 6px; }
+:host { display: block; }
 
 .topo {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
-  max-width: 1010px; margin: 0 auto; padding: 16px 18px;
-  border-radius: 24px; background: var(--app-primaria); color: #ffffff;
-  box-shadow: 0 6px 16px rgba(45, 40, 150, 0.20);
+  border-bottom: 1px solid var(--app-borda); border-radius: 0 0 22px 22px;
+  background: var(--app-card); color: var(--app-texto); box-shadow: var(--sombra-suave);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
 }
-.topo.folga { padding-bottom: 46px; }
-
-.linha { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.linha { max-width: 1010px; min-height: 64px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
 
 button { font-family: inherit; cursor: pointer; }
 
-.pessoa {
-  display: flex; align-items: center; gap: 12px; min-width: 0;
-  padding: 0; border: none; background: none; color: inherit; text-align: left;
-}
+app-voltar, .seta { flex: none; margin-right: -4px; }
+.seta { display: grid; place-items: center; padding: 8px 4px; border: none; background: none; color: var(--app-texto2); font-size: 23px; }
+
+.pessoa { flex: none; padding: 0; border: none; background: none; }
 .foto {
-  width: 56px; height: 56px; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
-  border-radius: 50%; background: #a3a0ff; color: #ffffff; font-size: 32px;
+  width: 62px; height: 62px; display: grid; place-items: center; overflow: hidden; box-sizing: border-box;
+  border: 2px solid var(--app-lilas); border-radius: 50%; background: var(--app-realce); color: var(--app-marca); font-size: 32px;
   app-avatar { width: 100%; height: 100%; }
 }
-.marca .foto { width: 46px; height: 46px; font-size: 26px; }
 
-.ola { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
-.ola span { font-size: calc(16px * var(--escala-fonte, 1)); }
-.ola strong { font-size: calc(19px * var(--escala-fonte, 1)); }
-.ola small { opacity: 0.85; font-size: calc(13px * var(--escala-fonte, 1)); }
-
-button.marca { flex: none; padding: 0; border: none; background: none; color: #ffffff; font-size: 15px; }
-.assunto {
-  flex: 1; min-width: 0; padding-left: 12px; border-left: 2px solid rgba(255, 255, 255, 0.35);
-  font-size: calc(14px * var(--escala-fonte, 1)); font-weight: 700;
+.texto {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere;
+  span { color: var(--app-texto2); font-size: calc(13px * var(--escala-fonte, 1)); }
+  h1 { margin: 0; color: var(--app-marca); font-size: calc(19px * var(--escala-fonte, 1)); font-weight: 700; line-height: 1.25; }
 }
 
-.titulo h1 { flex: 1; margin: 0; font-size: calc(22px * var(--escala-fonte, 1)); font-weight: 700; }
-.titulo .linha { min-height: 48px; justify-content: flex-start; }
-
-.sino {
-  position: relative; width: 46px; height: 46px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-  border: none; border-radius: 50%; background: #ffffff; color: #4943cd; font-size: 24px;
+.redondo {
+  position: relative; width: 44px; height: 44px; flex: none; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--app-borda); border-radius: 50%; background: var(--app-card); color: var(--app-marca);
+  font-size: 22px; box-shadow: var(--sombra-suave);
 }
-.sino b {
-  position: absolute; top: -2px; right: -2px; min-width: 20px; padding: 2px 5px; box-sizing: border-box;
-  border-radius: 20px; background: #d61f52; color: #ffffff; font-size: 11px;
+.redondo b {
+  position: absolute; top: 8px; right: 9px; width: 9px; height: 9px;
+  border: 2px solid var(--app-card); border-radius: 50%; background: #d1495b;
 }
 
 .painel {
@@ -54,7 +43,7 @@ button.marca { flex: none; padding: 0; border: none; background: none; color: #f
   width: 100%; display: flex; gap: 12px; margin-bottom: 10px; padding: 14px;
   border: 2px solid var(--app-borda); border-radius: 18px; background: transparent; color: inherit; text-align: left;
 }
-.aviso.nova { border-color: #6c63ff; background: var(--app-realce); }
+.aviso.nova { border-color: #377bae; background: var(--app-realce); }
 .aviso app-icone { font-size: 24px; color: var(--app-marca); }
 .aviso > span { display: flex; flex-direction: column; gap: 4px; font-size: calc(14px * var(--escala-fonte, 1)); }
 .aviso small { color: var(--app-texto2); }

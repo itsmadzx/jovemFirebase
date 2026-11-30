@@ -1,5 +1,8 @@
-<ion-content>
+<ion-header class="ion-no-border">
   <app-topo [voltar]="true" titulo="Cursos"></app-topo>
+</ion-header>
+
+<ion-content>
 
   <div class="pagina">
 
@@ -11,7 +14,11 @@
           [ngModel]="pesquisa()" (ngModelChange)="pesquisa.set($event)">
       </label>
 
-      <div class="chips" role="group" aria-label="Área">
+      <div class="chips rolagem" role="group" aria-label="Área">
+        <button class="favoritos" type="button" [class.ativo]="soFavoritos()"
+          [attr.aria-pressed]="soFavoritos()" (click)="soFavoritos.set(!soFavoritos())">
+          <app-icone nome="coracao" [cheio]="soFavoritos()"></app-icone> Só favoritos
+        </button>
         <button type="button" [class.ativo]="!area()" (click)="area.set('')">Todas</button>
         @for (opcao of areas; track opcao[0]) {
           <button type="button" [class.ativo]="area() === opcao[0]" (click)="area.set(opcao[0])">
@@ -20,53 +27,41 @@
         }
       </div>
 
-      <div class="seletores">
-        <label>Duração
-          <select [ngModel]="duracao()" (ngModelChange)="duracao.set($event)">
-            <option value="">Qualquer</option>
-            <option value="curta">Até 4 horas</option>
-            <option value="media">De 5 a 12 horas</option>
-            <option value="longa">Mais de 12 horas</option>
-            <option value="catalogo">Catálogos com vários cursos</option>
-          </select>
-        </label>
+      <details class="avancados">
+        <summary><app-icone nome="ajustes"></app-icone> Mais filtros</summary>
+        <div class="seletores">
+          <label>Duração
+            <select [ngModel]="duracao()" (ngModelChange)="duracao.set($event)">
+              <option value="">Qualquer</option>
+              <option value="curta">Até 4 horas</option>
+              <option value="media">De 5 a 12 horas</option>
+              <option value="longa">Mais de 12 horas</option>
+              <option value="catalogo">Catálogos com vários cursos</option>
+            </select>
+          </label>
 
-        <label>Ordenar
-          <select [ngModel]="ordem()" (ngModelChange)="ordem.set($event)">
-            <option value="destaque">Sugeridos</option>
-            <option value="nome">Nome (A a Z)</option>
-            <option value="horas">Mais curtos primeiro</option>
-          </select>
-        </label>
+          <label>Ordenar
+            <select [ngModel]="ordem()" (ngModelChange)="ordem.set($event)">
+              <option value="destaque">Sugeridos</option>
+              <option value="nome">Nome (A a Z)</option>
+              <option value="horas">Mais curtos primeiro</option>
+            </select>
+          </label>
 
-        <button class="favoritos" type="button" [class.ativo]="soFavoritos()"
-          [attr.aria-pressed]="soFavoritos()" (click)="soFavoritos.set(!soFavoritos())">
-          <app-icone nome="coracao" [cheio]="soFavoritos()"></app-icone> Só favoritos
-        </button>
-
-        <button class="limpar" type="button" (click)="limpar()">Limpar filtros</button>
-      </div>
+          <button class="limpar" type="button" (click)="limpar()">Limpar filtros</button>
+        </div>
+      </details>
 
     </section>
-
-    <section class="capa">
-      <div>
-        <h1>Aprenda algo novo hoje</h1>
-        <p>Cursos para desenvolver habilidades e chegar mais preparado ao mercado de trabalho.</p>
-      </div>
-      <app-icone nome="curso"></app-icone>
-    </section>
-
-    <div class="indicadores">
-      <div><strong>{{ areas.length }}</strong><span>áreas</span></div>
-      <div><strong>{{ salvos().length }}</strong><span>favoritos</span></div>
-      <div><strong>{{ concluidos() }}</strong><span>concluídos</span></div>
-    </div>
 
     <button class="destaque" type="button" (click)="aberto.set(destaque)">
-      <span>Comece por aqui</span>
-      <strong>{{ destaque.titulo }}</strong>
-      <small>{{ destaque.horas }} horas · {{ destaque.organizacao }}</small>
+      <app-icone nome="estrela"></app-icone>
+      <span>
+        <small>Comece por aqui</small>
+        <strong>{{ destaque.titulo }}</strong>
+        <small>{{ destaque.horas }} horas · {{ destaque.organizacao }}</small>
+      </span>
+      <app-icone nome="seta"></app-icone>
     </button>
 
     @if (favoritos.erro()) {
@@ -76,7 +71,10 @@
       <p class="alerta" role="status">Esse curso não está mais disponível.</p>
     }
 
-    <p class="contagem" aria-live="polite">{{ filtrados().length }} resultado(s)</p>
+    <p class="contagem" aria-live="polite">
+      {{ filtrados().length }} resultado(s)
+      @if (salvos().length) { <span>· {{ salvos().length }} favorito(s) · {{ concluidos() }} concluído(s)</span> }
+    </p>
 
     <div class="grade">
       @for (curso of filtrados(); track curso.id) {
@@ -92,14 +90,14 @@
       </div>
     }
 
-    <section class="dicas">
-      <h2>Para aproveitar melhor</h2>
+    <details class="dicas">
+      <summary>Para aproveitar melhor</summary>
       <ol>
         <li><strong>Favorite</strong> os cursos que chamaram sua atenção.</li>
         <li><strong>Acompanhe</strong>: marque quando começar e quando concluir.</li>
         <li><strong>Mostre</strong> os cursos concluídos no seu currículo.</li>
       </ol>
-    </section>
+    </details>
 
   </div>
 

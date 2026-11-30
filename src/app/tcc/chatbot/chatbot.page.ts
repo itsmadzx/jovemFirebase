@@ -1,14 +1,15 @@
-import { Component, ElementRef, ViewChild, effect, inject, signal } from '@angular/core';
+import { Component, ElementRef, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { CurriculoService } from '../../services/curriculo.service';
 import { LumiService, Mensagem } from '../../services/lumi.service';
 import { PremiumService } from '../../services/premium.service';
+import { UsuarioService } from '../../services/usuario.service';
 
 interface Acao {
   icone: string;
   nome: string;
-  pergunta: string;      // vazia = só leva ao campo de texto
+  pergunta: string;
   curriculo?: boolean;
 }
 
@@ -27,21 +28,23 @@ export class ChatbotPage {
   premium = inject(PremiumService);
   private curriculo = inject(CurriculoService);
   private router = inject(Router);
+  private usuarios = inject(UsuarioService);
 
   @ViewChild('fim') private fim?: ElementRef<HTMLElement>;
-  @ViewChild('campo') private campo?: ElementRef<HTMLTextAreaElement>;
 
   readonly acoes: Acao[] = [
     { icone: 'maleta', nome: 'Como me comportar na entrevista?', pergunta: 'Como devo me comportar em uma entrevista de emprego?' },
     { icone: 'documento', nome: 'Exemplos de resumo profissional', pergunta: 'Pode me dar exemplos de resumo profissional para quem busca o primeiro emprego?' },
     { icone: 'curso', nome: 'Quais cursos são mais valorizados?', pergunta: 'Quais cursos são mais valorizados para quem está começando?' },
     { icone: 'olho', nome: 'Analisar meu currículo', pergunta: 'Analise meu currículo e dê sugestões.', curriculo: true },
-    { icone: 'relogio', nome: 'Estágio ou jovem aprendiz?', pergunta: 'Qual é a diferença entre estágio e jovem aprendiz?' },
-    { icone: 'ajuda', nome: 'Tire outra dúvida', pergunta: '' }
+    { icone: 'relogio', nome: 'Estágio ou jovem aprendiz?', pergunta: 'Qual é a diferença entre estágio e jovem aprendiz?' }
   ];
 
   readonly texto = signal('');
-  readonly copiado = signal(false);
+  readonly novaChave = signal('');
+  readonly avisoChave = signal('');
+  readonly trocando = signal(false);
+  readonly configurar = computed(() => !this.lumi.chave() || this.trocando());
 
   constructor() {
     // Mantém a última mensagem visível
@@ -77,10 +80,6 @@ export class ChatbotPage {
   }
 
   async usar(acao: Acao): Promise<void> {
-    if (!acao.pergunta) {
-      this.campo?.nativeElement.focus();
-      return;
-    }
     let contexto = '';
 
     if (acao.curriculo) {
@@ -111,8 +110,25 @@ export class ChatbotPage {
     this.router.navigate(['/premium']);
   }
 
-  copiar(codigo: string): void {
-    navigator.clipboard?.writeText(codigo).then(() => this.copiado.set(true)).catch(() => undefined);
+  salvarChave(): void {
+    if (!this.lumi.definirChave(this.novaChave())) {
+      this.avisoChave.set('Essa chave parece incompleta. Copie a chave inteira.');
+      return;
+    }
+    this.novaChave.set('');
+    this.avisoChave.set('');
+    this.trocando.set(false);
+    // Responde a pergunta que tinha ficado sem resposta
+    this.lumi.tentarDeNovo();
+  }
+
+  removerChave(): void {
+    this.lumi.removerChave();
+    this.trocando.set(false);
+  }
+
+  nome(): string {
+    return this.usuarios.dadosBasicos().nome.split(' ')[0] || 'tudo bem';
   }
 
   hora(mensagem: Mensagem): string {

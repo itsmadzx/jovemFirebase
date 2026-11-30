@@ -1,5 +1,5 @@
 ion-toolbar {
-  --background: #040094;
+  --background: #244f70;
   --color: #ffffff;
 
   ion-title {
@@ -27,7 +27,7 @@ ion-content {
 }
 
 .config-section h2 {
-  color: var(--t-fg-1e293b, #1E293B);
+  color: var(--t-fg-1e293b, #252e34);
   font-size: calc(18px * var(--escala-fonte, 1));
   font-weight: 700;
   margin: 0 0 12px 4px;
@@ -51,7 +51,7 @@ ion-content {
   height: 42px;
   margin-right: 14px;
   border-radius: 12px;
-  background: var(--t-bg-ceccff, #CECCFF);
+  background: var(--t-bg-ceccff, #d8e7f3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -60,21 +60,21 @@ ion-content {
 
 .config-icon ion-icon {
   font-size: 22px;
-  color: var(--t-fg-040094, #040094);
+  color: var(--t-fg-040094, #244f70);
 }
 
 /* textos */
 
 ion-label h3 {
   margin: 0 0 4px;
-  color: var(--t-fg-1e293b, #1E293B);
+  color: var(--t-fg-1e293b, #252e34);
   font-size: calc(15px * var(--escala-fonte, 1));
   font-weight: 700;
 }
 
 ion-label p {
   margin: 0;
-  color: var(--t-fg-64748b, #64748B);
+  color: var(--t-fg-64748b, #6d7982);
   font-size: calc(13px * var(--escala-fonte, 1));
 }
 
@@ -82,7 +82,7 @@ ion-label p {
 
 ion-toggle {
   --track-background: #CBD5E1;
-  --track-background-checked: #6964FA;
+  --track-background-checked: #3b7aab;
   --handle-background: #ffffff;
   --handle-background-checked: #ffffff;
 }
@@ -91,7 +91,7 @@ ion-toggle {
 
 .logout-button {
   margin-top: 8px;
-  --color: var(--t-fg-040094, #040094);
-  --border-color: var(--t-bd-040094, #040094);
+  --color: var(--t-fg-040094, #244f70);
+  --border-color: var(--t-bd-040094, #244f70);
   font-weight: 600;
 }

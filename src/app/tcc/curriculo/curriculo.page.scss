@@ -1,31 +1,22 @@
 .curriculo .ij-card { margin-bottom: 14px; }
 
 .secao { color: var(--app-marca); font-weight: 700; }
-.explica { margin-top: -6px; color: var(--app-marca); }
+.explica { margin-top: -2px; color: var(--app-texto2); }
 .atalho {
-  width: 100%; display: flex; align-items: center; gap: 16px; margin-bottom: 12px; padding: 18px 16px;
-  border: none; border-radius: 18px; background: var(--app-lilas-claro); color: var(--app-marca);
-  font-family: inherit; text-align: left; cursor: pointer; transition: transform 0.15s ease;
+  width: 100%; display: flex; align-items: center; gap: 14px; margin-bottom: 12px; padding: 14px;
+  border: 1px solid var(--app-borda); border-radius: 18px; background: var(--app-card); color: var(--app-texto2);
+  box-shadow: var(--sombra-suave); font-family: inherit; text-align: left; cursor: pointer; transition: transform 0.15s ease;
   &:hover { transform: translateY(-2px); }
-  > app-icone:first-child { font-size: 36px; }
-  > app-icone:last-child { font-size: 22px; }
-  span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  strong { font-size: calc(16px * var(--escala-fonte, 1)); color: var(--app-texto-lilas); }
+  .selo { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: 14px; background: var(--app-lilas-claro); color: var(--app-marca); font-size: 24px; }
+  > app-icone { font-size: 20px; }
+  .texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  strong { font-size: calc(15px * var(--escala-fonte, 1)); color: var(--app-marca); }
   small { font-size: calc(12.5px * var(--escala-fonte, 1)); }
 }
-.habilidades {
-  display: flex; flex-wrap: wrap; gap: 10px;
-  button {
-    display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px;
-    border: 1.5px solid var(--app-contorno); border-radius: 30px; background: var(--app-lilas); color: var(--app-texto-lilas);
-    font-family: inherit; font-size: calc(13px * var(--escala-fonte, 1)); cursor: pointer;
-  }
-  .ativa { background: #6863f5; color: #ffffff; }
-}
-.gerar {
-  width: min(320px, 100%); display: flex; align-items: center; justify-content: space-between; margin: 18px auto 0; padding: 14px 22px;
-  border: none; border-radius: 14px; background: var(--app-primaria); color: #ffffff;
-  font-family: inherit; font-size: calc(15px * var(--escala-fonte, 1)); font-weight: 700; text-transform: uppercase; cursor: pointer;
+.gerar { padding: 15px; }
+.salvos {
+  display: block; margin: 14px auto 0; border: none; background: none; color: var(--app-marca);
+  font-family: inherit; font-size: calc(14px * var(--escala-fonte, 1)); font-weight: 700; cursor: pointer;
 }
 .estado { color: var(--app-texto2); }
 
@@ -33,7 +24,7 @@
   display: flex; flex-wrap: wrap; gap: 18px;
   > div { flex: 1; min-width: 200px; }
   input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  label:focus-within { outline: 3px solid #9c99ff; }
+  label:focus-within { outline: 3px solid #b1d0e7; }
 }
 .retrato {
   width: 105px; height: 140px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 14px;
@@ -48,23 +39,48 @@
 }
 .campos { margin-top: 16px; }
 
-.montagem { display: flex; flex-direction: column-reverse; gap: 14px; margin: 14px 0; }
-h4 { margin: 14px 0 6px; color: var(--app-marca); font-size: calc(14px * var(--escala-fonte, 1)); }
-.marca {
-  display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: calc(14px * var(--escala-fonte, 1)); cursor: pointer;
-  input { width: 20px; height: 20px; flex: none; accent-color: #4937ef; }
-}
+.montagem { display: flex; flex-direction: column; gap: 14px; }
+.montagem .ij-card { margin: 0 0 14px; }
+.montagem .ajustes { margin: 0; }
+.rotulo { display: block; margin-bottom: 8px; color: var(--app-texto2); font-size: calc(13px * var(--escala-fonte, 1)); font-weight: 600; }
 .cor {
-  width: 36px; height: 36px; border: 3px solid var(--app-card); border-radius: 50%; cursor: pointer;
-  &.ativa { outline: 3px solid #6c63ff; }
+  width: 34px; height: 34px; border: 3px solid var(--app-card); border-radius: 50%; cursor: pointer;
+  &.ativa { outline: 2px solid var(--app-marca); }
 }
+
+// No celular a prévia fica presa no topo enquanto a pessoa marca os dados
+.previa {
+  position: sticky; top: 0; z-index: 3; padding: 6px 0 10px; background: var(--app-fundo);
+  h3 { margin: 0 0 6px; color: var(--app-marca); font-size: calc(15px * var(--escala-fonte, 1)); }
+}
+.ampliar { border: none; background: none; color: var(--app-marca); font-family: inherit; font-weight: 700; cursor: pointer; }
+.folhas { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; }
 .folha {
-  width: 100%; margin-bottom: 12px; overflow: hidden; border: 1px solid #d1d5db; border-radius: 6px;
-  background: #ffffff; box-shadow: var(--sombra-elevada);
+  height: 36vh; flex: none; margin: 0 auto; overflow: hidden; border: 1px solid var(--app-borda); border-radius: 6px;
+  background: #ffffff; box-shadow: var(--sombra-suave);
   ::ng-deep svg { display: block; width: 100%; height: 100%; }
+}
+.previa.ampliada {
+  position: static;
+  .folhas { flex-direction: column; }
+  .folha { width: 100%; height: auto; }
+}
+
+h4 { margin: 16px 0 4px; color: var(--app-marca); font-size: calc(14px * var(--escala-fonte, 1)); }
+.marca {
+  display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--app-borda); cursor: pointer;
+  input { width: 20px; height: 20px; flex: none; margin: 2px 0 0; accent-color: var(--app-primaria); }
+  span { min-width: 0; display: flex; flex-direction: column; font-size: calc(14px * var(--escala-fonte, 1)); overflow-wrap: anywhere; }
+  small { color: var(--app-texto2); font-size: calc(12px * var(--escala-fonte, 1)); }
+  b { font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }
 
 @media (min-width: 900px) {
-  .montagem { display: grid; grid-template-columns: 1fr 1.15fr; align-items: start; }
-  .previa { position: sticky; top: 8px; max-height: calc(100vh - 120px); overflow-y: auto; }
+  .montagem { display: grid; grid-template-columns: 1fr 1.1fr; grid-template-areas: "ajustes previa" "itens previa"; grid-template-rows: auto 1fr; align-items: start; }
+  .ajustes { grid-area: ajustes; }
+  .itens { grid-area: itens; }
+  .previa, .previa.ampliada { grid-area: previa; position: sticky; top: 0; max-height: calc(100vh - 200px); overflow-y: auto; }
+  .folhas { flex-direction: column; }
+  .folha { width: 100%; height: auto; }
+  .ampliar { display: none; }
 }

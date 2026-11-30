@@ -1,10 +1,10 @@
 .premium { max-width: 680px; }
 
 .heroi {
-  display: flex; align-items: center; gap: 16px; padding: 22px 18px; border-radius: 28px;
-  background: var(--app-primaria); color: #ffffff; box-shadow: var(--sombra-destaque);
-  img { width: 128px; flex: none; animation: flutuar 4s ease-in-out infinite; }
-  h1 { margin: 0 0 8px; font-size: calc(22px * var(--escala-fonte, 1)); font-weight: 800; }
+  display: flex; align-items: center; gap: 16px; padding: 20px 18px; border: 1px solid var(--app-borda); border-radius: 24px;
+  background: var(--app-lilas-claro); color: var(--app-texto); box-shadow: var(--sombra-suave);
+  img { width: 112px; flex: none; animation: flutuar 4s ease-in-out infinite; }
+  h1 { margin: 0 0 8px; color: var(--app-marca); font-size: calc(21px * var(--escala-fonte, 1)); font-weight: 700; }
   p { margin: 0; }
 }
 
@@ -29,7 +29,7 @@
   .ativo { border-color: var(--app-contorno); background: var(--app-lilas-claro); }
   i {
     position: absolute; top: -9px; right: -6px; width: 28px; height: 28px; display: grid; place-items: center;
-    border-radius: 50%; background: #4937ef; color: #ffffff;
+    border-radius: 50%; background: var(--app-primaria); color: #ffffff;
   }
 }
 

@@ -1,16 +1,14 @@
+import { Location } from '@angular/common';
 import { Component, ViewChild, computed, inject, signal } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { IonContent } from '@ionic/angular/lazy';
+import { IonContent, NavController } from '@ionic/angular/lazy';
 
 import { ALTURA, LARGURA, montarPaginas, paginaEmSvg } from '../../curriculo-pdf/layout';
 import { Base, CORES, Campo, Ficha, LISTAS, Lista, PESSOAIS, Selecao } from '../../curriculo-pdf/modelo';
 import { CurriculoService, reduzirImagem } from '../../services/curriculo.service';
 
 type Etapa = 'menu' | 'pessoais' | Lista | 'montar';
-
-const HABILIDADES = ['Comunicação', 'Trabalho em equipe', 'Proatividade', 'Criatividade', 'Inglês',
-  'Informática básica', 'Resolução de problemas', 'Organização'];
 
 // Começam desmarcados: raramente precisam aparecer no currículo
 const RESERVADOS = ['nomeMae', 'nomePai', 'nascimento', 'estadoCivil', 'genero', 'naturalidade', 'nacionalidade',
@@ -27,6 +25,8 @@ export class CurriculoPage {
   documentos = inject(CurriculoService);
   private sanitizer = inject(DomSanitizer);
   private router = inject(Router);
+  private nav = inject(NavController);
+  private location = inject(Location);
 
   @ViewChild(IonContent) private conteudo?: IonContent;
 
@@ -37,7 +37,6 @@ export class CurriculoPage {
     { id: 'cursos', nome: 'Cursos e Certificações', detalhe: 'Cursos complementares, certificados', icone: 'certificado' },
     { id: 'montar', nome: 'Gerar currículo', detalhe: '', icone: 'documento' }
   ];
-  readonly habilidades = HABILIDADES;
   readonly grupos = PESSOAIS;
   readonly listas = LISTAS;
   readonly chaves: Lista[] = ['escolaridade', 'experiencias', 'cursos'];
@@ -52,7 +51,8 @@ export class CurriculoPage {
   readonly gerando = signal(false);
   readonly gerado = signal<Selecao | null>(null);
 
-  readonly titulo = signal('Meu currículo');
+  readonly titulo = signal('');
+  readonly ampliada = signal(false);
   readonly cor = signal(CORES[0]);
   private readonly escolhas = signal<Record<string, boolean>>({});
 
@@ -100,20 +100,19 @@ export class CurriculoPage {
     return total ? ` · ${total} salvo(s)` : '';
   }
 
-  private listaDeHabilidades(): string[] {
-    return (this.documentos.base().pessoais['habilidades'] ?? '').split(',').map(h => h.trim()).filter(Boolean);
+  nomeEtapa(): string {
+    return this.etapas.find(e => e.id === this.etapa())?.nome ?? 'Currículo';
   }
 
-  tem(habilidade: string): boolean {
-    return this.listaDeHabilidades().some(h => h.toLowerCase() === habilidade.toLowerCase());
-  }
-
-  trocarHabilidade(habilidade: string): void {
-    const atuais = this.listaDeHabilidades();
-    const novas = this.tem(habilidade)
-      ? atuais.filter(h => h.toLowerCase() !== habilidade.toLowerCase())
-      : [...atuais, habilidade];
-    this.mudar('habilidades', novas.join(', '));
+  // Dentro de uma seção, o voltar leva ao menu do currículo
+  voltar(): void {
+    if (this.etapa() !== 'menu') {
+      this.abrirEtapa('menu');
+    } else if (((this.location.getState() as { navigationId?: number } | null)?.navigationId ?? 1) > 1) {
+      this.location.back();
+    } else {
+      this.nav.navigateRoot('/inicio');
+    }
   }
 
   seguinte(): void {
@@ -196,12 +195,14 @@ export class CurriculoPage {
     return campos.filter(c => c.k !== 'nome' && this.documentos.base().pessoais[c.k]?.trim());
   }
 
+  // Valor escrito pela pessoa, com datas no formato brasileiro
+  valorDe(campo: Campo): string {
+    const valor = this.documentos.base().pessoais[campo.k] ?? '';
+    return campo.tipo === 'date' ? valor.split('-').reverse().join('/') : valor;
+  }
+
   async gerar(): Promise<void> {
-    if (!this.documentos.base().pessoais['nome']?.trim()) {
-      this.aviso.set('Preencha o nome completo em "Dados pessoais" antes de gerar.');
-      return;
-    }
-    if (this.gerando()) {
+    if (!this.temNome() || this.gerando()) {
       return;
     }
     this.gerando.set(true);
@@ -219,8 +220,16 @@ export class CurriculoPage {
     }
   }
 
-  baixar(selecao: Selecao): void {
-    this.documentos.baixar({ id: '', criadoEm: Date.now(), base: this.documentos.base(), selecao });
+  baixar(): void {
+    if (this.temNome()) {
+      this.documentos.baixar({ id: '', criadoEm: Date.now(), base: this.documentos.base(), selecao: this.selecao() });
+    }
+  }
+
+  private temNome(): boolean {
+    const tem = !!this.documentos.base().pessoais['nome']?.trim();
+    this.aviso.set(tem ? '' : 'Preencha o nome completo em "Dados pessoais" antes de gerar.');
+    return tem;
   }
 
   meuEspaco(): void {

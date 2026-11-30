@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { Atividade, AtividadeService } from '../services/atividade.service';
@@ -18,11 +18,11 @@ function saudar(hora: number): string {
 })
 export class TopoComponent implements OnDestroy {
 
-  // ola: foto e saudação · marca: logo do app · titulo: voltar e nome da tela
-  @Input() modo: 'ola' | 'marca' | 'titulo' = 'ola';
+  // Padrão: voltar, foto e saudação (ou título curto). "ia": só foto e notificações
+  @Input() modo: '' | 'ia' = '';
   @Input() voltar = false;
   @Input() titulo = '';
-  @Input() folga = false;    // sobra espaço embaixo para a pesquisa da tela inicial
+  @Output() retorno = new EventEmitter<void>();    // quando a tela decide o que o voltar faz
 
   usuarios = inject(UsuarioService);
   atividades = inject(AtividadeService);
@@ -36,10 +36,6 @@ export class TopoComponent implements OnDestroy {
 
   nome(): string {
     return this.usuarios.dadosBasicos().nome.split(' ')[0] || 'por aqui';
-  }
-
-  inicio(): void {
-    this.router.navigate(['/inicio']);
   }
 
   perfil(): void {

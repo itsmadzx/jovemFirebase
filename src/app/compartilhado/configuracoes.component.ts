@@ -1,8 +1,6 @@
 import { Component, EventEmitter, OnInit, Output, inject, signal } from '@angular/core';
 import { NavController } from '@ionic/angular/lazy';
 
-import { AtividadeService } from '../services/atividade.service';
-import { PreferenciasService, Tema } from '../services/preferencias.service';
 import { UsuarioService } from '../services/usuario.service';
 
 // Documento do grupo na pasta Usabilidade do Drive
@@ -11,7 +9,8 @@ const AJUDA = 'https://mail.google.com/mail/?view=cm&fs=1&to=impulso.jovem4200@g
   + '&su=' + encodeURIComponent('Ajuda e suporte - Impulso Jovem')
   + '&body=' + encodeURIComponent('Olá, equipe Impulso Jovem!\n\nPreciso de ajuda com:\n');
 
-type Secao = '' | 'conta' | 'notificacoes' | 'aparencia' | 'privacidade' | 'nome' | 'email' | 'senha';
+type Secao = '' | 'conta' | 'privacidade';
+type Aba = 'nome' | 'email' | 'senha';
 
 @Component({
   selector: 'app-configuracoes',
@@ -25,13 +24,11 @@ export class ConfiguracoesComponent implements OnInit {
 
   private usuarios = inject(UsuarioService);
   private nav = inject(NavController);
-  preferencias = inject(PreferenciasService);
-  atividades = inject(AtividadeService);
 
-  readonly temas: { valor: Tema; nome: string }[] = [
-    { valor: 'claro', nome: 'Claro' },
-    { valor: 'penumbra', nome: 'Penumbra' },
-    { valor: 'escuro', nome: 'Escuro' }
+  readonly abasConta: { id: Aba; nome: string }[] = [
+    { id: 'nome', nome: 'Nome' },
+    { id: 'email', nome: 'E-mail' },
+    { id: 'senha', nome: 'Senha' }
   ];
 
   readonly termos = TERMOS;
@@ -39,6 +36,7 @@ export class ConfiguracoesComponent implements OnInit {
   readonly emailAtual = this.usuarios.dadosBasicos().email;
 
   readonly secao = signal<Secao>('');
+  readonly aba = signal<Aba>('nome');
   readonly aviso = signal('');
   readonly falhou = signal(false);
   readonly ocupado = signal(false);
@@ -56,8 +54,16 @@ export class ConfiguracoesComponent implements OnInit {
   }
 
   abrir(secao: Secao): void {
-    const dentroDaConta = ['nome', 'email', 'senha'].includes(secao);
-    this.secao.set(this.secao() === secao ? (dentroDaConta ? 'conta' : '') : secao);
+    this.secao.set(secao);
+    this.limparCampos();
+  }
+
+  trocarAba(aba: Aba): void {
+    this.aba.set(aba);
+    this.limparCampos();
+  }
+
+  private limparCampos(): void {
     this.aviso.set('');
     this.senhaAtual = this.novaSenha = this.repetir = '';
   }
@@ -83,27 +89,6 @@ export class ConfiguracoesComponent implements OnInit {
       return this.mostrar('Informe a senha atual e repita uma nova senha com 6 ou mais caracteres.', true);
     }
     this.executar(() => this.usuarios.alterarSenha(this.senhaAtual, this.novaSenha), 'Senha alterada.');
-  }
-
-  contaAberta(): boolean {
-    return ['conta', 'nome', 'email', 'senha'].includes(this.secao());
-  }
-
-  alternarConta(): void {
-    const fechar = this.contaAberta();
-    this.abrir('conta');
-    if (fechar) {
-      this.secao.set('');
-    }
-  }
-
-  lerTodas(): void {
-    this.atividades.marcarComoLidas(this.atividades.lista().filter(a => !a.lida).map(a => a.id));
-  }
-
-  acessibilidade(): void {
-    this.fechar.emit();
-    this.preferencias.painelAberto.set(true);
   }
 
   async sair(): Promise<void> {

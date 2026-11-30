@@ -96,7 +96,7 @@ export const LISTAS: Record<Lista, { titulo: string; item: string; principal: st
   ] }
 };
 
-export const CORES = ['#040094', '#4434e9', '#0f766e', '#9d174d', '#1f2937'];
+export const CORES = ['#040094', '#6964fa', '#0f766e', '#5b4b8a', '#9d174d', '#1f2937'];
 
 export function baseVazia(): Base {
   return { foto: '', pessoais: {}, escolaridade: [], experiencias: [], cursos: [] };

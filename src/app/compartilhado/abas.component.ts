@@ -23,15 +23,15 @@ import { filter } from 'rxjs';
       bottom: calc(12px + env(safe-area-inset-bottom, 0px));
       width: min(520px, calc(100% - 28px)); height: 66px; box-sizing: border-box; padding: 0 8px;
       display: flex; align-items: center; justify-content: space-around;
-      border: 2px solid var(--app-contorno); border-radius: 40px; background: var(--app-card);
-      box-shadow: 0 8px 20px rgba(40, 35, 130, 0.18);
+      border: 1px solid var(--app-borda); border-radius: 40px; background: var(--app-card);
+      box-shadow: var(--sombra-elevada);
     }
     button {
       width: 52px; height: 48px; display: grid; place-items: center; padding: 0; border: none; border-radius: 24px;
-      background: transparent; color: var(--app-marca); cursor: pointer; transition: background 0.2s ease;
+      background: transparent; color: var(--app-texto2); cursor: pointer; transition: background 0.2s ease;
     }
     app-icone { font-size: 28px; }
-    .ativa { background: var(--app-lilas); }
+    .ativa { background: var(--app-lilas-claro); color: var(--app-destaque, var(--app-marca)); }
   `],
   standalone: false,
 })

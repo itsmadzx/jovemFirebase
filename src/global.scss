@@ -38,48 +38,50 @@
 
 /* Cores usadas pelas telas novas, uma versão para cada tema */
 :root {
-  --app-fundo: #f5f6fa;
+  --app-fundo: #f4f6f9;
   --app-card: #ffffff;
-  --app-texto: #1f1c52;
-  --app-texto2: #55598a;
-  --app-marca: #4440c4;
-  --app-borda: #e2e2f4;
-  --app-realce: #eeedfd;
-  --app-primaria: #4943cd;
-  --app-contorno: #6c63ff;
-  --app-lilas: #cfcdfd;
-  --app-lilas-claro: #e0dffc;
-  --app-texto-lilas: #2c279b;
+  --app-texto: #161361;
+  --app-texto2: #55547f;
+  --app-marca: #040094;
+  --app-borda: #dedcf5;
+  --app-realce: #eeedff;
+  --app-primaria: #040094;
+  --app-contorno: #9c99ff;
+  --app-lilas: #ceccff;
+  --app-lilas-claro: #e6e5ff;
+  --app-texto-lilas: #161361;
 }
 
 html.tema-penumbra {
   --app-fundo: #15202b;
   --app-card: #1e2732;
-  --app-texto: #f2f4f7;
-  --app-texto2: #b0bccb;
-  --app-marca: #bcb9ff;
+  --app-texto: #f7f9f9;
+  --app-texto2: #8b98a5;
+  --app-marca: #f7f9f9;
   --app-borda: #38444d;
-  --app-realce: #2a2c4a;
-  --app-primaria: #4943cd;
-  --app-contorno: #7d76ff;
-  --app-lilas: #3a3880;
-  --app-lilas-claro: #2c2d57;
-  --app-texto-lilas: #f0efff;
+  --app-realce: #273340;
+  --app-primaria: #3f63e0;
+  --app-contorno: #536471;
+  --app-lilas: #38444d;
+  --app-lilas-claro: #273340;
+  --app-texto-lilas: #f7f9f9;
+  --app-destaque: #7ea6ff;
 }
 
 html.tema-escuro {
   --app-fundo: #000000;
   --app-card: #16181c;
   --app-texto: #e7e9ea;
-  --app-texto2: #a9b4be;
-  --app-marca: #bcb9ff;
-  --app-borda: #30374b;
-  --app-realce: #202038;
-  --app-primaria: #4943cd;
-  --app-contorno: #7d76ff;
-  --app-lilas: #322f73;
-  --app-lilas-claro: #22214a;
-  --app-texto-lilas: #f0efff;
+  --app-texto2: #8b9096;
+  --app-marca: #e7e9ea;
+  --app-borda: #2f3336;
+  --app-realce: #1d1f23;
+  --app-primaria: #3f63e0;
+  --app-contorno: #50555a;
+  --app-lilas: #2f3336;
+  --app-lilas-claro: #1d1f23;
+  --app-texto-lilas: #e7e9ea;
+  --app-destaque: #7ea6ff;
 }
 
 /* O botão de acessibilidade não cobre o pop-up */
@@ -97,9 +99,9 @@ body:has(app-detalhe .janela) app-acessibilidade {
 
 /* NEOFLAT: cores chapadas com uma sombra curta e leve */
 :root {
-  --sombra-suave: 0 2px 8px rgba(40, 35, 130, 0.07);
-  --sombra-elevada: 0 6px 18px rgba(40, 35, 130, 0.12);
-  --sombra-destaque: 0 4px 10px rgba(55, 45, 190, 0.22);
+  --sombra-suave: 0 2px 4px rgba(22, 19, 97, 0.09), 0 6px 18px rgba(22, 19, 97, 0.10);
+  --sombra-elevada: 0 4px 8px rgba(22, 19, 97, 0.11), 0 14px 32px rgba(22, 19, 97, 0.16);
+  --sombra-destaque: 0 5px 14px rgba(4, 0, 148, 0.26);
 }
 
 /* Cards */
@@ -125,13 +127,13 @@ ion-app .ion-page :is(.profile-photo, .category-icon, .company-logo, .avatar) {
 }
 
 ion-app .ion-page .header {
-  box-shadow: 0 10px 30px rgba(21, 29, 163, 0.30);
+  box-shadow: 0 10px 30px rgba(28, 25, 159, 0.30);
 }
 
 ion-app .ion-page .bottom-menu {
   box-shadow:
-    0 -2px 6px rgba(30, 35, 120, 0.06),
-    0 -12px 32px rgba(30, 35, 120, 0.14);
+    0 -2px 6px rgba(35, 34, 116, 0.06),
+    0 -12px 32px rgba(35, 34, 116, 0.14);
 }
 
 /* Ao passar o mouse, o card "levanta" */
@@ -148,3 +150,11 @@ ion-app .ion-page .bottom-menu {
     transition: none !important;
   }
 }
+
+html.tema-penumbra, html.tema-escuro {
+  --sombra-suave: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.25);
+  --sombra-elevada: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+/* No chat, o botão flutuante não cobre o campo de mensagem */
+body:has(app-chatbot:not(.ion-page-hidden)) app-acessibilidade { display: none; }

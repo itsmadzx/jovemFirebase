@@ -42,7 +42,6 @@ export class VocacionalPage {
   readonly areas = AREAS;
   readonly gratis = TESTES.filter(t => !t.premium);
   readonly pagos = TESTES.filter(t => t.premium);
-  readonly cores = ['#4937ef', '#0f766e', '#b45309', '#9d174d', '#1d4ed8', '#6d28d9'];
 
   readonly teste = signal<Teste | null>(null);
   readonly perguntas = signal<Pergunta[]>([]);

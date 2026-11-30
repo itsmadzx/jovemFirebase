@@ -1,5 +1,5 @@
 <ion-header class="ion-no-border">
-  <app-topo modo="marca" titulo="Seja Premium" [voltar]="true"></app-topo>
+  <app-topo [voltar]="true"></app-topo>
 </ion-header>
 
 <ion-content>
@@ -13,8 +13,10 @@
       </div>
     </section>
 
-    @if (premium.ativo()) {
+    @if (premium.assinante()) {
       <p class="ij-alerta ok" role="status">Seu Premium está ativo no plano {{ premium.plano() }} (demonstração).</p>
+    } @else if (premium.emTeste()) {
+      <p class="ij-alerta ok" role="status">Teste grátis ativo até {{ premium.testeAte() | date: 'dd/MM' }}.</p>
     }
 
     <h2>O que você ganha com o Premium?</h2>
@@ -44,7 +46,7 @@
       <p class="ij-alerta" role="alert">{{ aviso() }}</p>
     }
 
-    @if (premium.ativo()) {
+    @if (premium.assinante()) {
       <div class="ij-grade">
         <button type="button" class="ij-botao" (click)="ir('/vocacional')">Fazer os testes Premium</button>
         <button type="button" class="ij-botao" (click)="ir('/editar-avatar')">Personalizar avatar</button>

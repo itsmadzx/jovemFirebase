@@ -1,5 +1,5 @@
 <ion-header class="ion-no-border">
-  <app-topo modo="marca" titulo="Teste vocacional" [voltar]="true"></app-topo>
+  <app-topo [voltar]="true"></app-topo>
 </ion-header>
 
 <ion-content>
@@ -18,7 +18,7 @@
       <h2>Testes gratuitos</h2>
       <div class="ij-grade">
         @for (t of gratis; track t.id) {
-          <article class="ij-card teste" [style.--cor]="cores[$index]">
+          <article class="ij-card teste">
             <span class="selo"><app-icone nome="bussola"></app-icone></span>
             <h3>{{ t.titulo }}</h3>
             <small>Baseado em {{ t.autor }}</small>
@@ -36,7 +36,7 @@
       <h2>Testes Premium, mais precisos</h2>
       <div class="ij-grade">
         @for (t of pagos; track t.id) {
-          <article class="ij-card teste premium" [style.--cor]="cores[$index + 4]">
+          <article class="ij-card teste premium">
             <span class="selo"><app-icone [nome]="premium.ativo() ? 'estrela' : 'cadeado'"></app-icone></span>
             <h3>{{ t.titulo }}</h3>
             <small>Baseado em {{ t.autor }}</small>

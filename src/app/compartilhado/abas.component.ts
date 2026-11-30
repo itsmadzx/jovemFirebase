@@ -31,7 +31,7 @@ import { filter } from 'rxjs';
       background: transparent; color: var(--app-texto2); cursor: pointer; transition: background 0.2s ease;
     }
     app-icone { font-size: 28px; }
-    .ativa { background: var(--app-lilas-claro); color: var(--app-marca); }
+    .ativa { background: var(--app-lilas-claro); color: var(--app-destaque, var(--app-marca)); }
   `],
   standalone: false,
 })

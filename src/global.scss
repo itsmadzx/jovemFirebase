@@ -53,33 +53,35 @@
 }
 
 html.tema-penumbra {
-  --app-fundo: #121132;
-  --app-card: #1c1a48;
-  --app-texto: #ececff;
-  --app-texto2: #b4b2dc;
-  --app-marca: #ceccff;
-  --app-borda: #34317a;
-  --app-realce: #27245f;
-  --app-primaria: #5751e6;
-  --app-contorno: #6964fa;
-  --app-lilas: #353196;
-  --app-lilas-claro: #2a2770;
-  --app-texto-lilas: #eeedff;
+  --app-fundo: #15202b;
+  --app-card: #1e2732;
+  --app-texto: #f7f9f9;
+  --app-texto2: #8b98a5;
+  --app-marca: #f7f9f9;
+  --app-borda: #38444d;
+  --app-realce: #273340;
+  --app-primaria: #3f63e0;
+  --app-contorno: #536471;
+  --app-lilas: #38444d;
+  --app-lilas-claro: #273340;
+  --app-texto-lilas: #f7f9f9;
+  --app-destaque: #7ea6ff;
 }
 
 html.tema-escuro {
-  --app-fundo: #09091a;
-  --app-card: #141330;
-  --app-texto: #e8e8fa;
-  --app-texto2: #a6a5cc;
-  --app-marca: #ceccff;
-  --app-borda: #2a2860;
-  --app-realce: #1d1b47;
-  --app-primaria: #5751e6;
-  --app-contorno: #6964fa;
-  --app-lilas: #2c2980;
-  --app-lilas-claro: #201e58;
-  --app-texto-lilas: #eeedff;
+  --app-fundo: #000000;
+  --app-card: #16181c;
+  --app-texto: #e7e9ea;
+  --app-texto2: #8b9096;
+  --app-marca: #e7e9ea;
+  --app-borda: #2f3336;
+  --app-realce: #1d1f23;
+  --app-primaria: #3f63e0;
+  --app-contorno: #50555a;
+  --app-lilas: #2f3336;
+  --app-lilas-claro: #1d1f23;
+  --app-texto-lilas: #e7e9ea;
+  --app-destaque: #7ea6ff;
 }
 
 /* O botão de acessibilidade não cobre o pop-up */

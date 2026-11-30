@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { MINIMO_OFENSIVA, OfensivaService } from '../services/ofensiva.service';
+import { DIAS_PARA_NASCER, OfensivaService, PROMOCOES } from '../services/ofensiva.service';
 import { PremiumService } from '../services/premium.service';
 
 // Janela do foguinho: dias de ofensiva, o Lumi e a oferta de teste do Premium
@@ -19,16 +19,15 @@ import { PremiumService } from '../services/premium.service';
       <p>
         @if (ofensiva.acesa()) {
           Que orgulho! Seu foguinho está aceso. Volte amanhã para continuar.
-        } @else if (ofensiva.feitaHoje()) {
-          Primeiro passo dado! Volte amanhã para acender o foguinho.
         } @else if (ofensiva.dias()) {
-          Faça algo no app hoje para não perder sua sequência.
+          Faça algo no app hoje para manter seu foguinho vivo.
         } @else {
-          Favorite uma vaga, converse comigo ou faça um teste para começar.
+          Sua ofensiva nasce com {{ nascer }} dias seguidos de uso. Você está em
+          {{ ofensiva.seguidos() }} de {{ nascer }}.
         }
       </p>
 
-      <section class="oferta" [class.liberada]="ofensiva.dias() >= minimo">
+      <section class="oferta" [class.liberada]="ofensiva.dias() > 0">
         @if (premium.assinante()) {
           <b>Você já é Premium</b>
           <small>Continue a ofensiva para manter o ritmo.</small>
@@ -39,16 +38,31 @@ import { PremiumService } from '../services/premium.service';
           <b>Gostou do Premium?</b>
           <small>Seu teste grátis terminou.</small>
           <button type="button" class="ij-botao largo" (click)="planos()">Ver planos</button>
-        } @else if (ofensiva.dias() >= minimo) {
+        } @else if (ofensiva.dias()) {
           <b>Presente da sua ofensiva: 7 dias de Premium grátis</b>
           <small>Sem cartão e sem cobrança.</small>
           <button type="button" class="ij-botao largo" [disabled]="ocupado()" (click)="experimentar()">Experimentar agora</button>
         } @else {
           <b><app-icone nome="cadeado"></app-icone> 7 dias de Premium grátis</b>
-          <small>Libera com {{ minimo }} dias seguidos de ofensiva.</small>
+          <small>Libera quando sua ofensiva nascer.</small>
         }
         @if (aviso()) { <small role="alert">{{ aviso() }}</small> }
       </section>
+
+      @if (!premium.assinante()) {
+        <ul>
+          @for (p of promocoes; track p.dias) {
+            <li [class.liberada]="ofensiva.dias() >= p.dias">
+              <app-icone [nome]="ofensiva.dias() >= p.dias ? 'check' : 'cadeado'"></app-icone>
+              <span>{{ p.desconto }}% de desconto no Premium</span>
+              <small>{{ p.dias }} dias</small>
+            </li>
+          }
+        </ul>
+        @if (ofensiva.desconto()) {
+          <button type="button" class="ij-botao largo" (click)="planos()">Usar {{ ofensiva.desconto() }}% de desconto</button>
+        }
+      }
     </div>
   `,
   styles: [`
@@ -65,6 +79,11 @@ import { PremiumService } from '../services/premium.service';
     .oferta.liberada { border-color: var(--app-contorno); background: var(--app-lilas-claro); }
     b { color: var(--app-marca); font-size: calc(14px * var(--escala-fonte, 1)); }
     small { color: var(--app-texto2); font-size: calc(12px * var(--escala-fonte, 1)); }
+    ul { margin: 12px 0 0; padding: 0; list-style: none; text-align: left; }
+    li { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--app-borda);
+      color: var(--app-texto2); font-size: calc(13px * var(--escala-fonte, 1)); }
+    li span { flex: 1; }
+    li.liberada { color: var(--app-marca); font-weight: 700; }
     @keyframes flutuar { 50% { transform: translateY(-7px); } }
     @media (prefers-reduced-motion: reduce) { img { animation: none; } }
   `],
@@ -78,7 +97,8 @@ export class OfensivaComponent {
   premium = inject(PremiumService);
   private router = inject(Router);
 
-  readonly minimo = MINIMO_OFENSIVA;
+  readonly nascer = DIAS_PARA_NASCER;
+  readonly promocoes = PROMOCOES;
   readonly ocupado = signal(false);
   readonly aviso = signal('');
 

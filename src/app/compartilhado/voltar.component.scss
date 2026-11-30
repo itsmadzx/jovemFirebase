@@ -7,12 +7,12 @@ button {
 
   border: none;
   background: none;
-  color: var(--app-texto2);
+  color: var(--voltar-cor, var(--app-texto2));
 
   font-size: 23px;
   cursor: pointer;
 }
 
-button:hover { color: var(--app-marca); }
+button:hover { color: var(--voltar-cor, var(--app-marca)); }
 
 span { display: none; }

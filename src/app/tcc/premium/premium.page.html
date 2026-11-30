@@ -26,17 +26,21 @@
       }
     </ul>
 
+    @if (ofensiva.desconto() && !premium.assinante()) {
+      <p class="ij-alerta ok" role="status">Sua ofensiva liberou {{ ofensiva.desconto() }}% de desconto nos preços abaixo.</p>
+    }
+
     <div class="planos" role="radiogroup" aria-label="Plano">
       <button type="button" role="radio" [attr.aria-checked]="escolhido() === 'mensal'"
         [class.ativo]="escolhido() === 'mensal'" (click)="escolhido.set('mensal')">
         <strong>Mensal</strong>
-        <span><b>{{ precos.mensal }}</b> / mês</span>
+        <span><b>{{ preco('mensal') }}</b> / mês</span>
         @if (escolhido() === 'mensal') { <i><app-icone nome="check"></app-icone></i> }
       </button>
       <button type="button" role="radio" [attr.aria-checked]="escolhido() === 'anual'"
         [class.ativo]="escolhido() === 'anual'" (click)="escolhido.set('anual')">
         <strong>Anual</strong>
-        <span><b>{{ precos.anual }}</b> / ano</span>
+        <span><b>{{ preco('anual') }}</b> / ano</span>
         <em>Economize 40%</em>
         @if (escolhido() === 'anual') { <i><app-icone nome="check"></app-icone></i> }
       </button>
@@ -74,7 +78,7 @@
       </div>
     } @else {
       <div class="ij-linha entre">
-        <h3>Plano {{ escolhido() }} — {{ precos[escolhido()] }}</h3>
+        <h3>Plano {{ escolhido() }} — {{ preco(escolhido()) }}</h3>
         <button type="button" class="ij-botao leve" (click)="fechar()" aria-label="Fechar">
           <app-icone nome="fechar"></app-icone>
         </button>

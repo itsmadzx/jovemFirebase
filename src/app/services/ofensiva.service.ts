@@ -9,8 +9,15 @@ function dia(atras = 0): string {
   return data.toLocaleDateString('sv-SE');
 }
 
-// Dias seguidos para o foguinho acender e as ofertas aparecerem
-export const MINIMO_OFENSIVA = 2;
+// A ofensiva nasce (vale 1) no terceiro dia seguido de uso
+export const DIAS_PARA_NASCER = 3;
+
+// Descontos no Premium que aparecem conforme a ofensiva cresce (demonstração)
+export const PROMOCOES = [
+  { dias: 7, desconto: 10 },
+  { dias: 15, desconto: 20 },
+  { dias: 30, desconto: 30 }
+];
 
 // Só para apresentar o projeto no computador: abrir /inicio?ofensiva=3
 let demonstracao = ['localhost', '127.0.0.1'].includes(location.hostname)
@@ -32,13 +39,17 @@ export class OfensivaService {
   private readonly hoje = signal(dia());
 
   readonly feitaHoje = computed(() => this.ultimo() === this.hoje());
-  // A sequência se perde quando passa um dia inteiro sem interação
-  readonly dias = computed(() => {
+  // Dias seguidos de uso; a sequência se perde quando passa um dia inteiro sem interação
+  readonly seguidos = computed(() => {
     this.hoje();
     return this.ultimo() === dia() || this.ultimo() === dia(1) ? this.total() : 0;
   });
-  // Laranja só depois da interação de hoje, com pelo menos 2 dias seguidos
-  readonly acesa = computed(() => this.feitaHoje() && this.dias() >= MINIMO_OFENSIVA);
+  // Valor da ofensiva: 0 até o terceiro dia seguido, depois cresce um por dia
+  readonly dias = computed(() => Math.max(0, this.seguidos() - DIAS_PARA_NASCER + 1));
+  // Laranja quando a ofensiva existe e a pessoa interagiu hoje
+  readonly acesa = computed(() => this.feitaHoje() && this.dias() > 0);
+  readonly desconto = computed(() =>
+    PROMOCOES.filter(p => this.dias() >= p.dias).reduce((maior, p) => Math.max(maior, p.desconto), 0));
 
   constructor() {
     setInterval(() => this.hoje.set(dia()), 60000);
@@ -61,7 +72,7 @@ export class OfensivaService {
             const dias = demonstracao;
             demonstracao = 0;
             this.pendente = false;
-            this.gravar(usuario.uid, dias);
+            this.gravar(usuario.uid, dias + DIAS_PARA_NASCER - 1);
           } else if (this.pendente) {
             this.pendente = false;
             this.marcar();

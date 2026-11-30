@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { NavController } from '@ionic/angular/lazy';
 
+import { OfensivaService } from '../../services/ofensiva.service';
 import { PRECOS, Plano, PremiumService } from '../../services/premium.service';
 
 @Component({
@@ -14,7 +15,8 @@ export class PremiumPage {
   premium = inject(PremiumService);
   private nav = inject(NavController);
 
-  readonly precos = PRECOS;
+  ofensiva = inject(OfensivaService);
+
   readonly beneficios = [
     { icone: 'balao', texto: 'Chat com o Lumi com limite maior: 100 mensagens por dia.' },
     { icone: 'bussola', texto: 'Testes vocacionais mais precisos: 2 testes extras, com 40 perguntas ou mais e resultado detalhado.' },
@@ -32,6 +34,12 @@ export class PremiumPage {
   cartao = '';
   validade = '';
   cvv = '';
+
+  // Preço já com o desconto conquistado pela ofensiva
+  preco(plano: Plano): string {
+    const cheio = Number(PRECOS[plano].replace(/[^\d,]/g, '').replace(',', '.'));
+    return 'R$ ' + (cheio * (100 - this.ofensiva.desconto()) / 100).toFixed(2).replace('.', ',');
+  }
 
   ionViewWillEnter(): void {
     this.fechar();

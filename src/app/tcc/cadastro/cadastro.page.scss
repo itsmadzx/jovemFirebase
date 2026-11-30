@@ -1,5 +1,5 @@
 ion-content {
-  --background: var(--t-bg-f8f9ff, #f8f9ff);
+  --background: var(--t-bg-f8f9ff, #fafcfd);
 }
 
 * {
@@ -22,7 +22,7 @@ ion-content {
 
   padding: 40px 25px;
 
-  background: var(--t-bg-f8f9ff, #f8f9ff);
+  background: var(--t-bg-f8f9ff, #fafcfd);
 }
 
 
@@ -52,13 +52,13 @@ ion-content {
 
   background: linear-gradient(
     145deg,
-    var(--t-bg-746cff, #746cff),
-    var(--t-bg-4434e9, #4434e9)
+    var(--t-bg-746cff, #377bae),
+    var(--t-bg-4434e9, #4379a3)
   );
 
   color: white;
 
-  box-shadow: 0 10px 25px rgba(68, 52, 233, 0.25);
+  box-shadow: 0 10px 25px rgba(67, 121, 163, 0.25);
 
   margin-bottom: 15px;
 }
@@ -70,7 +70,7 @@ ion-content {
 .logo-area h1 {
   margin: 0;
 
-  color: var(--t-fg-1528a5, #1528a5);
+  color: var(--t-fg-1528a5, #386282);
 
   font-size: calc(30px * var(--escala-fonte, 1));
 
@@ -80,7 +80,7 @@ ion-content {
 .logo-area p {
   margin: 7px 0 0;
 
-  color: var(--t-fg-5969bd, #5969bd);
+  color: var(--t-fg-5969bd, #718ea5);
 
   font-size: calc(15px * var(--escala-fonte, 1));
 }
@@ -101,13 +101,13 @@ ion-content {
   padding: 32px 35px;
 
   box-shadow:
-    0 12px 35px rgba(38, 42, 150, 0.10);
+    0 12px 35px rgba(65, 98, 123, 0.10);
 }
 
 .cadastro-form h2 {
   margin: 0;
 
-  color: var(--t-fg-1528a5, #1528a5);
+  color: var(--t-fg-1528a5, #386282);
 
   font-size: calc(27px * var(--escala-fonte, 1));
 
@@ -117,7 +117,7 @@ ion-content {
 .cadastro-description {
   margin: 7px 0 25px;
 
-  color: var(--t-fg-6874ad, #6874ad);
+  color: var(--t-fg-6874ad, #798d9c);
 
   font-size: calc(15px * var(--escala-fonte, 1));
 }
@@ -138,7 +138,7 @@ ion-content {
 
   margin-bottom: 7px;
 
-  color: var(--t-fg-2637a8, #2637a8);
+  color: var(--t-fg-2637a8, #456c89);
 
   font-size: calc(14px * var(--escala-fonte, 1));
 
@@ -154,11 +154,11 @@ ion-content {
 
   padding: 0 15px;
 
-  border: 2px solid var(--t-bd-e4e6f5, #e4e6f5);
+  border: 2px solid var(--t-bd-e4e6f5, #e8edf1);
 
   border-radius: 15px;
 
-  background: var(--t-bg-fafaff, #fafaff);
+  background: var(--t-bg-fafaff, #fbfdfe);
 
   transition:
     border-color 0.2s ease,
@@ -166,10 +166,10 @@ ion-content {
 }
 
 .input-box:focus-within {
-  border-color: var(--t-bd-5a4af3, #5a4af3);
+  border-color: var(--t-bd-5a4af3, #3f7aa7);
 
   box-shadow:
-    0 0 0 3px rgba(90, 74, 243, 0.10);
+    0 0 0 3px rgba(63, 122, 167, 0.10);
 }
 
 .input-box ion-icon {
@@ -177,7 +177,7 @@ ion-content {
 
   font-size: 21px;
 
-  color: var(--t-fg-5969bd, #5969bd);
+  color: var(--t-fg-5969bd, #718ea5);
 }
 
 .input-box input {
@@ -191,13 +191,13 @@ ion-content {
 
   background: transparent;
 
-  color: var(--t-fg-252b52, #252b52);
+  color: var(--t-fg-252b52, #303d47);
 
   font-size: calc(15px * var(--escala-fonte, 1));
 }
 
 .input-box input::placeholder {
-  color: var(--t-fg-9aa2c5, #9aa2c5);
+  color: var(--t-fg-9aa2c5, #a4b1bb);
 }
 
 
@@ -234,8 +234,8 @@ ion-content {
 
   background: linear-gradient(
     90deg,
-    var(--t-bg-4937ef, #4937ef),
-    var(--t-bg-543fff, #543fff)
+    var(--t-bg-4937ef, #407aa6),
+    var(--t-bg-543fff, #377bae)
   );
 
   color: white;
@@ -247,7 +247,7 @@ ion-content {
   cursor: pointer;
 
   box-shadow:
-    0 8px 20px rgba(73, 55, 239, 0.22);
+    0 8px 20px rgba(64, 122, 166, 0.22);
 
   transition:
     transform 0.2s ease,
@@ -262,7 +262,7 @@ ion-content {
   transform: translateY(-2px);
 
   box-shadow:
-    0 10px 25px rgba(73, 55, 239, 0.30);
+    0 10px 25px rgba(64, 122, 166, 0.30);
 }
 
 .cadastro-button:active {
@@ -288,7 +288,7 @@ ion-content {
 
   text-align: center;
 
-  color: var(--t-fg-6874ad, #6874ad);
+  color: var(--t-fg-6874ad, #798d9c);
 
   font-size: calc(14px * var(--escala-fonte, 1));
 }
@@ -300,7 +300,7 @@ ion-content {
 
   padding: 3px;
 
-  color: var(--t-fg-4937ef, #4937ef);
+  color: var(--t-fg-4937ef, #407aa6);
 
   font-size: calc(14px * var(--escala-fonte, 1));
 
@@ -396,7 +396,7 @@ ion-content {
 
     background: transparent;
 
-    color: var(--t-fg-5969bd, #5969bd);
+    color: var(--t-fg-5969bd, #718ea5);
 
     cursor: pointer;
   }

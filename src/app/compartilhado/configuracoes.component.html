@@ -1,108 +1,78 @@
 <div class="ij-fundo" (click)="fechar.emit()"></div>
 
-<div class="janela ij-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-config">
-  <header class="cabeca">
-    <button type="button" aria-label="Voltar" (click)="fechar.emit()"><app-icone nome="voltar"></app-icone></button>
-    <h2 id="titulo-config">Configurações</h2>
+<div class="janela gaveta" role="dialog" aria-modal="true" aria-labelledby="titulo-config">
+  <header>
+    @if (secao()) {
+      <button type="button" aria-label="Voltar" (click)="abrir('')"><app-icone nome="voltar"></app-icone></button>
+    }
+    <h2 id="titulo-config">
+      {{ secao() === 'conta' ? 'Conta' : secao() === 'privacidade' ? 'Privacidade' : 'Configurações' }}
+    </h2>
+    <button type="button" class="fechar" aria-label="Fechar" (click)="fechar.emit()"><app-icone nome="fechar"></app-icone></button>
   </header>
 
-  <button class="opcao" type="button" (click)="alternarConta()">
-    <app-icone nome="pessoa"></app-icone><span>Conta</span><app-icone nome="seta"></app-icone>
-  </button>
-  @if (contaAberta()) {
-  <div class="grupo">
-  <button class="opcao menor" type="button" (click)="abrir('nome')">
-    <app-icone nome="pessoa"></app-icone><span>Nome de usuário</span><app-icone nome="seta"></app-icone>
-  </button>
-  @if (secao() === 'nome') {
-    <div class="ij-bloco">
-      <label class="ij-campo">Nome de usuário
-        <input maxlength="30" autocomplete="username" [ngModel]="nomeUsuario()" (ngModelChange)="nomeUsuario.set($event)">
-      </label>
-      <button class="ij-botao" type="button" [disabled]="ocupado()" (click)="salvarNome()">Salvar</button>
-    </div>
-  }
+  @switch (secao()) {
 
-  <button class="opcao menor" type="button" (click)="abrir('email')">
-    <app-icone nome="email"></app-icone><span>E-mail</span><app-icone nome="seta"></app-icone>
-  </button>
-  @if (secao() === 'email') {
-    <div class="ij-bloco">
-      <p>Atual: {{ emailAtual }}</p>
-      <label class="ij-campo">Novo e-mail <input type="email" [(ngModel)]="novoEmail"></label>
-      <label class="ij-campo">Senha atual <input type="password" autocomplete="current-password" [(ngModel)]="senhaAtual"></label>
-      <button class="ij-botao" type="button" [disabled]="ocupado()" (click)="salvarEmail()">Enviar confirmação</button>
-    </div>
-  }
+    @case ('conta') {
+      <div class="abas" role="tablist">
+        @for (a of abasConta; track a.id) {
+          <button type="button" role="tab" [attr.aria-selected]="aba() === a.id" [class.ativa]="aba() === a.id"
+            (click)="trocarAba(a.id)">{{ a.nome }}</button>
+        }
+      </div>
 
-  <button class="opcao menor" type="button" (click)="abrir('senha')">
-    <app-icone nome="cadeado"></app-icone><span>Senha</span><app-icone nome="seta"></app-icone>
-  </button>
-  @if (secao() === 'senha') {
-    <div class="ij-bloco">
-      <label class="ij-campo">Senha atual <input type="password" autocomplete="current-password" [(ngModel)]="senhaAtual"></label>
-      <label class="ij-campo">Nova senha <input type="password" autocomplete="new-password" [(ngModel)]="novaSenha"></label>
-      <label class="ij-campo">Repita a nova senha <input type="password" autocomplete="new-password" [(ngModel)]="repetir"></label>
-      <button class="ij-botao" type="button" [disabled]="ocupado()" (click)="salvarSenha()">Alterar senha</button>
-    </div>
-  }
-  @if (aviso()) {
-    <p class="ij-alerta" [class.ok]="!falhou()" role="alert">{{ aviso() }}</p>
-  }
-  </div>
-  }
-
-  <button class="opcao" type="button" (click)="abrir('notificacoes')">
-    <app-icone nome="balao"></app-icone><span>Notificações</span><app-icone nome="seta"></app-icone>
-  </button>
-  @if (secao() === 'notificacoes') {
-    <div class="ij-bloco">
-      @for (item of atividades.lista().slice(0, 6); track item.id) {
-        <p><b>{{ item.titulo }}</b>{{ item.lida ? '' : ' · nova' }}<br>{{ item.texto }}</p>
-      } @empty {
-        <p>Nenhuma notificação ainda.</p>
+      @switch (aba()) {
+        @case ('nome') {
+          <label class="ij-campo">Nome de usuário
+            <input maxlength="30" autocomplete="username" [ngModel]="nomeUsuario()" (ngModelChange)="nomeUsuario.set($event)">
+          </label>
+          <button class="ij-botao largo" type="button" [disabled]="ocupado()" (click)="salvarNome()">Salvar</button>
+        }
+        @case ('email') {
+          <p class="atual">Atual: {{ emailAtual }}</p>
+          <label class="ij-campo">Novo e-mail <input type="email" [(ngModel)]="novoEmail"></label>
+          <label class="ij-campo">Senha atual <input type="password" autocomplete="current-password" [(ngModel)]="senhaAtual"></label>
+          <button class="ij-botao largo" type="button" [disabled]="ocupado()" (click)="salvarEmail()">Enviar confirmação</button>
+        }
+        @case ('senha') {
+          <label class="ij-campo">Senha atual <input type="password" autocomplete="current-password" [(ngModel)]="senhaAtual"></label>
+          <label class="ij-campo">Nova senha <input type="password" autocomplete="new-password" [(ngModel)]="novaSenha"></label>
+          <label class="ij-campo">Repita a nova senha <input type="password" autocomplete="new-password" [(ngModel)]="repetir"></label>
+          <button class="ij-botao largo" type="button" [disabled]="ocupado()" (click)="salvarSenha()">Alterar senha</button>
+        }
       }
-      @if (atividades.naoLidas()) {
-        <button class="ij-botao" type="button" (click)="lerTodas()">Marcar todas como lidas</button>
+      @if (aviso()) {
+        <p class="ij-alerta" [class.ok]="!falhou()" role="alert">{{ aviso() }}</p>
       }
-    </div>
+    }
+
+    @case ('privacidade') {
+      <div class="lista">
+        <a [href]="termos" target="_blank" rel="noopener noreferrer">
+          <app-icone nome="documento"></app-icone><span>Termos de Uso</span><app-icone nome="externo"></app-icone>
+        </a>
+        <a [href]="termos" target="_blank" rel="noopener noreferrer">
+          <app-icone nome="escudo"></app-icone><span>Política de Privacidade</span><app-icone nome="externo"></app-icone>
+        </a>
+      </div>
+    }
+
+    @default {
+      <div class="lista">
+        <button type="button" (click)="abrir('conta')">
+          <app-icone nome="pessoa"></app-icone><span>Conta</span><app-icone nome="seta"></app-icone>
+        </button>
+        <button type="button" (click)="abrir('privacidade')">
+          <app-icone nome="escudo"></app-icone><span>Privacidade</span><app-icone nome="seta"></app-icone>
+        </button>
+        <a [href]="ajuda" target="_blank" rel="noopener noreferrer">
+          <app-icone nome="ajuda"></app-icone><span>Ajuda e Suporte</span><app-icone nome="externo"></app-icone>
+        </a>
+      </div>
+      <button type="button" class="sair" (click)="sair()">
+        <app-icone nome="sair"></app-icone> Sair da conta
+      </button>
+      @if (aviso()) { <p class="ij-alerta" role="alert">{{ aviso() }}</p> }
+    }
   }
-
-  <button class="opcao" type="button" (click)="abrir('aparencia')">
-    <app-icone nome="paleta"></app-icone><span>Aparência</span><app-icone nome="seta"></app-icone>
-  </button>
-  @if (secao() === 'aparencia') {
-    <div class="ij-bloco ij-chips">
-      @for (tema of temas; track tema.valor) {
-        <button type="button" [class.ativo]="preferencias.atual().tema === tema.valor"
-          (click)="preferencias.alterar({ tema: tema.valor })">{{ tema.nome }}</button>
-      }
-    </div>
-  }
-
-  <button class="opcao" type="button" (click)="acessibilidade()">
-    <app-icone nome="acessivel"></app-icone><span>Acessibilidade</span><app-icone nome="seta"></app-icone>
-  </button>
-
-  <button class="opcao" type="button" (click)="abrir('privacidade')">
-    <app-icone nome="escudo"></app-icone><span>Privacidade</span><app-icone nome="seta"></app-icone>
-  </button>
-  @if (secao() === 'privacidade') {
-    <div class="ij-bloco">
-      <a class="ij-item" [href]="termos" target="_blank" rel="noopener noreferrer">
-        <app-icone nome="documento"></app-icone><span>Termos de Uso</span><app-icone nome="externo"></app-icone>
-      </a>
-      <a class="ij-item" [href]="termos" target="_blank" rel="noopener noreferrer">
-        <app-icone nome="escudo"></app-icone><span>Política de Privacidade</span><app-icone nome="externo"></app-icone>
-      </a>
-    </div>
-  }
-
-  <a class="opcao" [href]="ajuda" target="_blank" rel="noopener noreferrer">
-    <app-icone nome="ajuda"></app-icone><span>Ajuda e Suporte</span><app-icone nome="seta"></app-icone>
-  </a>
-
-  <button class="opcao sair" type="button" (click)="sair()">
-    <app-icone nome="sair"></app-icone><span>Sair da conta</span><app-icone nome="seta"></app-icone>
-  </button>
 </div>

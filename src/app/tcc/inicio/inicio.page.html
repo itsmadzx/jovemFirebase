@@ -38,14 +38,19 @@
     </nav>
 
     <section class="banner">
-      <div>
-        <h1>{{ slides[slide()].titulo }}</h1>
-        <p>{{ slides[slide()].descricao }}</p>
-        <button type="button" class="ij-botao" (click)="ir(slides[slide()].rota)">
-          {{ slides[slide()].botao }} <app-icone nome="seta"></app-icone>
-        </button>
-      </div>
-      <img [src]="'assets/lumi/' + slides[slide()].imagem + '.png'" alt="Lumi, o mascote do Impulso Jovem">
+      <!-- Os destaques ficam empilhados: o quadro tem sempre o tamanho do maior -->
+      @for (s of slides; track s.rota) {
+        <div class="slide" [class.atual]="slide() === $index">
+          <div>
+            <h1>{{ s.titulo }}</h1>
+            <p>{{ s.descricao }}</p>
+            <button type="button" class="ij-botao" (click)="ir(s.rota)">
+              {{ s.botao }} <app-icone nome="seta"></app-icone>
+            </button>
+          </div>
+          <img [src]="'assets/lumi/' + s.imagem + '.png'" alt="Lumi, o mascote do Impulso Jovem">
+        </div>
+      }
       <div class="pontos">
         @for (s of slides; track s.rota) {
           <button type="button" [class.ativo]="slide() === $index" [attr.aria-label]="'Destaque ' + ($index + 1)"

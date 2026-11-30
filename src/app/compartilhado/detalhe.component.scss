@@ -2,7 +2,7 @@
   position: fixed;
   z-index: 200;
   inset: 0;
-  background: rgba(13, 24, 32, 0.65);
+  background: rgba(6, 5, 40, 0.65);
   backdrop-filter: blur(4px);
   animation: aparecer 0.2s ease;
 }
@@ -75,7 +75,7 @@ button, a {
 a {
   flex: 1;
   border-color: transparent;
-  background: #407aa6;
+  background: #1a17cf;
   color: #ffffff;
   box-shadow: var(--sombra-destaque);
 }

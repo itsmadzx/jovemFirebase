@@ -9,13 +9,14 @@ import { ConfiguracoesComponent } from './configuracoes.component';
 import { DetalheComponent } from './detalhe.component';
 import { IconeComponent } from './icone.component';
 import { LogoComponent } from './logo.component';
+import { OfensivaComponent } from './ofensiva.component';
 import { RodapeComponent } from './rodape.component';
 import { TopoComponent } from './topo.component';
 import { VoltarComponent } from './voltar.component';
 
 const componentes = [
   AbasComponent, CartaoComponent, ConfiguracoesComponent, DetalheComponent,
-  IconeComponent, LogoComponent, RodapeComponent, TopoComponent, VoltarComponent
+  IconeComponent, LogoComponent, OfensivaComponent, RodapeComponent, TopoComponent, VoltarComponent
 ];
 
 @NgModule({

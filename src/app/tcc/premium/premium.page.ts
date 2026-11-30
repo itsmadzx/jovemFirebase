@@ -35,7 +35,7 @@ export class PremiumPage {
 
   ionViewWillEnter(): void {
     this.fechar();
-    this.escolhido.set(this.premium.ativo() ? this.premium.plano() : 'mensal');
+    this.escolhido.set(this.premium.assinante() ? this.premium.plano() : 'mensal');
   }
 
   ionViewWillLeave(): void {

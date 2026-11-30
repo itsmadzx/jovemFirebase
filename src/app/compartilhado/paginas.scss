@@ -1,7 +1,7 @@
 /* Estilo das páginas de Cursos e Vagas */
 
 ion-toolbar {
-  --background: #244f70;
+  --background: #08068e;
   --color: #ffffff;
 }
 
@@ -25,7 +25,7 @@ button { cursor: pointer; }
 button:disabled { opacity: 0.55; cursor: default; }
 
 :is(button, a, input, select):focus-visible {
-  outline: 3px solid #b1d0e7;
+  outline: 3px solid #9d9bfd;
   outline-offset: 2px;
 }
 

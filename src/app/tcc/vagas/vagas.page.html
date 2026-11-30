@@ -1,5 +1,5 @@
 <ion-header class="ion-no-border">
-  <app-topo [voltar]="true" titulo="Vagas"></app-topo>
+  <app-topo [voltar]="true"></app-topo>
 </ion-header>
 
 <ion-content>
@@ -85,7 +85,7 @@
 
     <p class="contagem" aria-live="polite">
       {{ servico.carregando() ? 'Buscando vagas...' : filtradas().length + ' resultado(s)' }}
-      @if (salvas().length) { <span>· {{ salvas().length }} favorita(s) · {{ candidaturas() }} candidatura(s)</span> }
+      @if (salvas().length) { <span>· {{ salvas().length }} favorita(s)</span> }
     </p>
 
     <div class="grade">

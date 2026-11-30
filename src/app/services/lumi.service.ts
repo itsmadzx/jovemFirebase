@@ -3,6 +3,7 @@ import { Auth, authState } from '@angular/fire/auth';
 import { Firestore, doc, getDoc, setDoc } from '@angular/fire/firestore';
 
 import { Turno, perguntarIa } from './ia-api';
+import { OfensivaService } from './ofensiva.service';
 import { PremiumService } from './premium.service';
 
 export interface Mensagem {
@@ -10,6 +11,12 @@ export interface Mensagem {
   texto: string;
   hora: number;
   offline?: boolean;    // respostas antigas, de antes da IA nova
+}
+
+export interface Conversa {
+  id: string;
+  titulo: string;
+  mensagens: Mensagem[];
 }
 
 export interface Problema {
@@ -40,11 +47,14 @@ export class LumiService {
   private auth = inject(Auth);
   private firestore = inject(Firestore);
   private premium = inject(PremiumService);
+  private ofensiva = inject(OfensivaService);
   private conversa = 0;
   private contexto = '';
 
   readonly chave = signal(lerChave());
-  readonly mensagens = signal<Mensagem[]>([]);
+  readonly conversas = signal<Conversa[]>([]);      // a mais recente primeiro
+  readonly atual = signal('');                       // vazio = conversa nova
+  readonly mensagens = computed(() => this.conversas().find(c => c.id === this.atual())?.mensagens ?? []);
   readonly pensando = signal(false);
   readonly usadas = signal(0);
   readonly aviso = signal('');
@@ -60,7 +70,8 @@ export class LumiService {
       this.aviso.set('');
       this.problema.set(null);
       this.usadas.set(0);
-      this.mensagens.set(usuario ? this.ler(usuario.uid) : []);
+      this.conversas.set(usuario ? this.ler(usuario.uid) : []);
+      this.atual.set(this.conversas()[0]?.id ?? '');
 
       if (usuario) {
         getDoc(doc(this.firestore, `usuarios/${usuario.uid}`))
@@ -114,6 +125,7 @@ export class LumiService {
     }
 
     this.contexto = contexto;
+    this.ofensiva.marcar();
     this.adicionar(uid, { de: 'pessoa', texto: limpo, hora: Date.now() });
     await this.responder(uid);
   }
@@ -126,16 +138,29 @@ export class LumiService {
     }
   }
 
-  limpar(): void {
-    const uid = this.auth.currentUser?.uid;
-    if (!uid) {
+  nova(): void {
+    this.abrir('');
+  }
+
+  abrir(id: string): void {
+    if (this.pensando()) {
       return;
     }
-    this.conversa++;
-    this.pensando.set(false);
+    this.atual.set(id);
+    this.contexto = '';
     this.aviso.set('');
     this.problema.set(null);
-    this.mensagens.set([]);
+  }
+
+  apagar(id: string): void {
+    const uid = this.auth.currentUser?.uid;
+    if (!uid || this.pensando()) {
+      return;
+    }
+    this.conversas.update(lista => lista.filter(c => c.id !== id));
+    if (this.atual() === id) {
+      this.abrir('');
+    }
     this.guardar(uid);
   }
 
@@ -181,23 +206,38 @@ export class LumiService {
   }
 
   private adicionar(uid: string, mensagem: Mensagem): void {
-    this.mensagens.update(lista => [...lista, mensagem].slice(-60));
+    const antiga = this.conversas().find(c => c.id === this.atual());
+    const conversa: Conversa = antiga
+      ? { ...antiga, mensagens: [...antiga.mensagens, mensagem].slice(-60) }
+      : { id: Date.now().toString(36), titulo: mensagem.texto.slice(0, 45), mensagens: [mensagem] };
+
+    this.atual.set(conversa.id);
+    this.conversas.update(lista => [conversa, ...lista.filter(c => c.id !== conversa.id)].slice(0, 30));
     this.guardar(uid);
   }
 
   private guardar(uid: string): void {
     try {
-      localStorage.setItem(`impulso-lumi-${uid}`, JSON.stringify(this.mensagens()));
+      localStorage.setItem(`impulso-conversas-${uid}`, JSON.stringify(this.conversas()));
+      localStorage.removeItem(`impulso-lumi-${uid}`);
     } catch {
-      // sem armazenamento: a conversa fica só enquanto o app estiver aberto
+      // sem armazenamento: as conversas ficam só enquanto o app estiver aberto
     }
   }
 
-  private ler(uid: string): Mensagem[] {
+  private ler(uid: string): Conversa[] {
     try {
-      const lista = JSON.parse(localStorage.getItem(`impulso-lumi-${uid}`) ?? '[]');
-      // As antigas "respostas prontas" saem da conversa
-      return Array.isArray(lista) ? lista.filter((m: Mensagem) => !m.offline) : [];
+      const salvas = localStorage.getItem(`impulso-conversas-${uid}`);
+      if (salvas) {
+        const lista = JSON.parse(salvas);
+        return Array.isArray(lista) ? lista : [];
+      }
+      // A conversa única da versão anterior vira a primeira da lista
+      const antigas: Mensagem[] = JSON.parse(localStorage.getItem(`impulso-lumi-${uid}`) ?? '[]')
+        .filter((m: Mensagem) => !m.offline);
+      return antigas.length
+        ? [{ id: 'primeira', titulo: antigas[0].texto.slice(0, 45), mensagens: antigas }]
+        : [];
     } catch {
       return [];
     }

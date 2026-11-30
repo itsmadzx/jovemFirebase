@@ -22,7 +22,19 @@ app-voltar, .seta { flex: none; margin-right: -4px; }
 .texto {
   flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere;
   span { color: var(--app-texto2); font-size: calc(13px * var(--escala-fonte, 1)); }
-  h1 { margin: 0; color: var(--app-marca); font-size: calc(19px * var(--escala-fonte, 1)); font-weight: 700; line-height: 1.25; }
+  strong { color: var(--app-marca); font-size: calc(19px * var(--escala-fonte, 1)); font-weight: 700; line-height: 1.25; }
+}
+
+.fogo {
+  flex: none; display: flex; align-items: center; gap: 2px; height: 44px; padding: 0 12px 0 8px;
+  border: 1px solid var(--app-borda); border-radius: 30px; background: var(--app-card); color: var(--app-texto2); box-shadow: var(--sombra-suave);
+  svg { width: 28px; height: 28px; }
+  b { font-size: calc(15px * var(--escala-fonte, 1)); }
+  .fora { fill: #a9a9b8; }
+  .dentro { fill: #d8d8e0; }
+  &.aceso { border-color: #ffb066; color: #c2410c; }
+  &.aceso .fora { fill: #ff7a1a; }
+  &.aceso .dentro { fill: #ffd23f; }
 }
 
 .redondo {
@@ -43,7 +55,7 @@ app-voltar, .seta { flex: none; margin-right: -4px; }
   width: 100%; display: flex; gap: 12px; margin-bottom: 10px; padding: 14px;
   border: 2px solid var(--app-borda); border-radius: 18px; background: transparent; color: inherit; text-align: left;
 }
-.aviso.nova { border-color: #377bae; background: var(--app-realce); }
+.aviso.nova { border-color: #0b07de; background: var(--app-realce); }
 .aviso app-icone { font-size: 24px; color: var(--app-marca); }
 .aviso > span { display: flex; flex-direction: column; gap: 4px; font-size: calc(14px * var(--escala-fonte, 1)); }
 .aviso small { color: var(--app-texto2); }

@@ -69,7 +69,7 @@
 .ij-alerta { padding: 12px 14px; border: 2px solid #d97706; border-radius: 14px; }
 .ij-alerta.ok { border-color: #059669; }
 
-.ij-fundo { position: fixed; z-index: 200; inset: 0; background: rgba(13, 24, 32, 0.65); backdrop-filter: blur(4px); }
+.ij-fundo { position: fixed; z-index: 200; inset: 0; background: rgba(6, 5, 40, 0.65); backdrop-filter: blur(4px); }
 .ij-modal {
   position: fixed; z-index: 201; inset: 0; margin: auto; box-sizing: border-box;
   width: min(620px, 94vw); height: fit-content; max-height: 90%; overflow-y: auto; padding: 20px;

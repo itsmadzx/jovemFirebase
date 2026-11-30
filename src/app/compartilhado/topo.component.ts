@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnDestroy, Output, inject, signal } fro
 import { Router } from '@angular/router';
 
 import { Atividade, AtividadeService } from '../services/atividade.service';
+import { OfensivaService } from '../services/ofensiva.service';
 import { PreferenciasService } from '../services/preferencias.service';
 import { UsuarioService } from '../services/usuario.service';
 
@@ -18,19 +19,19 @@ function saudar(hora: number): string {
 })
 export class TopoComponent implements OnDestroy {
 
-  // Padrão: voltar, foto e saudação (ou título curto). "ia": só foto e notificações
-  @Input() modo: '' | 'ia' = '';
   @Input() voltar = false;
-  @Input() titulo = '';
+  @Input() ofensiva = false;    // o foguinho aparece só na tela inicial
   @Output() retorno = new EventEmitter<void>();    // quando a tela decide o que o voltar faz
 
   usuarios = inject(UsuarioService);
   atividades = inject(AtividadeService);
+  sequencia = inject(OfensivaService);
   private preferencias = inject(PreferenciasService);
   private router = inject(Router);
 
   readonly saudacao = signal(saudar(new Date().getHours()));
   readonly aberto = signal(false);
+  readonly vendoOfensiva = signal(false);
 
   private relogio = setInterval(() => this.saudacao.set(saudar(new Date().getHours())), 30000);
 

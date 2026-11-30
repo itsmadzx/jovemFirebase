@@ -23,12 +23,12 @@
   <style>
     #abertura {
       position: fixed; z-index: 100000; inset: 0; display: flex; align-items: center; justify-content: center;
-      background: #f3f5f7; transition: opacity 0.35s ease;
+      background: #f4f6f9; transition: opacity 0.35s ease;
     }
     #abertura img { width: min(190px, 48vw); animation: abertura-pulso 1.6s ease-in-out infinite; }
     #abertura.sumindo { opacity: 0; pointer-events: none; }
-    html[data-abertura="penumbra"] #abertura { background: #15202b; }
-    html[data-abertura="escuro"] #abertura { background: #000000; }
+    html[data-abertura="penumbra"] #abertura { background: #f4f6f9; }
+    html[data-abertura="escuro"] #abertura { background: #f4f6f9; }
     @keyframes abertura-pulso { 50% { transform: scale(1.07); } }
     @media (prefers-reduced-motion: reduce) { #abertura img { animation: none; } }
   </style>

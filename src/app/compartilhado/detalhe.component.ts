@@ -1,8 +1,9 @@
 import { Component, EventEmitter, HostListener, Input, OnChanges, Output, inject } from '@angular/core';
 
 import { AtividadeService } from '../services/atividade.service';
-import { FavoritosService, NOMES_STATUS, StatusFavorito } from '../services/favoritos.service';
+import { FavoritosService, NOMES_STATUS, SITUACOES } from '../services/favoritos.service';
 import { ItemCatalogo } from '../services/item';
+import { OfensivaService } from '../services/ofensiva.service';
 
 // Pop-up com a explicação do curso ou da vaga
 @Component({
@@ -15,16 +16,20 @@ export class DetalheComponent implements OnChanges {
 
   favoritos = inject(FavoritosService);
   private atividades = inject(AtividadeService);
+  private ofensiva = inject(OfensivaService);
 
   @Input() item: ItemCatalogo | null = null;
   @Output() fechar = new EventEmitter<void>();
 
   readonly nomes = NOMES_STATUS;
-  readonly situacoes: StatusFavorito[] = ['interesse', 'andamento', 'concluido'];
+  readonly situacoes = SITUACOES;
 
   rascunho: string | null = null;
 
   ngOnChanges(): void {
+    if (this.item) {
+      this.ofensiva.marcar();
+    }
     this.rascunho = null;
   }
 

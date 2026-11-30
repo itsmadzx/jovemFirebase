@@ -25,7 +25,7 @@
 }
 .ij-botao:hover { transform: translateY(-2px); }
 .ij-botao:disabled { opacity: 0.45; cursor: default; transform: none; }
-.ij-botao.leve { border-color: transparent; background: var(--app-lilas-claro); color: var(--app-marca) !important; box-shadow: none; }
+.ij-botao.leve { border: 1px solid var(--app-borda); background: var(--app-card); color: var(--app-marca) !important; box-shadow: var(--sombra-suave); }
 .ij-botao.perigo { background: #b91c1c; box-shadow: none; }
 .ij-botao.largo { display: flex; width: 100%; box-sizing: border-box; margin-top: 12px; }
 
@@ -43,8 +43,8 @@
 }
 .ij-campo :is(input, select, textarea) {
   width: 100%; box-sizing: border-box; padding: 11px 13px;
-  border: 1.5px solid var(--app-borda); border-radius: 22px;
-  background: var(--app-card); color: var(--app-texto);
+  border: 1px solid var(--app-borda); border-radius: 16px;
+  background: var(--app-card); color: var(--app-texto); box-shadow: var(--sombra-suave);
   font-family: inherit; font-size: calc(15px * var(--escala-fonte, 1));
 }
 .ij-campo :is(input, select, textarea):focus { border-color: var(--app-contorno); outline: none; }
@@ -69,7 +69,7 @@
 .ij-alerta { padding: 12px 14px; border: 2px solid #d97706; border-radius: 14px; }
 .ij-alerta.ok { border-color: #059669; }
 
-.ij-fundo { position: fixed; z-index: 200; inset: 0; background: rgba(5, 8, 40, 0.65); backdrop-filter: blur(4px); }
+.ij-fundo { position: fixed; z-index: 200; inset: 0; background: rgba(6, 5, 40, 0.65); backdrop-filter: blur(4px); }
 .ij-modal {
   position: fixed; z-index: 201; inset: 0; margin: auto; box-sizing: border-box;
   width: min(620px, 94vw); height: fit-content; max-height: 90%; overflow-y: auto; padding: 20px;

@@ -1,5 +1,8 @@
+<ion-header class="ion-no-border">
+  <app-topo [voltar]="true"></app-topo>
+</ion-header>
+
 <ion-content>
-  <app-topo [voltar]="true" titulo="Vagas"></app-topo>
 
   <div class="pagina">
 
@@ -20,7 +23,11 @@
         </button>
       }
 
-      <div class="chips" role="group" aria-label="Tipo de vaga">
+      <div class="chips rolagem" role="group" aria-label="Tipo de vaga">
+        <button class="favoritos" type="button" [class.ativo]="soFavoritos()"
+          [attr.aria-pressed]="soFavoritos()" (click)="soFavoritos.set(!soFavoritos())">
+          <app-icone nome="coracao" [cheio]="soFavoritos()"></app-icone> Só favoritas
+        </button>
         <button type="button" [class.ativo]="!categoria()" (click)="categoria.set('')">Todos os tipos</button>
         @for (opcao of categorias; track opcao[0]) {
           <button type="button" [class.ativo]="categoria() === opcao[0]" (click)="categoria.set(opcao[0])">
@@ -28,56 +35,40 @@
           </button>
         }
       </div>
-      <div class="chips" role="group" aria-label="Modalidade">
-        <button type="button" [class.ativo]="!modalidade()" (click)="modalidade.set('')">Qualquer modalidade</button>
-        @for (opcao of modalidades; track opcao[0]) {
-          <button type="button" [class.ativo]="modalidade() === opcao[0]" (click)="modalidade.set(opcao[0])">
-            {{ opcao[1] }}
-          </button>
-        }
-      </div>
 
-      <div class="seletores">
-        <label>Estado
-          <select [ngModel]="estado()" (ngModelChange)="estado.set($event)">
-            <option value="">Todos</option>
-            @for (uf of estados(); track uf) {
-              <option [value]="uf">{{ uf }}</option>
-            }
-          </select>
-        </label>
+      <details class="avancados">
+        <summary><app-icone nome="ajustes"></app-icone> Mais filtros</summary>
+        <div class="chips" role="group" aria-label="Modalidade">
+          <button type="button" [class.ativo]="!modalidade()" (click)="modalidade.set('')">Qualquer modalidade</button>
+          @for (opcao of modalidades; track opcao[0]) {
+            <button type="button" [class.ativo]="modalidade() === opcao[0]" (click)="modalidade.set(opcao[0])">
+              {{ opcao[1] }}
+            </button>
+          }
+        </div>
+        <div class="seletores">
+          <label>Estado
+            <select [ngModel]="estado()" (ngModelChange)="estado.set($event)">
+              <option value="">Todos</option>
+              @for (uf of estados(); track uf) {
+                <option [value]="uf">{{ uf }}</option>
+              }
+            </select>
+          </label>
 
-        <label>Ordenar
-          <select [ngModel]="ordem()" (ngModelChange)="ordem.set($event)">
-            <option value="recentes">Mais recentes</option>
-            <option value="nome">Cargo (A a Z)</option>
-            <option value="empresa">Empresa (A a Z)</option>
-          </select>
-        </label>
+          <label>Ordenar
+            <select [ngModel]="ordem()" (ngModelChange)="ordem.set($event)">
+              <option value="recentes">Mais recentes</option>
+              <option value="nome">Cargo (A a Z)</option>
+              <option value="empresa">Empresa (A a Z)</option>
+            </select>
+          </label>
 
-        <button class="favoritos" type="button" [class.ativo]="soFavoritos()"
-          [attr.aria-pressed]="soFavoritos()" (click)="soFavoritos.set(!soFavoritos())">
-          <app-icone nome="coracao" [cheio]="soFavoritos()"></app-icone> Só favoritas
-        </button>
-
-        <button class="limpar" type="button" (click)="limpar()">Limpar filtros</button>
-      </div>
+          <button class="limpar" type="button" (click)="limpar()">Limpar filtros</button>
+        </div>
+      </details>
 
     </section>
-
-    <section class="capa vagas">
-      <div>
-        <h1>Sua próxima oportunidade</h1>
-        <p>Vagas buscadas no portal Gupy e atalhos para outras plataformas.</p>
-      </div>
-      <app-icone nome="maleta"></app-icone>
-    </section>
-
-    <div class="indicadores">
-      <div><strong>{{ servico.vagas().length }}</strong><span>vagas carregadas</span></div>
-      <div><strong>{{ salvas().length }}</strong><span>favoritas</span></div>
-      <div><strong>{{ candidaturas() }}</strong><span>candidaturas</span></div>
-    </div>
 
     @if (favoritos.erro()) {
       <p class="alerta" role="alert">{{ favoritos.erro() }}</p>
@@ -94,6 +85,7 @@
 
     <p class="contagem" aria-live="polite">
       {{ servico.carregando() ? 'Buscando vagas...' : filtradas().length + ' resultado(s)' }}
+      @if (salvas().length) { <span>· {{ salvas().length }} favorita(s)</span> }
     </p>
 
     <div class="grade">
@@ -129,14 +121,14 @@
       }
     </div>
 
-    <section class="dicas">
-      <h2>Antes de se candidatar</h2>
+    <details class="dicas">
+      <summary>Antes de se candidatar</summary>
       <ol>
         <li><strong>Leia</strong> os requisitos e o prazo na página oficial.</li>
         <li><strong>Revise</strong> seu currículo para a vaga escolhida.</li>
         <li><strong>Desconfie</strong> de quem pedir pagamento para contratar você.</li>
       </ol>
-    </section>
+    </details>
 
   </div>
 

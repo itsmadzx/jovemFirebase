@@ -1,7 +1,7 @@
 /* Estilo das páginas de Cursos e Vagas */
 
 ion-toolbar {
-  --background: #040094;
+  --background: #08068e;
   --color: #ffffff;
 }
 
@@ -25,111 +25,71 @@ button { cursor: pointer; }
 button:disabled { opacity: 0.55; cursor: default; }
 
 :is(button, a, input, select):focus-visible {
-  outline: 3px solid #9c99ff;
+  outline: 3px solid #9d9bfd;
   outline-offset: 2px;
 }
 
 @keyframes entrar { from { opacity: 0; transform: translateY(18px); } }
-@keyframes flutuar { 50% { transform: translateY(-10px) rotate(-6deg); } }
 @keyframes brilho { to { background-position: -200% 0; } }
-
-.capa {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 30px;
-  border-radius: 30px;
-  background: var(--app-primaria);
-  color: #ffffff;
-  box-shadow: var(--sombra-destaque);
-  animation: entrar 0.5s ease;
-
-  &.vagas { background: var(--app-primaria); }
-
-  h1 {
-    margin: 0 0 8px;
-    font-size: calc(30px * var(--escala-fonte, 1));
-    font-weight: 700;
-  }
-
-  p {
-    margin: 0;
-    font-size: calc(16px * var(--escala-fonte, 1));
-    line-height: 1.5;
-  }
-
-  > app-icone {
-    font-size: 80px;
-    opacity: 0.85;
-    animation: flutuar 4s ease-in-out infinite;
-  }
-}
-
-.indicadores {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin: 18px 0;
-
-  div {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 14px 6px;
-    border: 1px solid var(--app-borda);
-    border-radius: 20px;
-    background: var(--app-card);
-    box-shadow: var(--sombra-suave);
-    text-align: center;
-    animation: entrar 0.6s ease backwards;
-  }
-
-  div:nth-child(2) { animation-delay: 0.08s; }
-  div:nth-child(3) { animation-delay: 0.16s; }
-
-  strong {
-    color: var(--app-marca);
-    font-size: calc(26px * var(--escala-fonte, 1));
-  }
-
-  span {
-    color: var(--app-texto2);
-    font-size: calc(12px * var(--escala-fonte, 1));
-  }
-}
 
 .destaque {
   width: 100%;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  margin-bottom: 18px;
-  padding: 20px 24px;
-  border: none;
-  border-radius: 24px;
-  background: #6863f5;
-  color: #ffffff;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--app-borda);
+  border-radius: 18px;
+  background: var(--app-lilas-claro);
+  color: var(--app-texto);
   text-align: left;
-  box-shadow: var(--sombra-elevada);
-  transition: transform 0.25s ease;
+  box-shadow: var(--sombra-suave);
 
-  &:hover { transform: translateY(-4px); }
-
-  span { font-size: calc(12px * var(--escala-fonte, 1)); text-transform: uppercase; letter-spacing: 1px; }
-  strong { font-size: calc(20px * var(--escala-fonte, 1)); }
+  > app-icone { flex: none; color: var(--app-marca); font-size: 22px; }
+  > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  small { color: var(--app-texto2); font-size: calc(12px * var(--escala-fonte, 1)); }
+  strong { color: var(--app-marca); font-size: calc(15px * var(--escala-fonte, 1)); }
 }
 
 .filtros {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px;
-  margin-bottom: 18px;
-  border-radius: 24px;
-  background: var(--app-card);
-  box-shadow: var(--sombra-suave);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.rolagem {
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scrollbar-width: thin;
+
+  > button { flex: none; }
+}
+
+.avancados {
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--app-marca);
+    font-size: calc(13px * var(--escala-fonte, 1));
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+
+  &[open] {
+    padding: 14px;
+    border: 1px solid var(--app-borda);
+    border-radius: 18px;
+    background: var(--app-card);
+    box-shadow: var(--sombra-suave);
+  }
+
+  > div { margin-top: 12px; }
 }
 
 .linha-busca {
@@ -157,11 +117,13 @@ button:disabled { opacity: 0.55; cursor: default; }
   align-items: center;
   gap: 10px;
   padding: 0 16px;
-  border: 2px solid var(--app-borda);
+  border: 1px solid var(--app-borda);
   border-radius: 30px;
+  background: var(--app-card);
   color: var(--app-texto2);
+  box-shadow: var(--sombra-suave);
 
-  &:focus-within { border-color: #6c63ff; }
+  &:focus-within { border-color: var(--app-contorno); }
 
   input {
     flex: 1;
@@ -196,16 +158,15 @@ button:disabled { opacity: 0.55; cursor: default; }
 }
 
 .chips button.ativo {
-  border-color: transparent;
-  background: #4937ef;
-  color: #ffffff;
-  box-shadow: var(--sombra-destaque);
+  border-color: var(--app-contorno);
+  background: var(--app-lilas-claro);
+  color: var(--app-marca);
 }
 
-.favoritos.ativo {
-  border-color: transparent;
-  background: #b4235a;
-  color: #ffffff;
+.chips .favoritos.ativo, .favoritos.ativo {
+  border-color: var(--app-contorno);
+  background: var(--app-lilas-claro);
+  color: var(--app-marca);
 }
 
 .termo { align-self: flex-start; background: var(--app-realce); }
@@ -235,7 +196,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 }
 
 .contagem {
-  margin: 20px 4px 12px;
+  margin: 16px 4px 10px;
   color: var(--app-texto2);
   font-size: calc(14px * var(--escala-fonte, 1));
 }
@@ -330,18 +291,15 @@ button:disabled { opacity: 0.55; cursor: default; }
 }
 
 .dicas {
-  margin-top: 32px;
-  padding: 22px;
-  border-radius: 24px;
-  background: var(--app-realce);
+  margin-top: 24px;
+  padding: 14px 18px;
+  border: 1px solid var(--app-borda);
+  border-radius: 18px;
+  background: var(--app-card);
+  box-shadow: var(--sombra-suave);
 
-  h2 { margin-top: 0; font-size: calc(19px * var(--escala-fonte, 1)); }
+  summary { color: var(--app-marca); font-weight: 700; cursor: pointer; }
   li { margin-bottom: 8px; font-size: calc(14px * var(--escala-fonte, 1)); line-height: 1.5; }
-}
-
-@media (max-width: 520px) {
-  .capa { padding: 22px; }
-  .capa > app-icone { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

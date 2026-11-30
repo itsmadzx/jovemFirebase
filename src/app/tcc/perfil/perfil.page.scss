@@ -1,6 +1,7 @@
 .engrenagem {
-  width: 46px; height: 46px; flex: none; display: grid; place-items: center;
-  border: none; border-radius: 50%; background: #ffffff; color: #4943cd; font-size: 24px; cursor: pointer;
+  width: 44px; height: 44px; flex: none; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--app-borda); border-radius: 50%; background: var(--app-card); color: var(--app-marca);
+  font-size: 22px; cursor: pointer; box-shadow: var(--sombra-suave);
 }
 
 .profile-header {
@@ -16,7 +17,7 @@
 }
 .avatar-edit {
   position: absolute; right: 0; bottom: 2px; width: 40px; height: 40px; display: grid; place-items: center;
-  border: 3px solid var(--app-card); border-radius: 50%; background: #4937ef; color: #ffffff; font-size: 18px; cursor: pointer;
+  border: 3px solid var(--app-card); border-radius: 50%; background: var(--app-primaria); color: #ffffff; font-size: 18px; cursor: pointer;
 }
 .selo {
   display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 4px 12px; border-radius: 20px;
@@ -33,7 +34,8 @@
 }
 .vazio { text-align: center; }
 .folha {
-  margin-top: 12px; width: 100%; overflow: hidden; border: 1px solid #d1d5db; border-radius: 8px; background: #ffffff;
+  margin-top: 12px; width: 100%; overflow: hidden; border: 1px solid #d3d6d9; border-radius: 8px; background: #ffffff;
   ::ng-deep svg { display: block; width: 100%; height: 100%; }
 }
 .certificado { display: block; width: 100%; margin-top: 12px; border-radius: 12px; }
+.definir { margin-top: 12px; border: none; background: none; color: var(--app-marca); font-family: inherit; font-size: calc(15px * var(--escala-fonte, 1)); font-weight: 700; cursor: pointer; }

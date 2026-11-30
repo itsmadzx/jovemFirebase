@@ -1,17 +1,54 @@
-.cabeca {
-  display: flex; align-items: center; gap: 18px; margin-bottom: 20px; padding: 18px; border-radius: 22px;
-  background: var(--app-primaria); color: #ffffff;
-  button { display: grid; place-items: center; padding: 4px; border: none; background: none; color: inherit; font-size: 26px; cursor: pointer; }
-  h2 { margin: 0; font-size: calc(22px * var(--escala-fonte, 1)); font-weight: 700; }
+// Gaveta que sobe de baixo; no computador fica estreita, no canto direito
+.gaveta {
+  position: fixed; z-index: 201; left: 0; right: 0; bottom: 0; margin: 0 auto; box-sizing: border-box;
+  width: min(480px, 100%); max-height: 85%; overflow-y: auto;
+  padding: 14px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--app-borda); border-radius: 24px 24px 0 0;
+  background: var(--app-card); color: var(--app-texto); box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
+  animation: subir 0.25s ease;
 }
-.opcao {
-  width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 17px 18px;
-  border: 1.5px solid var(--app-contorno); border-radius: 18px; background: var(--app-card); color: var(--app-marca);
-  font-family: inherit; font-size: calc(16px * var(--escala-fonte, 1)); font-weight: 700; text-decoration: none; cursor: pointer;
-  span { flex: 1; text-align: center; }
-  app-icone { font-size: 24px; }
-  &.menor { padding: 11px 14px; font-size: calc(14px * var(--escala-fonte, 1)); }
-  &.sair { margin-bottom: 0; border-color: #c4163c; color: #c4163c; }
+@media (min-width: 769px) {
+  .gaveta { left: auto; top: 0; margin: 0; width: 380px; max-height: none; border-radius: 24px 0 0 24px; animation-name: entrar; }
 }
-:host-context(html.ion-palette-dark) .opcao.sair { border-color: #ff7a93; color: #ff7a93; }
-.grupo { margin: -4px 0 12px; padding: 12px 12px 1px; border-radius: 18px; background: var(--app-realce); }
+
+button, a { font-family: inherit; cursor: pointer; }
+
+header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  h2 { flex: 1; margin: 0; color: var(--app-marca); font-size: calc(18px * var(--escala-fonte, 1)); font-weight: 700; }
+  button { display: grid; place-items: center; padding: 6px; border: none; background: none; color: var(--app-texto2); font-size: 21px; }
+}
+
+.lista {
+  overflow: hidden; border: 1px solid var(--app-borda); border-radius: 16px; box-shadow: var(--sombra-suave);
+  > * {
+    width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 14px;
+    border: none; background: none; color: var(--app-texto); text-align: left; text-decoration: none;
+    font-size: calc(15px * var(--escala-fonte, 1));
+  }
+  > * + * { border-top: 1px solid var(--app-borda); }
+  > *:hover { background: var(--app-realce); }
+  span { flex: 1; }
+  app-icone { font-size: 20px; color: var(--app-texto2); }
+  app-icone:first-child { color: var(--app-marca); }
+}
+
+.sair {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; padding: 12px;
+  border: none; background: none; color: #b4374a; font-size: calc(14px * var(--escala-fonte, 1)); font-weight: 700;
+}
+:host-context(html.ion-palette-dark) .sair { color: #ff9aaa; }
+
+.abas {
+  display: flex; gap: 4px; margin-bottom: 16px; padding: 4px; border-radius: 14px; background: var(--app-realce);
+  button {
+    flex: 1; min-width: 0; padding: 9px 4px; border: none; border-radius: 11px; background: none; color: var(--app-texto2);
+    font-size: calc(13px * var(--escala-fonte, 1)); font-weight: 700;
+  }
+  .ativa { background: var(--app-card); color: var(--app-marca); box-shadow: var(--sombra-suave); }
+}
+.atual { margin-top: 0; color: var(--app-texto2); font-size: calc(13px * var(--escala-fonte, 1)); overflow-wrap: anywhere; }
+
+@keyframes subir { from { transform: translateY(100%); } }
+@keyframes entrar { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .gaveta { animation: none; } }

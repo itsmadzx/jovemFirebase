@@ -1,13 +1,13 @@
 :host {
   --fundo: #ffffff;
-  --texto: #14205c;
-  --borda: #cfd3ee;
+  --texto: #17165a;
+  --borda: #d0cfee;
 }
 
 :host-context(html.tema-penumbra) {
-  --fundo: #1e2c3a;
+  --fundo: #141345;
   --texto: #e7e9ea;
-  --borda: #52616f;
+  --borda: #47467b;
 }
 
 :host-context(html.tema-escuro) {
@@ -22,7 +22,7 @@ button {
 }
 
 button:focus-visible {
-  outline: 3px solid #9c99ff;
+  outline: 3px solid #9d9bfd;
   outline-offset: 2px;
 }
 
@@ -42,10 +42,10 @@ button:focus-visible {
   border: 2px solid #ffffff;
   border-radius: 50%;
 
-  background: #4534ee;
+  background: #1b18cd;
   color: #ffffff;
 
-  box-shadow: 0 8px 20px rgba(20, 10, 120, 0.40);
+  box-shadow: 0 8px 20px rgba(15, 13, 117, 0.40);
 
   svg {
     width: 32px;
@@ -164,17 +164,17 @@ h3 {
   font-weight: 600;
 }
 
-.tema.claro { background: #ffffff; color: #14205c; }
-.tema.penumbra { background: #15202b; color: #f2f4f5; }
-.tema.escuro { background: #000000; color: #f2f4f5; }
+.tema.claro { background: #ffffff; color: #17165a; }
+.tema.penumbra { background: #0d0c34; color: #f1f1f6; }
+.tema.escuro { background: #000000; color: #f1f1f6; }
 
 .tema .marca {
   visibility: hidden;
 }
 
 .tema.selecionado {
-  border-color: #7b72ff;
-  box-shadow: 0 0 0 2px #7b72ff;
+  border-color: #7977fa;
+  box-shadow: 0 0 0 2px #7977fa;
 
   .marca {
     visibility: visible;

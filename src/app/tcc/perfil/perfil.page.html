@@ -1,5 +1,5 @@
 <ion-header class="ion-no-border">
-  <app-topo modo="titulo" titulo="Meu perfil">
+  <app-topo [voltar]="true">
     <button type="button" class="engrenagem" (click)="configuracoes.set(true)" aria-label="Configurações da conta">
       <app-icone nome="ajustes"></app-icone>
     </button>
@@ -22,8 +22,11 @@
       </button>
     </div>
 
-    <h1>{{ nome || 'Seu nome' }}</h1>
-    <p>{{ email }}</p>
+    @if (nomeUsuario) {
+      <h1>{{ nomeUsuario }}</h1>
+    } @else {
+      <button type="button" class="definir" (click)="configuracoes.set(true)">Escolher nome de usuário</button>
+    }
     @if (premium.ativo()) {
       <span class="selo"><app-icone nome="estrela"></app-icone> Premium</span>
     }
@@ -39,6 +42,8 @@
   </div>
 
   <div class="ij-tela">
+
+    <app-conquistas></app-conquistas>
 
     <h2>Meu espaço</h2>
 
@@ -135,7 +140,7 @@
 
     <div class="ij-chips">
       <button type="button" [class.ativo]="!status" (click)="status = ''">Todos ({{ doTipo().length }})</button>
-      @for (opcao of situacoes; track opcao) {
+      @for (opcao of situacoes[tipo()]; track opcao) {
         <button type="button" [class.ativo]="status === opcao" (click)="status = opcao">
           {{ nomes[tipo()][opcao] }} ({{ contar(opcao) }})
         </button>

@@ -41,7 +41,6 @@ export class VagasPage {
   readonly procurado = signal<string | null>(null);
 
   readonly salvas = computed(() => this.favoritos.lista().filter(f => f.item.tipo === 'vaga'));
-  readonly candidaturas = computed(() => this.salvas().filter(f => f.status === 'andamento').length);
 
   readonly estados = computed(() =>
     [...new Set(this.servico.vagas().map(v => v.estado ?? '').filter(Boolean))]

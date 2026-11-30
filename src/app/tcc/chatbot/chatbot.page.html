@@ -1,101 +1,159 @@
 <ion-header class="ion-no-border">
-  <app-topo modo="marca" titulo="Converse com a nossa IA"></app-topo>
+  <app-topo></app-topo>
 </ion-header>
 
 <ion-content>
-  <div class="conversa" aria-live="polite">
-
-    @if (!lumi.mensagens().length) {
-      <div class="linha">
-        <img src="assets/lumi/piscando.png" alt="Lumi, o mascote do Impulso Jovem">
-        <div class="coluna">
-          <div class="balao"><p>Olá! Eu sou o Lumi, a IA do Impulso Jovem. Como posso ajudar você hoje?</p></div>
-        </div>
-      </div>
-    } @else {
-      <button type="button" class="apagar" (click)="limpar()">
-        <app-icone nome="lixeira"></app-icone> Apagar conversa
+  @if (!configurar()) {
+    <div class="barra">
+      <button type="button" [disabled]="lumi.pensando()" (click)="historico.set(true)">
+        <app-icone nome="balao"></app-icone> Conversas
       </button>
-    }
+      <button type="button" [disabled]="lumi.pensando() || !lumi.mensagens().length" (click)="lumi.nova()">
+        <app-icone nome="mais"></app-icone> Nova conversa
+      </button>
+    </div>
+  }
 
-    @for (m of lumi.mensagens(); track $index) {
-      <div class="linha" [class.minha]="m.de === 'pessoa'">
-        @if (m.de === 'lumi') {
-          <img src="assets/lumi/feliz.png" alt="Lumi">
+  <div class="conversa" [class.vazia]="!configurar() && !lumi.mensagens().length" aria-live="polite">
+
+    @if (configurar()) {
+
+      <section class="ij-card ativar">
+        <img src="assets/lumi/piscando.png" alt="Lumi, o mascote do Impulso Jovem">
+        <h2>{{ lumi.chave() ? 'Trocar a chave da IA' : 'Ativar o Lumi' }}</h2>
+        <p>Cole uma chave gratuita uma única vez. Ela fica salva só neste aparelho.</p>
+        <ol>
+          <li>Abra o <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>
+            e entre com uma conta Google (é preciso ter 18 anos ou mais).</li>
+          <li>Clique em <b>Criar chave de API</b> e copie a chave.</li>
+          <li>Cole abaixo e salve.</li>
+        </ol>
+        <form (submit)="$event.preventDefault(); salvarChave()">
+          <label class="ij-campo">Chave da API
+            <input type="password" name="chave" autocomplete="off" spellcheck="false" [value]="novaChave()"
+              (input)="novaChave.set($any($event.target).value)">
+          </label>
+          @if (avisoChave()) { <p class="ij-alerta" role="alert">{{ avisoChave() }}</p> }
+          <button type="submit" class="ij-botao largo" [disabled]="!novaChave().trim()">Salvar e conversar</button>
+        </form>
+        @if (lumi.chave()) {
+          <div class="ij-linha acoes">
+            <button type="button" (click)="trocando.set(false)">Cancelar</button>
+            <button type="button" (click)="removerChave()">Remover chave</button>
+          </div>
         }
-        <div class="coluna">
-          <div class="balao"><p>{{ m.texto }}</p></div>
-          <small>{{ hora(m) }}{{ m.offline ? ' · resposta pronta (sem IA)' : '' }}</small>
+        <p class="miudo">Também funciona com uma chave gratuita do
+          <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Groq</a>.</p>
+      </section>
+
+    } @else if (!lumi.mensagens().length) {
+
+      <div class="boas-vindas">
+        <img src="assets/lumi/piscando.png" alt="Lumi, o mascote do Impulso Jovem">
+        <h2>Olá, {{ nome() }}!</h2>
+        <p>Eu sou o Lumi. Como posso ajudar você hoje?</p>
+        <div class="sugestoes">
+          @for (acao of acoes; track acao.nome) {
+            <button type="button" [disabled]="lumi.pensando()" (click)="usar(acao)">
+              <app-icone [nome]="acao.icone"></app-icone>
+              <span>{{ acao.nome }}</span>
+            </button>
+          }
         </div>
       </div>
+
+    } @else {
+
+      @for (m of lumi.mensagens(); track $index) {
+        <div class="linha" [class.minha]="m.de === 'pessoa'">
+          @if (m.de === 'lumi') {
+            <img src="assets/lumi/feliz.png" alt="Lumi">
+          }
+          <div class="balao" [title]="hora(m)"><p>{{ m.texto }}</p></div>
+        </div>
+      }
+
+      @if (lumi.pensando()) {
+        <div class="linha">
+          <img src="assets/lumi/trabalhando.png" alt="">
+          <div class="balao pontos" aria-label="Lumi está escrevendo"><i></i><i></i><i></i></div>
+        </div>
+      }
     }
 
-    @if (lumi.pensando()) {
-      <div class="linha">
-        <img src="assets/lumi/trabalhando.png" alt="">
-        <div class="balao pontos" aria-label="Lumi está escrevendo"><i></i><i></i><i></i></div>
-      </div>
-    }
+    @if (!configurar()) {
+      @if (lumi.aviso()) {
+        <p class="ij-alerta" role="alert">{{ lumi.aviso() }}</p>
+      }
 
-    @if (lumi.aviso()) {
-      <p class="ij-alerta" role="alert">{{ lumi.aviso() }}</p>
-    }
-
-    @if (lumi.problema(); as p) {
-      <section class="ij-alerta problema" role="alert">
-        <strong>A inteligência artificial não respondeu</strong>
-        <p>{{ p.explicacao }}</p>
-        @if (p.codigo) {
-          <p class="codigo">{{ p.codigo }}</p>
-          <button type="button" class="ij-botao" (click)="copiar(p.codigo)">
-            {{ copiado() ? 'Código copiado' : 'Copiar código' }}
-          </button>
+      @if (lumi.problema(); as p) {
+        <section class="problema" role="alert">
+          <p>{{ p.explicacao }}</p>
+          <div class="ij-linha">
+            <button type="button" class="ij-botao" (click)="lumi.tentarDeNovo()">Tentar de novo</button>
+            <button type="button" class="ij-botao leve" (click)="trocando.set(true)">Trocar chave</button>
+          </div>
           <details>
-            <summary>Passos no console do Firebase</summary>
-            <ol>
-              <li>Em <b>AI Logic</b>, clique em "Começar" e escolha "Gemini Developer API".</li>
-              <li>Em <b>Segurança &gt; App Check &gt; Apps</b>, abra o menu do app da Web e escolha "Gerenciar tokens de depuração".</li>
-              <li>Adicione o código acima, salve, espere um minuto e recarregue esta página.</li>
-            </ol>
+            <summary>Detalhe técnico</summary>
+            <p>{{ p.detalhe }}</p>
           </details>
-        }
-        <details>
-          <summary>Detalhe técnico</summary>
-          <p class="codigo">{{ p.detalhe }}</p>
-        </details>
-      </section>
+        </section>
+      }
     }
-
-    <section class="rapidas">
-      <h2>Perguntas rápidas</h2>
-      <p>Escolha uma opção para continuar:</p>
-      <div>
-        @for (acao of acoes; track acao.nome) {
-          <button type="button" [disabled]="lumi.pensando()" (click)="usar(acao)">
-            <app-icone [nome]="acao.icone"></app-icone>
-            <span>{{ acao.nome }}</span>
-          </button>
-        }
-      </div>
-    </section>
     <div #fim></div>
   </div>
 </ion-content>
 
-<ion-footer class="ion-no-border">
-  <div class="escrever">
-    <form (submit)="$event.preventDefault(); enviar()">
-      <textarea #campo name="mensagem" rows="1" maxlength="1500" aria-label="Mensagem para o Lumi"
-        placeholder="Digite sua mensagem..." [value]="texto()"
-        (input)="texto.set($any($event.target).value)" (keydown.enter)="tecla($event)"></textarea>
-      <button type="submit" aria-label="Enviar" [disabled]="!texto().trim() || lumi.pensando() || !lumi.restantes()">
-        <app-icone nome="enviar"></app-icone>
-      </button>
-    </form>
-    <p class="uso">
-      {{ lumi.restantes() }} de {{ lumi.limite() }} mensagens hoje.
-      @if (!premium.ativo()) { <button type="button" (click)="abrirPremium()">Aumentar com o Premium</button> }
-      <br>O Lumi pode errar. Não envie CPF, senhas ou dados bancários.
-    </p>
+@if (!configurar()) {
+  <ion-footer class="ion-no-border">
+    <div class="escrever">
+      @if (lumi.mensagens().length) {
+        <div class="atalhos">
+          @for (acao of acoes; track acao.nome) {
+            <button type="button" [disabled]="lumi.pensando()" (click)="usar(acao)">{{ acao.nome }}</button>
+          }
+        </div>
+      }
+      <form (submit)="$event.preventDefault(); enviar()">
+        <textarea name="mensagem" rows="1" maxlength="1500" aria-label="Mensagem para o Lumi"
+          placeholder="Pergunte ao Lumi..." [value]="texto()"
+          (input)="texto.set($any($event.target).value)" (keydown.enter)="tecla($event)"></textarea>
+        <button type="submit" aria-label="Enviar" [disabled]="!texto().trim() || lumi.pensando() || !lumi.restantes()">
+          <app-icone nome="enviar"></app-icone>
+        </button>
+      </form>
+      <p class="uso">
+        @if (lumi.restantes() <= 3) {
+          <span>Restam {{ lumi.restantes() }} mensagens hoje.</span>
+          @if (!premium.ativo()) { <button type="button" (click)="abrirPremium()">Ver Premium</button> }
+        } @else {
+          <span>O Lumi pode errar. Não envie dados pessoais.</span>
+        }
+        <button type="button" (click)="trocando.set(true)">Chave</button>
+      </p>
+    </div>
+  </ion-footer>
+}
+
+@if (historico()) {
+  <div class="ij-fundo" (click)="historico.set(false)"></div>
+  <div class="janela gaveta" role="dialog" aria-modal="true" aria-label="Suas conversas">
+    <div class="ij-linha entre">
+      <h2>Suas conversas</h2>
+      <button type="button" class="icone" aria-label="Fechar" (click)="historico.set(false)"><app-icone nome="fechar"></app-icone></button>
+    </div>
+    <button type="button" class="ij-botao largo" (click)="lumi.nova(); historico.set(false)">
+      <app-icone nome="mais"></app-icone> Nova conversa
+    </button>
+    @for (c of lumi.conversas(); track c.id) {
+      <div class="item" [class.ativa]="c.id === lumi.atual()">
+        <button type="button" class="abrir" (click)="lumi.abrir(c.id); historico.set(false)">{{ c.titulo }}</button>
+        <button type="button" class="icone" [attr.aria-label]="'Apagar ' + c.titulo" (click)="apagar(c.id)">
+          <app-icone nome="lixeira"></app-icone>
+        </button>
+      </div>
+    } @empty {
+      <p>Nenhuma conversa salva ainda.</p>
+    }
   </div>
-</ion-footer>
+}

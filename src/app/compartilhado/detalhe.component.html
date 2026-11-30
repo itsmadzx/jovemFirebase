@@ -50,7 +50,7 @@
         <h3>Acompanhamento</h3>
 
         <div class="situacoes">
-          @for (situacao of situacoes; track situacao) {
+          @for (situacao of situacoes[item.tipo]; track situacao) {
             <button type="button"
               [class.ativa]="favorito.status === situacao"
               [attr.aria-pressed]="favorito.status === situacao"

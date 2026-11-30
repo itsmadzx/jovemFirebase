@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Auth, authState } from '@angular/fire/auth';
 import { Firestore, doc, onSnapshot, setDoc } from '@angular/fire/firestore';
 
@@ -17,22 +17,49 @@ export class PremiumService {
   private atividades = inject(AtividadeService);
   private parar?: () => void;
 
-  readonly ativo = signal(false);
+  private agora = signal(Date.now());
+
+  readonly assinante = signal(false);
+  readonly testeAte = signal(0);      // fim do teste grátis (0 = nunca usado)
+  readonly emTeste = computed(() => this.testeAte() > this.agora());
+  readonly ativo = computed(() => this.assinante() || this.emTeste());
   readonly plano = signal<Plano>('mensal');
 
   constructor() {
+    setInterval(() => this.agora.set(Date.now()), 60000);
     authState(this.auth).subscribe(usuario => {
       this.parar?.();
       this.parar = undefined;
-      this.ativo.set(false);
+      this.assinante.set(false);
+      this.testeAte.set(0);
 
       if (usuario) {
         this.parar = onSnapshot(doc(this.firestore, `usuarios/${usuario.uid}`), registro => {
           const premium = registro.data()?.['premium'];
-          this.ativo.set(premium?.ativo === true);
+          this.agora.set(Date.now());
+          this.assinante.set(premium?.ativo === true);
+          this.testeAte.set(Number(premium?.testeAte) || 0);
           this.plano.set(premium?.plano === 'anual' ? 'anual' : 'mensal');
         }, erro => console.error('Erro ao ler o plano:', erro));
       }
+    });
+  }
+
+  // Oferecido a quem mantém a ofensiva; vale uma vez por conta e não cobra nada
+  async experimentar(): Promise<void> {
+    const uid = this.auth.currentUser?.uid;
+    if (!uid || this.testeAte() || this.assinante()) {
+      throw new Error('teste-indisponivel');
+    }
+
+    await setDoc(doc(this.firestore, `usuarios/${uid}`),
+      { premium: { testeAte: Date.now() + 7 * 86400000 } }, { merge: true });
+
+    this.atividades.registrar({
+      titulo: 'Teste Premium ativado',
+      texto: 'Você ganhou 7 dias de Premium pela sua ofensiva.',
+      icone: 'estrela',
+      rota: '/premium'
     });
   }
 

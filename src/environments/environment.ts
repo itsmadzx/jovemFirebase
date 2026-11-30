@@ -4,8 +4,6 @@
 
 export const environment = {
   production: false,
-  // Chave do reCAPTCHA Enterprise (App Check), necessária quando o site for publicado
-  recaptchaSiteKey: '',
   firebaseConfig : {
   apiKey: "AIzaSyDY4x89oW-6NOKK-AdPtAfT4anhTc6idtU",
   authDomain: "impulsojovem-70836.firebaseapp.com",

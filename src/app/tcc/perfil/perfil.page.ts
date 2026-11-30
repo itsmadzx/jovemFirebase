@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 
 import { LARGURA, ALTURA, montarPaginas, paginaEmSvg } from '../../curriculo-pdf/layout';
 import { Certificado, Curriculo, CurriculoService, baixarArquivo, reduzirImagem } from '../../services/curriculo.service';
-import { FavoritosService, NOMES_STATUS, StatusFavorito } from '../../services/favoritos.service';
+import { FavoritosService, NOMES_STATUS, SITUACOES, StatusFavorito } from '../../services/favoritos.service';
 import { ItemCatalogo, TipoItem } from '../../services/item';
 import { PremiumService } from '../../services/premium.service';
 import { UsuarioService } from '../../services/usuario.service';
@@ -35,14 +35,13 @@ export class PerfilPage {
   premium = inject(PremiumService);
 
   readonly nomes = NOMES_STATUS;
-  readonly situacoes: StatusFavorito[] = ['interesse', 'andamento', 'concluido'];
+  readonly situacoes = SITUACOES;
   readonly proporcao = `${LARGURA} / ${ALTURA}`;
 
   selectedTab: 'cursos' | 'vagas' = 'cursos';
   status: StatusFavorito | '' = '';
   aberto: ItemCatalogo | null = null;
-  nome = '';
-  email = '';
+  nomeUsuario = '';
 
   readonly configuracoes = signal(false);
   readonly previa = signal<{ curriculo: Curriculo; paginas: SafeHtml[] } | null>(null);
@@ -199,10 +198,10 @@ export class PerfilPage {
   }
 
   async ionViewWillEnter() {
-    this.mostrar(this.usuarioService.dadosBasicos());
-
     try {
-      this.mostrar(await this.usuarioService.obterPerfil());
+      const perfil = await this.usuarioService.obterPerfil();
+      this.nomeUsuario = perfil.nomeUsuario ?? '';
+      this.cdr.detectChanges();
     } catch (erro) {
       console.error('Erro ao carregar perfil:', erro);
     }
@@ -210,13 +209,7 @@ export class PerfilPage {
 
   fecharConfiguracoes(): void {
     this.configuracoes.set(false);
-    this.mostrar(this.usuarioService.dadosBasicos());
-  }
-
-  private mostrar(dados: { nome: string; email: string }) {
-    this.nome = dados.nome;
-    this.email = dados.email;
-    this.cdr.detectChanges();
+    this.ionViewWillEnter();
   }
 
 }

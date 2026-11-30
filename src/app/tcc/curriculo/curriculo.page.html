@@ -1,15 +1,9 @@
 <ion-header class="ion-no-border">
-  <app-topo modo="marca" titulo="Monte seu currículo"></app-topo>
+  <app-topo [voltar]="true" (retorno)="voltar()"></app-topo>
 </ion-header>
 
 <ion-content>
   <div class="ij-tela curriculo">
-
-    @if (etapa() !== 'menu') {
-      <button type="button" class="ij-botao leve" (click)="abrirEtapa('menu')">
-        <app-icone nome="voltar"></app-icone> Dados do currículo
-      </button>
-    }
 
     @if (documentos.erro()) {
       <div class="ij-alerta" role="alert">
@@ -30,27 +24,18 @@
         @for (e of etapas; track e.id) {
           @if (e.id !== 'montar') {
             <button type="button" class="atalho" (click)="abrirEtapa(e.id)">
-              <app-icone [nome]="e.icone"></app-icone>
-              <span><strong>{{ e.nome }}</strong><small>{{ e.detalhe }}{{ quantidade(e.id) }}</small></span>
+              <span class="selo"><app-icone [nome]="e.icone"></app-icone></span>
+              <span class="texto"><strong>{{ e.nome }}</strong><small>{{ e.detalhe }}{{ quantidade(e.id) }}</small></span>
               <app-icone nome="seta"></app-icone>
             </button>
           }
         }
 
-        <h2 class="secao">Habilidades</h2>
-        <p class="explica">Selecione as competências que melhor descrevem você.</p>
-        <div class="habilidades">
-          @for (h of habilidades; track h) {
-            <button type="button" [class.ativa]="tem(h)" [attr.aria-pressed]="tem(h)" (click)="trocarHabilidade(h)">
-              @if (tem(h)) { <app-icone nome="check"></app-icone> }
-              {{ h }}
-            </button>
-          }
-        </div>
-        <p class="estado" aria-live="polite">{{ documentos.estado() || 'Suas escolhas são salvas automaticamente.' }}</p>
-
-        <button type="button" class="gerar" (click)="abrirEtapa('montar')">
-          Gerar currículo <app-icone nome="seta"></app-icone>
+        <button type="button" class="ij-botao largo gerar" (click)="abrirEtapa('montar')">
+          <app-icone nome="documento"></app-icone> Montar e gerar currículo
+        </button>
+        <button type="button" class="salvos" (click)="meuEspaco()">
+          Currículos salvos ({{ documentos.lista().length }})
         </button>
 
       }
@@ -180,32 +165,54 @@
       @if (etapa() === 'montar') {
 
         <div class="montagem">
-          <div class="opcoes">
-            <section class="ij-card">
-              <label class="ij-campo">Nome deste currículo
-                <input maxlength="60" [value]="titulo()" (input)="titulo.set($any($event.target).value); gerado.set(null)">
-              </label>
-              <p>Cor dos destaques</p>
-              <div class="ij-linha">
-                @for (c of cores; track c) {
-                  <button type="button" class="cor" [class.ativa]="cor() === c" [style.background]="c"
-                    [attr.aria-label]="'Cor ' + ($index + 1)" [attr.aria-pressed]="cor() === c"
-                    (click)="cor.set(c); gerado.set(null)"></button>
-                }
-              </div>
-            </section>
 
+          <section class="ij-card ajustes">
+            <label class="ij-campo">Nome deste currículo
+              <input maxlength="60" placeholder="Ex.: Currículo para vagas de informática" [value]="titulo()"
+                (input)="titulo.set($any($event.target).value); gerado.set(null)">
+            </label>
+            <span class="rotulo">Cor dos títulos e detalhes</span>
+            <div class="ij-linha">
+              @for (c of cores; track c) {
+                <button type="button" class="cor" [class.ativa]="cor() === c" [style.background]="c"
+                  [attr.aria-label]="'Cor ' + ($index + 1)" [attr.aria-pressed]="cor() === c"
+                  (click)="cor.set(c); gerado.set(null)"></button>
+              }
+            </div>
+          </section>
+
+          <div class="previa" [class.ampliada]="ampliada()">
+            <div class="ij-linha entre">
+              <h3>Prévia ao vivo</h3>
+              <button type="button" class="ampliar" (click)="ampliada.set(!ampliada())">
+                {{ ampliada() ? 'Reduzir' : 'Ampliar' }}
+              </button>
+            </div>
+            <div class="folhas">
+              @for (pagina of paginas(); track $index) {
+                <div class="folha" [style.aspect-ratio]="proporcao" [innerHTML]="pagina"></div>
+              }
+            </div>
+          </div>
+
+          <div class="itens">
             <section class="ij-card">
-              <h3>O que entra no currículo</h3>
+              <h3>O que entra neste currículo</h3>
+              <p class="explica">Marque os dados que você escreveu e quer mostrar.</p>
+
               @if (base.foto) {
-                <label class="marca"><input type="checkbox" [checked]="marcado('foto')" (change)="alternar('foto')"> Foto</label>
+                <label class="marca">
+                  <input type="checkbox" [checked]="marcado('foto')" (change)="alternar('foto')">
+                  <span><b>Foto</b></span>
+                </label>
               }
               @for (grupo of grupos; track grupo.grupo) {
                 @if (preenchidos(grupo.campos).length) {
                   <h4>{{ grupo.grupo }}</h4>
                   @for (campo of preenchidos(grupo.campos); track campo.k) {
                     <label class="marca">
-                      <input type="checkbox" [checked]="marcado(campo.k)" (change)="alternar(campo.k)"> {{ campo.rotulo }}
+                      <input type="checkbox" [checked]="marcado(campo.k)" (change)="alternar(campo.k)">
+                      <span><small>{{ campo.rotulo }}</small><b>{{ valorDe(campo) }}</b></span>
                     </label>
                   }
                 }
@@ -215,37 +222,34 @@
                   <h4>{{ listas[lista].titulo }}</h4>
                   @for (item of base[lista]; track item['id']) {
                     <label class="marca">
-                      <input type="checkbox" [checked]="marcado(item['id'])" (change)="alternar(item['id'])"> {{ nomeDe(lista, item) }}
+                      <input type="checkbox" [checked]="marcado(item['id'])" (change)="alternar(item['id'])">
+                      <span><b>{{ nomeDe(lista, item) }}</b><small>{{ item['instituicao'] || item['empresa'] }}</small></span>
                     </label>
                   }
                 }
               }
+              <button type="button" class="ij-botao leve largo" (click)="abrirEtapa('pessoais')">
+                <app-icone nome="lapis"></app-icone> Escrever ou corrigir meus dados
+              </button>
             </section>
-          </div>
 
-          <div class="previa">
-            <h3>Prévia ao vivo</h3>
-            @for (pagina of paginas(); track $index) {
-              <div class="folha" [style.aspect-ratio]="proporcao" [innerHTML]="pagina"></div>
+            @if (aviso()) { <p class="ij-alerta" role="alert">{{ aviso() }}</p> }
+            @if (gerado(); as pronto) {
+              <div class="ij-alerta ok" role="status">
+                <p><b>"{{ pronto.titulo }}" foi salvo em Meu Espaço.</b></p>
+                <button type="button" class="ij-botao leve" (click)="meuEspaco()">Abrir Meu Espaço</button>
+              </div>
             }
+            <button type="button" class="ij-botao largo" [disabled]="gerando() || !!gerado()" (click)="gerar()">
+              <app-icone nome="check"></app-icone>
+              {{ gerando() ? 'Salvando...' : gerado() ? 'Salvo em Meu Espaço' : 'Salvar em Meu Espaço' }}
+            </button>
+            <button type="button" class="ij-botao leve largo" (click)="baixar()">
+              <app-icone nome="baixar"></app-icone> Baixar PDF
+            </button>
           </div>
+
         </div>
-
-        @if (aviso()) { <p class="ij-alerta" role="alert">{{ aviso() }}</p> }
-
-        @if (gerado(); as pronto) {
-          <div class="ij-alerta ok" role="status">
-            <p><b>"{{ pronto.titulo }}" foi salvo em Meu Espaço.</b></p>
-            <div class="ij-linha">
-              <button type="button" class="ij-botao" (click)="baixar(pronto)"><app-icone nome="baixar"></app-icone> Baixar PDF</button>
-              <button type="button" class="ij-botao leve" (click)="meuEspaco()">Abrir Meu Espaço</button>
-            </div>
-          </div>
-        } @else {
-          <button type="button" class="ij-botao largo" [disabled]="gerando()" (click)="gerar()">
-            <app-icone nome="documento"></app-icone> {{ gerando() ? 'Gerando...' : 'Gerar PDF e salvar em Meu Espaço' }}
-          </button>
-        }
       }
     }
 

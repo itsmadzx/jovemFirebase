@@ -18,7 +18,13 @@ export interface Favorito {
 
 export const NOMES_STATUS: Record<TipoItem, Record<StatusFavorito, string>> = {
   curso: { interesse: 'Tenho interesse', andamento: 'Estou fazendo', concluido: 'Concluído' },
-  vaga: { interesse: 'Tenho interesse', andamento: 'Me candidatei', concluido: 'Finalizada' }
+  vaga: { interesse: 'Tenho interesse', andamento: 'Tenho interesse', concluido: 'Finalizada' }
+};
+
+// Não há como saber se a pessoa se candidatou, então vagas não têm esse estado
+export const SITUACOES: Record<TipoItem, StatusFavorito[]> = {
+  curso: ['interesse', 'andamento', 'concluido'],
+  vaga: ['interesse', 'concluido']
 };
 
 // Favoritos salvos em usuarios/{uid}/favoritos
@@ -51,6 +57,7 @@ export class FavoritosService {
         resultado => this.lista.set(
           resultado.docs
             .map(registro => registro.data() as Favorito)
+            .map(f => SITUACOES[f.item.tipo].includes(f.status) ? f : { ...f, status: 'interesse' as const })
             .sort((a, b) => b.salvoEm - a.salvoEm)
         ),
         erro => {

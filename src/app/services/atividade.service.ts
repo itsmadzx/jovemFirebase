@@ -4,6 +4,8 @@ import {
   Firestore, addDoc, collection, doc, limit, onSnapshot, orderBy, query, setDoc, writeBatch
 } from '@angular/fire/firestore';
 
+import { OfensivaService } from './ofensiva.service';
+
 export interface NovaAtividade {
   titulo: string;
   texto: string;
@@ -26,6 +28,7 @@ export class AtividadeService {
 
   private auth = inject(Auth);
   private firestore = inject(Firestore);
+  private ofensiva = inject(OfensivaService);
   private parar?: () => void;
 
   readonly lista = signal<Atividade[]>([]);
@@ -67,6 +70,11 @@ export class AtividadeService {
     const uid = this.auth.currentUser?.uid;
     if (!uid) {
       return;
+    }
+
+    // Entrar na conta, sozinho, não acende o foguinho
+    if (!['Conta criada', 'Acesso à conta'].includes(atividade.titulo)) {
+      this.ofensiva.marcar();
     }
 
     const caminho = collection(this.firestore, `usuarios/${uid}/atividades`);

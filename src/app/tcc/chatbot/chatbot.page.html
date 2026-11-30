@@ -1,8 +1,19 @@
 <ion-header class="ion-no-border">
-  <app-topo modo="ia"></app-topo>
+  <app-topo></app-topo>
 </ion-header>
 
 <ion-content>
+  @if (!configurar()) {
+    <div class="barra">
+      <button type="button" [disabled]="lumi.pensando()" (click)="historico.set(true)">
+        <app-icone nome="balao"></app-icone> Conversas
+      </button>
+      <button type="button" [disabled]="lumi.pensando() || !lumi.mensagens().length" (click)="lumi.nova()">
+        <app-icone nome="mais"></app-icone> Nova conversa
+      </button>
+    </div>
+  }
+
   <div class="conversa" [class.vazia]="!configurar() && !lumi.mensagens().length" aria-live="polite">
 
     @if (configurar()) {
@@ -118,9 +129,31 @@
         } @else {
           <span>O Lumi pode errar. Não envie dados pessoais.</span>
         }
-        @if (lumi.mensagens().length) { <button type="button" (click)="limpar()">Nova conversa</button> }
         <button type="button" (click)="trocando.set(true)">Chave</button>
       </p>
     </div>
   </ion-footer>
+}
+
+@if (historico()) {
+  <div class="ij-fundo" (click)="historico.set(false)"></div>
+  <div class="janela gaveta" role="dialog" aria-modal="true" aria-label="Suas conversas">
+    <div class="ij-linha entre">
+      <h2>Suas conversas</h2>
+      <button type="button" class="icone" aria-label="Fechar" (click)="historico.set(false)"><app-icone nome="fechar"></app-icone></button>
+    </div>
+    <button type="button" class="ij-botao largo" (click)="lumi.nova(); historico.set(false)">
+      <app-icone nome="mais"></app-icone> Nova conversa
+    </button>
+    @for (c of lumi.conversas(); track c.id) {
+      <div class="item" [class.ativa]="c.id === lumi.atual()">
+        <button type="button" class="abrir" (click)="lumi.abrir(c.id); historico.set(false)">{{ c.titulo }}</button>
+        <button type="button" class="icone" [attr.aria-label]="'Apagar ' + c.titulo" (click)="apagar(c.id)">
+          <app-icone nome="lixeira"></app-icone>
+        </button>
+      </div>
+    } @empty {
+      <p>Nenhuma conversa salva ainda.</p>
+    }
+  </div>
 }

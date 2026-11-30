@@ -38,3 +38,4 @@
   ::ng-deep svg { display: block; width: 100%; height: 100%; }
 }
 .certificado { display: block; width: 100%; margin-top: 12px; border-radius: 12px; }
+.definir { margin-top: 12px; border: none; background: none; color: var(--app-marca); font-family: inherit; font-size: calc(15px * var(--escala-fonte, 1)); font-weight: 700; cursor: pointer; }

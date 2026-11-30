@@ -44,6 +44,7 @@ export class ChatbotPage {
   readonly novaChave = signal('');
   readonly avisoChave = signal('');
   readonly trocando = signal(false);
+  readonly historico = signal(false);
   readonly configurar = computed(() => !this.lumi.chave() || this.trocando());
 
   constructor() {
@@ -100,10 +101,14 @@ export class ChatbotPage {
     this.lumi.enviar(acao.pergunta, contexto);
   }
 
-  limpar(): void {
-    if (confirm('Apagar a conversa com o Lumi?')) {
-      this.lumi.limpar();
+  apagar(id: string): void {
+    if (confirm('Apagar essa conversa?')) {
+      this.lumi.apagar(id);
     }
+  }
+
+  ionViewWillLeave(): void {
+    this.historico.set(false);
   }
 
   abrirPremium(): void {

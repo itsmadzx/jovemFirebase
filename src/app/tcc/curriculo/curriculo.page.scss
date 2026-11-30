@@ -24,7 +24,7 @@
   display: flex; flex-wrap: wrap; gap: 18px;
   > div { flex: 1; min-width: 200px; }
   input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  label:focus-within { outline: 3px solid #b1d0e7; }
+  label:focus-within { outline: 3px solid #9d9bfd; }
 }
 .retrato {
   width: 105px; height: 140px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 14px;
